@@ -174,7 +174,7 @@ svg text{font-family:Sarabun,sans-serif;fill:var(--ink)}
 footer{padding:28px max(4vw,16px);color:var(--mut);font-size:14px}
 @media(max-width:1100px){.ch{grid-template-columns:minmax(0,1fr)}.margin{padding-top:0}.margin .stick{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 24px}}
 @media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}aside.nav{position:sticky;top:0;height:auto;z-index:9;flex-direction:row;flex-wrap:nowrap;overflow:hidden;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}.book,.sub,.navh,.stars{display:none}#toc{display:flex;flex:1 1 auto;overflow-x:auto}.nav a.mob-only{display:block}#extoc{display:none}.nav a{display:block;flex:none;white-space:nowrap;padding:6px 10px}.nav a b{display:none}.tog{margin:0 0 0 8px;white-space:nowrap;flex:none}.prio a{grid-template-columns:minmax(0,1fr) auto}.prio i{grid-column:1/-1;grid-row:2}.pgrid{grid-template-columns:repeat(8,minmax(0,1fr))}.ch{padding-top:28px}}
-@media(prefers-reduced-motion:no-preference){.qr .r{transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}.qr.ok .r,.qr.no .r{transform:scale(1.25)}.gantt div{animation:grow .35s cubic-bezier(.2,.8,.2,1) both}.cell.new{animation:pop .3s ease-out}@keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}}
+@media(prefers-reduced-motion:no-preference){.qr .r{transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}.qr.ok .r,.qr.no .r{transform:scale(1.25)}.gantt div.now{animation:grow .6s cubic-bezier(.2,.8,.2,1) both}td.now{animation:pop .4s cubic-bezier(.2,.9,.3,1.4)}.seg{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .6s ease-out forwards}.head{animation:fadein .2s .55s both}@keyframes draw{to{stroke-dashoffset:0}}@keyframes fadein{from{opacity:0}}@keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}}
 </style>
 
 <div class="shell">
@@ -826,7 +826,8 @@ function safety(alloc,need,avail,names){
 /* ---------- shared renderers ---------- */
 function ganttHTML(res,upto=Infinity,colors){
   const end=res.end,cm=colors||{};let k=0;
-  const segs=res.seg.slice(0,upto).map(s=>{const c=s.id?(cm[s.id]||(cm[s.id]=COL[(k++)%COL.length])):null;return `<div class="${s.id?'':'idle'}" style="left:${s.s/end*100}%;width:${(s.e-s.s)/end*100}%;${c?`background:${c}`:''}">${(s.e-s.s)/end>0.035?esc(s.id||'ว่าง'):''}</div>`}).join('');
+  const shown=res.seg.slice(0,upto);
+  const segs=shown.map((s,j)=>{const c=s.id?(cm[s.id]||(cm[s.id]=COL[(k++)%COL.length])):null;return `<div class="${s.id?'':'idle'} ${upto!==Infinity&&j===shown.length-1?'now':''}" style="left:${s.s/end*100}%;width:${(s.e-s.s)/end*100}%;${c?`background:${c}`:''}">${(s.e-s.s)/end>0.035?esc(s.id||'ว่าง'):''}</div>`}).join('');
   const marks=[...new Set(res.seg.flatMap(s=>[s.s,s.e]))].map(m=>`<span style="left:${m/end*100}%">${m}</span>`).join('');
   return `<div class="scroll"><div style="min-width:420px;padding:0 10px"><div class="gantt">${segs}</div><div class="ticks">${marks}</div></div></div>`;
 }
@@ -841,7 +842,7 @@ function metricsHTML(res,showRt){
 }
 function prTable(res,refs,n,upto=Infinity,showR){
   const S=res.steps;let h=`<tr><th>ref</th>${refs.map((r,i)=>`<th class="${i===upto?'cur':''}">${r}</th>`).join('')}</tr>`;
-  for(let f=0;f<n;f++)h+=`<tr><th>F${f}</th>${S.map((s,i)=>i>upto?'<td></td>':`<td class="${s.slot===f?'hi':''}">${s.fr[f]??''}${showR&&s.fr[f]!=null?`<sub>${s.R[f]}</sub>`:''}</td>`).join('')}</tr>`;
+  for(let f=0;f<n;f++)h+=`<tr><th>F${f}</th>${S.map((s,i)=>i>upto?'<td></td>':`<td class="${s.slot===f?'hi':''} ${i===upto&&s.slot===f?'now':''}">${s.fr[f]??''}${showR&&s.fr[f]!=null?`<sub>${s.R[f]}</sub>`:''}</td>`).join('')}</tr>`;
   h+=`<tr><th>fault</th>${S.map((s,i)=>i>upto?'<td></td>':`<td>${s.hit?'':'F'}</td>`).join('')}</tr><tr><th>ไล่</th>${S.map((s,i)=>i>upto?'<td></td>':`<td class="ev">${s.ev??''}</td>`).join('')}</tr>`;
   return `<div class="scroll"><table>${h}</table></div>`;
 }
@@ -849,9 +850,11 @@ function diskSVG(start,res,upto,max){
   const W=700,L=30,R=20,top=26,rowH=26,H=top+rowH*(res.moves.length)+34,x=c=>L+c/max*(W-L-R);
   let g='';const step=max>100?20:max>40?5:4;for(let c=0;c<=max;c+=step)g+=`<line x1="${x(c)}" x2="${x(c)}" y1="${top-8}" y2="${H-24}" stroke="var(--hair)"/><text x="${x(c)}" y="${H-8}" text-anchor="middle" font-size="12" style="fill:var(--mut)">${c}</text>`;
   const pts=[[start,0],...res.moves.slice(0,upto).map((m,i)=>[m.to,i+1])];
-  const poly=pts.map(([c,i])=>`${x(c)},${top+i*rowH}`).join(' ');
-  const dots=pts.map(([c,i],k)=>`<circle cx="${x(c)}" cy="${top+i*rowH}" r="${k===pts.length-1?7:5}" fill="${k?'var(--blue)':'var(--amb)'}"/><text x="${x(c)+10}" y="${top+i*rowH+5}" font-size="13" font-weight="700">${c}${k?` (+${res.moves[k-1].d})`:' เริ่ม'}</text>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="เส้นทางแขน disk">${g}<polyline points="${poly}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>${dots}</svg>`;
+  const done=pts.slice(0,-1),lastP=pts[pts.length-1],prevP=pts[pts.length-2];
+  const poly=done.map(([c,i])=>`${x(c)},${top+i*rowH}`).join(' ');
+  const seg=prevP?`<line class="seg" pathLength="1" x1="${x(prevP[0])}" y1="${top+prevP[1]*rowH}" x2="${x(lastP[0])}" y2="${top+lastP[1]*rowH}" stroke="var(--amb)" stroke-width="3.5"/>`:'';
+  const dots=pts.map(([c,i],k)=>`<g class="${k===pts.length-1&&k?'head':''}"><circle cx="${x(c)}" cy="${top+i*rowH}" r="${k===pts.length-1?8:5}" fill="${k===pts.length-1&&k?'var(--amb)':k?'var(--blue)':'var(--mut)'}"/><text x="${x(c)+11}" y="${top+i*rowH+5}" font-size="13" font-weight="700">${c}${k?` (+${res.moves[k-1].d})`:' เริ่ม'}</text></g>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="เส้นทางแขน disk">${g}${done.length>1?`<polyline points="${poly}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`:''}${seg}${dots}</svg>`;
 }
 
 /* ======================================================
@@ -862,17 +865,39 @@ const SIM={};
 SIM.state=el=>{
   simHead(el,'ตัวจำลอง 2-1 · สถานะ process และ context switch','สองโปรเซส P0 กับ P1 · P0 ทำ I/O ระหว่างทาง (ตัวอย่างจาก OSTEP) ดูว่าใครอยู่สถานะไหนในแต่ละช่วงเวลา');
   const T=[['Running','Ready','P0 ได้ CPU'],['Running','Ready','P0 รันต่อ'],['Running','Ready','P0 เรียก I/O (system call → trap เข้า OS)'],['Blocked','Running','P0 รอ disk → Blocked · context switch: save register ของ P0 ลง PCB, restore ของ P1'],['Blocked','Running','P1 รัน ระหว่างที่ P0 รอ I/O (CPU ไม่ว่าง)'],['Blocked','Running','P1 รันต่อ'],['Ready','Running','I/O เสร็จ → interrupt → P0 ไป Ready (ไม่ใช่ Running) · P1 ยังรันต่อ'],['Ready','Running','P1 รันจนจบ'],['Running','Done','P1 จบ → OS เลือก P0 · context switch: restore register ของ P0'],['Running','Done','P0 รันจนจบ']];
-  const box=document.createElement('div');el.appendChild(box);
-  const pos={Ready:[110,70],Running:[480,70],Blocked:[295,200],Done:[600,200]};
-  player(el,()=>T,(S,i)=>{const [a,b,msg]=S[i];
-    const tok=(st,lab,dy)=>{if(st==='Done')return `<text x="600" y="${215+dy}" text-anchor="middle" font-size="13" style="fill:var(--mut)">${lab} จบแล้ว</text>`;const [x,y]=pos[st];return `<g style="transition:transform .5s cubic-bezier(.2,.8,.2,1);transform:translate(${x}px,${y+dy}px)"><circle r="15" fill="${lab==='P0'?'#a8562d':'#2f7a6d'}"/><text y="5" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">${lab}</text></g>`};
-    box.innerHTML=`<div class="fig"><svg viewBox="0 0 680 260"><defs><marker id="arS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
-    <g fill="none" stroke="var(--ink)" stroke-width="2"><rect x="30" y="40" width="160" height="60" rx="30" ${a==='Ready'||b==='Ready'?'stroke="var(--blue)" stroke-width="3"':''}/><rect x="400" y="40" width="160" height="60" rx="30" ${'stroke="var(--blue)" stroke-width="3"'}/><rect x="215" y="170" width="160" height="60" rx="30"/>
-    <path d="M190 60 Q295 15 400 60" marker-end="url(#arS)"/><path d="M400 85 Q295 120 190 85" marker-end="url(#arS)"/><path d="M470 100 Q450 170 377 195" marker-end="url(#arS)"/><path d="M215 200 Q120 180 100 102" marker-end="url(#arS)"/></g>
-    <text x="110" y="35" text-anchor="middle" font-weight="700">Ready</text><text x="480" y="35" text-anchor="middle" font-weight="700">Running</text><text x="295" y="250" text-anchor="middle" font-weight="700">Blocked</text>
-    <text x="295" y="25" text-anchor="middle" font-size="12">Scheduled</text><text x="295" y="128" text-anchor="middle" font-size="12">Descheduled</text><text x="470" y="160" font-size="12">I/O: initiate</text><text x="120" y="160" text-anchor="end" font-size="12">I/O: done</text>
-    ${tok(a,'P0',-14)}${tok(b,'P1',14)}</svg></div>
-    <div class="scroll"><table><tr><th>เวลา</th>${T.map((_,k)=>`<th class="${k===i?'hi':''}">${k+1}</th>`).join('')}</tr><tr><th class="l">P0</th>${T.map((r,k)=>`<td style="${k>i?'opacity:.25':''}">${r[0]}</td>`).join('')}</tr><tr><th class="l">P1</th>${T.map((r,k)=>`<td style="${k>i?'opacity:.25':''}">${r[1]}</td>`).join('')}</tr></table></div><div class="narr">${msg}</div>`});
+  /* scene is built once; tokens are moved along the real arrows with requestAnimationFrame */
+  const fig=document.createElement('div');fig.className='fig';el.appendChild(fig);
+  fig.innerHTML=`<svg viewBox="0 0 680 270"><defs><marker id="arS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+    <g fill="none" stroke="var(--ink)" stroke-width="2"><rect data-s="Ready" x="30" y="40" width="160" height="60" rx="30"/><rect data-s="Running" x="400" y="40" width="160" height="60" rx="30"/><rect data-s="Blocked" x="215" y="180" width="160" height="60" rx="30"/>
+    <path data-t="Ready>Running" d="M190 60 Q295 15 400 60" marker-end="url(#arS)"/><path data-t="Running>Ready" d="M400 85 Q295 125 190 85" marker-end="url(#arS)"/><path data-t="Running>Blocked" d="M470 100 Q455 180 377 205" marker-end="url(#arS)"/><path data-t="Blocked>Ready" d="M215 210 Q115 190 100 102" marker-end="url(#arS)"/><path data-t="Running>Done" d="M560 75 Q620 120 625 215" stroke-dasharray="4 4" marker-end="url(#arS)"/></g>
+    <text x="110" y="32" text-anchor="middle" font-weight="700">Ready</text><text x="480" y="32" text-anchor="middle" font-weight="700">Running (CPU)</text><text x="295" y="262" text-anchor="middle" font-weight="700">Blocked</text><text x="625" y="240" text-anchor="middle" font-weight="700" style="fill:var(--mut)">Done</text>
+    <text x="295" y="22" text-anchor="middle" font-size="12">Scheduled</text><text x="295" y="138" text-anchor="middle" font-size="12">Descheduled</text><text x="472" y="175" font-size="12">I/O: initiate</text><text x="118" y="175" text-anchor="end" font-size="12">I/O: done</text>
+    <text data-cs x="480" y="128" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--amber);opacity:0">context switch</text>
+    <g data-p="0"><circle r="15" fill="#a8562d"/><text y="5" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">P0</text></g>
+    <g data-p="1"><circle r="15" fill="#2f7a6d"/><text y="5" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">P1</text></g></svg>`;
+  const tbl=document.createElement('div');el.appendChild(tbl);
+  const rest={Ready:[110,70],Running:[480,70],Blocked:[295,210],Done:[625,215]};
+  const tok=[$('[data-p="0"]',fig),$('[data-p="1"]',fig)],dy=[-14,14];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const place=(g,x,y)=>g.setAttribute('transform',`translate(${x} ${y})`);
+  const runs=new Map();
+  const move=(k,from,to)=>{const g=tok[k],[tx,ty]=rest[to],end=[tx,ty+dy[k]];cancelAnimationFrame(runs.get(k));
+    const path=$(`[data-t="${from}>${to}"]`,fig);
+    $$('path[data-t]',fig).forEach(p=>{if(p===path){p.setAttribute('stroke','var(--blue)');p.setAttribute('stroke-width','3.5')}});
+    if(!path||reduce){place(g,...end);return}
+    const L=path.getTotalLength(),t0=performance.now(),dur=800;
+    const tick=now=>{const u=Math.min(1,(now-t0)/dur),e=u<.5?2*u*u:1-(-2*u+2)**2/2;
+      if(u<.85){const p=path.getPointAtLength(L*e/.9);place(g,p.x,p.y)}else{const p=path.getPointAtLength(L),v=(u-.85)/.15;place(g,p.x+(end[0]-p.x)*v,p.y+(end[1]-p.y)*v)}
+      if(u<1)runs.set(k,requestAnimationFrame(tick))};runs.set(k,requestAnimationFrame(tick))};
+  let shown=null;
+  player(el,()=>T,(S,i)=>{const now=S[i];
+    $$('path[data-t]',fig).forEach(p=>{p.setAttribute('stroke','var(--ink)');p.setAttribute('stroke-width','2')});
+    $$('rect[data-s]',fig).forEach(r=>{const on=now.slice(0,2).includes(r.dataset.s);r.setAttribute('stroke',on?'var(--blue)':'var(--ink)');r.setAttribute('stroke-width',on?3:2)});
+    [0,1].forEach(k=>{const to=now[k],from=shown?shown[k]:null;if(shown&&from!==to&&Math.abs(i-shown.i)===1&&i>shown.i)move(k,from,to);else{cancelAnimationFrame(runs.get(k));place(tok[k],rest[to][0],rest[to][1]+dy[k])}});
+    const cs=$('[data-cs]',fig),switched=shown&&i>shown.i&&now.indexOf('Running')!==shown.indexOf('Running')&&now.includes('Running');
+    cs.style.transition='none';cs.style.opacity=switched?1:0;if(switched){requestAnimationFrame(()=>{cs.style.transition='opacity 1.6s ease-in .6s';cs.style.opacity=0})}
+    shown=Object.assign([...now],{i});
+    tbl.innerHTML=`<div class="scroll"><table><tr><th>เวลา</th>${T.map((_,k)=>`<th class="${k===i?'hi':''}">${k+1}</th>`).join('')}</tr><tr><th class="l">P0</th>${T.map((r,k)=>`<td style="${k>i?'opacity:.25':''}">${r[0]}</td>`).join('')}</tr><tr><th class="l">P1</th>${T.map((r,k)=>`<td style="${k>i?'opacity:.25':''}">${r[1]}</td>`).join('')}</tr></table></div><div class="narr">${now[2]}</div>`});
 };
 /* fork tree */
 SIM.fork=el=>{
