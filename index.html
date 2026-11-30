@@ -104,7 +104,7 @@ summary{cursor:pointer;font-weight:600}
 .sol[hidden]{display:none}
 .step{display:grid;grid-template-columns:2em minmax(0,1fr);gap:4px 10px;margin-bottom:10px}
 .step>b{font:700 18px "Noto Serif Thai",serif;color:var(--blue)}
-.ans{color:var(--amber);font-weight:700}
+.ans{color:var(--amber);font-weight:700;display:inline-block}
 .gantt{position:relative;height:44px;border:1.5px solid var(--ink);margin-top:6px;background:var(--card)}
 .gantt div{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;border-right:1.5px solid var(--ink);color:#fff}
 .gantt div.idle{background:repeating-linear-gradient(45deg,transparent 0 5px,var(--hatch) 5px 7px);color:var(--mut)}
@@ -174,7 +174,13 @@ svg text{font-family:Sarabun,sans-serif;fill:var(--ink)}
 footer{padding:28px max(4vw,16px);color:var(--mut);font-size:14px}
 @media(max-width:1100px){.ch{grid-template-columns:minmax(0,1fr)}.margin{padding-top:0}.margin .stick{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 24px}}
 @media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}aside.nav{position:sticky;top:0;height:auto;z-index:9;flex-direction:row;flex-wrap:nowrap;overflow:hidden;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}.book,.sub,.navh,.stars{display:none}#toc{display:flex;flex:1 1 auto;overflow-x:auto}.nav a.mob-only{display:block}#extoc{display:none}.nav a{display:block;flex:none;white-space:nowrap;padding:6px 10px}.nav a b{display:none}.tog{margin:0 0 0 8px;white-space:nowrap;flex:none}.prio a{grid-template-columns:minmax(0,1fr) auto}.prio i{grid-column:1/-1;grid-row:2}.pgrid{grid-template-columns:repeat(8,minmax(0,1fr))}.ch{padding-top:28px}}
-@media(prefers-reduced-motion:no-preference){.qr .r{transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}.qr.ok .r,.qr.no .r{transform:scale(1.25)}.gantt div.now{animation:grow .6s cubic-bezier(.2,.8,.2,1) both}td.now{animation:pop .4s cubic-bezier(.2,.9,.3,1.4)}.seg{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .6s ease-out forwards}.head{animation:fadein .2s .55s both}@keyframes draw{to{stroke-dashoffset:0}}@keyframes fadein{from{opacity:0}}@keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}}
+@media(prefers-reduced-motion:no-preference){.qr .r{transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}.qr.ok .r,.qr.no .r{transform:scale(1.25)}.gantt div.now{animation:grow .6s cubic-bezier(.2,.8,.2,1) both}td.now{animation:pop .4s cubic-bezier(.2,.9,.3,1.4)}.seg{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .6s ease-out forwards}.head{animation:fadein .2s .55s both}@keyframes draw{to{stroke-dashoffset:0}}@keyframes fadein{from{opacity:0}}@keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}.cyc{animation:blink .5s ease-in-out 4 alternate}@keyframes blink{to{stroke-width:6}}}
+.flyer{position:absolute;left:0;top:0;z-index:5;pointer-events:none;padding:2px 10px;border-radius:999px;background:var(--amb);color:#fff;font:700 14px Sarabun,sans-serif;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.flyer.ev{background:var(--bad)}.flyer.ok{background:var(--blue)}
+.pc{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}.pc .buf{margin:0}
+.actor{border:1.5px solid var(--ink);border-radius:8px;padding:8px 12px;font-weight:700;background:var(--bg)}
+.rq{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0;font-size:14px}
+.rq .pill{color:#fff;border:0}.rq .pill.run{outline:3px solid var(--amb);outline-offset:1px}.rq .pill.gone{opacity:.35}
 </style>
 
 <div class="shell">
@@ -225,6 +231,7 @@ footer{padding:28px max(4vw,16px);color:var(--mut);font-size:14px}
 <ul><li><b>Virtualizing CPU:</b> สลับโปรแกรมไปมาเร็ว ๆ คำถามคือจะสลับยังไง (บท 2) และใครควรได้รันก่อน (บท 3)</li><li><b>Virtualizing memory:</b> แต่ละโปรแกรมมี address space ของตัวเอง (เริ่มที่ 0x00000 เหมือนกันหมด) คำถามคือจะแปลงเป็น physical address ยังไง จองยังไง และถ้า RAM ไม่พอทำยังไง (บท 4)</li></ul>
 <h3>2. APIs</h3>
 <p>OS เปิด <span class="en">system call</span> หรือ standard library ให้โปรแกรมสั่งงาน เช่นรันโปรแกรม เปิดไฟล์ จองหน่วยความจำ โดยซ่อนความซับซ้อนของฮาร์ดแวร์ไว้</p>
+<div class="sim" id="sim-sys"></div>
 <h3>3. Resource manager</h3>
 <p>หลายโปรแกรมต้องแบ่ง CPU time, memory space, disk และ I/O กัน OS แจกจ่ายให้มีทั้ง <b>efficiency</b> และ <b>fairness</b></p>
 <div class="key"><b>เป้าหมายการออกแบบ</b><ul><li><span class="en">Abstraction</span> ใช้สะดวก</li><li><span class="en">Performance</span> overhead ของการ virtualize ต่ำ</li><li><span class="en">Protection</span> แยกโปรเซสไม่ให้ทำร้ายกัน</li><li>อื่น ๆ: ประหยัดพลังงาน ความปลอดภัย mobility</li></ul></div>
@@ -726,7 +733,7 @@ function player(host,getSteps,render){
   host.appendChild(bar);
   let i=0,timer=null,steps=getSteps();
   const no=$('.stepno',bar),pb=$('[data-a=play]',bar),spd=$('[data-a=spd]',bar);
-  const show=()=>{i=Math.max(0,Math.min(i,steps.length-1));no.textContent=steps.length?`ขั้น ${i+1}/${steps.length}`:'';render(steps,i)};
+  const show=()=>{i=Math.max(0,Math.min(i,steps.length-1));no.textContent=steps.length?`ขั้น ${i+1}/${steps.length}`:'';clearFly(host);render(steps,i)};
   const stop=()=>{clearInterval(timer);timer=null;pb.textContent='▶ เล่น'};
   const play=()=>{if(i>=steps.length-1)i=0,show();pb.textContent='⏸ หยุด';timer=setInterval(()=>{if(i>=steps.length-1)return stop();i++;show()},+spd.value)};
   bar.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a||a==='spd')return;
@@ -736,6 +743,40 @@ function player(host,getSteps,render){
   show();return api;
 }
 const simHead=(el,t,d)=>{el.innerHTML=`<p class="st">${t}</p><p class="sd">${d}</p>`};
+
+/* ---------- motion helpers (all skip when the user prefers reduced motion) ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+/* flight length follows the player's speed select so a token lands before the next step */
+const durOf=el=>{const s=el.closest('.sim')?.querySelector('[data-a=spd]');return Math.min(900,(s?+s.value:900)*.75)};
+/* true only when the player moved exactly one step forward, so Back/Reset/jumps redraw without motion */
+const fwd=()=>{let p=-2;return i=>{const r=i===p+1;p=i;return r}};
+const clearFly=el=>$$('.flyer',el.closest('.sim')||el).forEach(f=>f.remove());
+/* fly a label from one element to another (or by [dx,dy] from `from`) inside the sim box */
+function fly(host,from,to,label,o={}){
+  if(RM.matches||!from||!to)return;
+  const sim=host.closest('.sim')||host;if(getComputedStyle(sim).position==='static')sim.style.position='relative';
+  const H=sim.getBoundingClientRect(),a=from.getBoundingClientRect();
+  const t=document.createElement('span');t.className='flyer'+(o.cls?' '+o.cls:'');t.innerHTML=label;if(o.bg)t.style.background=o.bg;sim.appendChild(t);
+  const w=t.offsetWidth,h=t.offsetHeight,ax=a.left-H.left-sim.clientLeft+a.width/2-w/2,ay=a.top-H.top-sim.clientTop+a.height/2-h/2;
+  let dx,dy;if(Array.isArray(to))[dx,dy]=to;else{const b=to.getBoundingClientRect();dx=b.left+b.width/2-a.left-a.width/2;dy=b.top+b.height/2-a.top-a.height/2}
+  t.style.transform=`translate(${ax}px,${ay}px)`;
+  const tr=(x,y,s)=>`translate(${ax+x}px,${ay+y}px) scale(${s})`,arc=o.arc??-28,hide=o.hide&&!Array.isArray(to)?to:null;
+  if(hide)hide.style.visibility='hidden';
+  const an=t.animate([{transform:tr(0,0,.7),opacity:0},{transform:tr(0,0,1),opacity:1,offset:.12},{transform:tr(dx/2,dy/2+arc,1.12),opacity:1,offset:.55},{transform:tr(dx,dy,1),opacity:1,offset:.9},{transform:tr(dx,dy,1),opacity:o.fade?0:1}],{duration:o.dur||durOf(host),delay:o.delay||0,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'});
+  const done=()=>{t.remove();if(hide){hide.style.visibility='';pulse(hide)}};an.onfinish=done;an.oncancel=done;
+}
+const pulse=(el,delay=0)=>{if(!RM.matches&&el)el.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:380,delay,easing:'ease-out'})};
+const shake=el=>{if(!RM.matches&&el)el.animate([{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'translateX(-4px)'},{transform:'translateX(0)'}],{duration:420})};
+/* move an SVG <g> along a path element; resolves at the end */
+function along(g,path,dur,end){
+  if(RM.matches||!path){if(end)g.setAttribute('transform',`translate(${end[0]} ${end[1]})`);return}
+  const L=path.getTotalLength(),t0=performance.now();
+  /* follow the path for 85% of the time, then glide to the resting spot beside the box */
+  const tick=now=>{const u=Math.min(1,(now-t0)/dur),e=u<.5?2*u*u:1-(-2*u+2)**2/2;let x,y;
+    if(!end||u<.85){const p=path.getPointAtLength(L*Math.min(1,e/(end?.9:1)));x=p.x;y=p.y}else{const p=path.getPointAtLength(L),v=(u-.85)/.15;x=p.x+(end[0]-p.x)*v;y=p.y+(end[1]-p.y)*v}
+    g.setAttribute('transform',`translate(${x} ${y})`);if(u<1)g._raf=requestAnimationFrame(tick)};
+  cancelAnimationFrame(g._raf);g._raf=requestAnimationFrame(tick);
+}
 
 /* ======================================================
    ENGINES (pure functions, used by simulators + solutions)
@@ -861,6 +902,43 @@ function diskSVG(start,res,upto,max){
    SIMULATORS
    ====================================================== */
 const SIM={};
+/* system call round trip: user mode -> trap -> kernel -> disk -> interrupt -> return */
+SIM.sys=el=>{
+  simHead(el,'ตัวจำลอง 1-1 · system call ทำงานยังไง','P1 เรียก read() อ่านไฟล์ · ดูว่าคำขอวิ่งผ่าน OS ไปถึง disk แล้วกลับมายังไง และระหว่างรอ CPU ไปทำอะไร · เม็ดสีส้ม = คำขอ/ข้อมูล · เม็ดสีฟ้า = ใครกำลังใช้ CPU');
+  const fig=document.createElement('div');fig.className='fig';el.appendChild(fig);
+  const box=(k,x,y,w,t,s)=>`<g data-b="${k}"><rect x="${x}" y="${y}" width="${w}" height="54" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="${x+w/2}" y="${y+24}" text-anchor="middle" font-weight="700">${t}</text><text x="${x+w/2}" y="${y+43}" text-anchor="middle" font-size="12" style="fill:var(--mut)">${s}</text></g>`;
+  fig.innerHTML=`<svg viewBox="0 0 680 300"><defs><marker id="arY" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>
+    <rect data-band="user" x="4" y="6" width="672" height="88" rx="8" fill="var(--tint)" opacity="0"/><rect data-band="kernel" x="4" y="104" width="672" height="88" rx="8" fill="var(--tint)" opacity="0"/>
+    <text x="14" y="24" font-size="12" font-weight="700" style="fill:var(--mut)">USER MODE</text><text x="14" y="122" font-size="12" font-weight="700" style="fill:var(--mut)">KERNEL MODE (OS)</text><text x="14" y="220" font-size="12" font-weight="700" style="fill:var(--mut)">HARDWARE</text>
+    <line x1="4" x2="676" y1="99" y2="99" stroke="var(--hair)" stroke-dasharray="6 5"/><line x1="4" x2="676" y1="197" y2="197" stroke="var(--hair)"/>
+    ${box('app',70,28,180,'P1 · read(fd, buf)','โปรแกรมของเรา')}${box('p2',430,28,180,'P2','โปรแกรมอื่นที่รอ CPU')}${box('os',230,124,220,'OS kernel','trap / interrupt handler')}${box('disk',440,222,180,'Disk controller','อุปกรณ์ I/O')}${box('cpu',70,222,180,'CPU','รันได้ทีละโปรเซส')}
+    <g fill="none" stroke="var(--mut)" stroke-width="1.6" stroke-dasharray="5 4"><path data-t="app>os" d="M160 82 Q175 140 228 148" marker-end="url(#arY)"/><path data-t="os>disk" d="M452 150 Q530 160 530 220" marker-end="url(#arY)"/><path data-t="disk>os" d="M500 222 Q480 185 452 168"/><path data-t="os>app" d="M232 140 Q130 135 130 84"/><path data-t="os>p2" d="M440 124 Q500 110 505 84" marker-end="url(#arY)"/><path data-t="p2>os" d="M480 84 Q470 115 436 126"/></g>
+    <text x="150" y="118" font-size="12" style="fill:var(--mut)">trap</text><text x="540" y="178" font-size="12" style="fill:var(--mut)">interrupt</text>
+    <text data-mode x="664" y="24" text-anchor="end" font-size="13" font-weight="700" style="fill:var(--blue)"></text>
+    <g data-k="cpu"><circle r="13" fill="var(--blue)"/><text y="4" text-anchor="middle" font-size="9" font-weight="700" style="fill:#fff">CPU</text></g>
+    <g data-k="req"><circle r="13" fill="var(--amb)"/><text y="4" text-anchor="middle" font-size="9" font-weight="700" style="fill:#fff">read</text></g></svg>`;
+  /* tokens rest on the top edge of each box so they never cover its label */
+  const at={app:[160,28],p2:[520,28],os:[340,124],disk:[530,222]};
+  const T=[
+    {req:'app',cpu:'app',mode:'user',msg:'P1 รันใน <b>user mode</b> · อยากอ่านไฟล์ แต่คำสั่งคุม disk เป็น privileged instruction ใช้เองไม่ได้'},
+    {req:'os',cpu:'os',mode:'kernel',msg:'P1 เรียก <code>read()</code> → system call ทำ <b>trap</b> · mode bit เปลี่ยนเป็น <b>kernel mode</b> · CPU กระโดดไปที่ trap handler ของ OS'},
+    {req:'disk',cpu:'os',mode:'kernel',msg:'OS ตรวจสิทธิ์แล้วสั่ง disk controller อ่าน block · disk ช้ามาก P1 จึงต้องรอ → <b>Blocked</b>'},
+    {req:'disk',cpu:'p2',mode:'user',msg:'ระหว่างรอ disk OS ให้ CPU กับ P2 (กลับ user mode) · CPU ไม่ว่างงาน นี่คือ <b>multiprogramming</b>'},
+    {req:'os',cpu:'os',mode:'kernel',msg:'disk อ่านเสร็จ → ส่ง <b>interrupt</b> · CPU หยุด P2 ชั่วคราว เข้า kernel mode ไปที่ interrupt handler · P1 เปลี่ยนเป็น Ready'},
+    {req:'app',cpu:'app',mode:'user',msg:'OS คัดลอกข้อมูลลง buf ของ P1 แล้ว <b>return-from-trap</b> → กลับ user mode · <code>read()</code> คืนจำนวน byte ที่อ่านได้'}];
+  const g={req:$('[data-k=req]',fig),cpu:$('[data-k=cpu]',fig)},off={req:-34,cpu:34},narr=document.createElement('div');narr.className='narr';el.appendChild(narr);
+  const put=(k,pos)=>{const [x,y]=at[pos];g[k].setAttribute('transform',`translate(${x+off[k]} ${y})`)};
+  const go=fwd();let prev=null;
+  player(el,()=>T,(S,i)=>{const s=S[i],f=go(i);
+    for(const k of ['req','cpu']){const from=prev&&prev[k],to=s[k];
+      const p=f&&from&&from!==to&&$(`[data-t="${from}>${to}"]`,fig);
+      if(p)along(g[k],p,durOf(el),[at[to][0]+off[k],at[to][1]]);else{cancelAnimationFrame(g[k]._raf);put(k,to)}}
+    $$('[data-b]',fig).forEach(b=>{const on=b.dataset.b===s.cpu||b.dataset.b===s.req||b.dataset.b==='cpu';$('rect',b).setAttribute('stroke',on?'var(--blue)':'var(--ink)');$('rect',b).setAttribute('stroke-width',on?3:2)});
+    $$('path[data-t]',fig).forEach(p=>{const used=prev&&f&&(p.dataset.t===`${prev.req}>${s.req}`||p.dataset.t===`${prev.cpu}>${s.cpu}`);p.setAttribute('stroke',used?'var(--amb)':'var(--mut)');p.setAttribute('stroke-width',used?3:1.6)});
+    $$('[data-band]',fig).forEach(b=>b.setAttribute('opacity',b.dataset.band===s.mode?'.7':'0'));
+    $('[data-mode]',fig).textContent=s.mode==='user'?'mode bit: user':'mode bit: kernel';
+    narr.innerHTML=s.msg;prev=s});
+};
 /* process states + context switch */
 SIM.state=el=>{
   simHead(el,'ตัวจำลอง 2-1 · สถานะ process และ context switch','สองโปรเซส P0 กับ P1 · P0 ทำ I/O ระหว่างทาง (ตัวอย่างจาก OSTEP) ดูว่าใครอยู่สถานะไหนในแต่ละช่วงเวลา');
@@ -907,7 +985,8 @@ SIM.fork=el=>{
   const steps=()=>{const n=+$('select',c).value,S=[];let procs=[{id:0,parent:null,d:0}],next=1;S.push({procs:[...procs],msg:'เริ่มต้น มี process เดียว (P0)',k:0});
     for(let k=1;k<=n;k++){const add=procs.map(p=>({id:next++,parent:p.id,d:k}));procs=procs.concat(add);S.push({procs:[...procs],msg:`fork() ครั้งที่ ${k}: ทุกโปรเซส (${procs.length/2} ตัว) สร้าง child ตัวละ 1 → รวม ${procs.length} = 2^${k} โปรเซส`,k})}
     S[S.length-1].msg+=` · printf หลัง fork ทั้งหมดจะพิมพ์ ${procs.length} ครั้ง`;return S};
-  const pl=player(el,steps,(S,i)=>{const {procs,msg,k}=S[i],n=S.length-1;
+  const go=fwd();
+  const pl=player(el,steps,(S,i)=>{const {procs,msg,k}=S[i],n=S.length-1,f=go(i);
     const kids=id=>procs.filter(p=>p.parent===id).sort((a,b)=>a.d-b.d);
     const W=680,H=60+(n+1)*56,xs={},total=procs.length;let col=0;
     const place=id=>{xs[id]=(col++ +.5)/total*W;kids(id).forEach(c=>place(c.id))};
@@ -915,7 +994,12 @@ SIM.fork=el=>{
     const ys=p=>30+p.d*56;
     const lines=procs.filter(p=>p.parent!==null).map(p=>{const pr=procs.find(q=>q.id===p.parent);return `<path d="M${xs[pr.id]} ${ys(pr)} V${ys(p)-14} H${xs[p.id]}" fill="none" stroke="var(--hair)" stroke-width="2"/>`}).join('');
     const nodes=procs.map(p=>`<g><circle cx="${xs[p.id]}" cy="${ys(p)}" r="14" fill="${p.d===k&&k>0?'var(--blue)':'var(--card)'}" stroke="var(--ink)" stroke-width="1.5"/><text x="${xs[p.id]}" y="${ys(p)+4}" text-anchor="middle" font-size="11" font-weight="700" ${p.d===k&&k>0?'style="fill:var(--bg)"':''}>P${p.id}</text></g>`).join('');
-    box.innerHTML=`<div class="fig tree"><svg viewBox="0 0 ${W} ${H}">${lines}${nodes}</svg></div><div class="narr">${msg}</div>`});
+    box.innerHTML=`<div class="fig tree"><svg viewBox="0 0 ${W} ${H}">${lines}${nodes}</svg></div><div class="narr">${msg}</div>`;
+    /* new children are born at their parent's spot and slide down into place; edges draw in */
+    if(f&&k>0&&!RM.matches){const gs=$$('svg > g',box),ps=$$('svg > path',box),d=durOf(el),kidsNow=procs.filter(p=>p.parent!==null);
+      procs.forEach((p,j)=>{if(p.d!==k)return;const pr=procs.find(q=>q.id===p.parent);
+        gs[j].animate([{transform:`translate(${xs[pr.id]-xs[p.id]}px,${ys(pr)-ys(p)}px)`,opacity:0},{opacity:1,offset:.3},{transform:'none',opacity:1}],{duration:d,easing:'cubic-bezier(.3,1.3,.5,1)'});
+        const pe=ps[kidsNow.indexOf(p)];if(pe){const L=pe.getTotalLength();pe.animate([{strokeDasharray:L,strokeDashoffset:L},{strokeDasharray:L,strokeDashoffset:0}],{duration:d,easing:'ease-out'})}})}});
   $('select',c).onchange=()=>pl.reload();
 };
 /* scheduling */
@@ -928,9 +1012,16 @@ SIM.sched=el=>{
   const fill=rows=>{tb.innerHTML=rows.map(r=>`<tr><td class="in"><input value="${esc(r[0])}" maxlength="4"></td><td><input type="number" min="0" value="${r[1]}"></td><td><input type="number" min="1" value="${r[2]}"></td><td><input type="number" min="0" value="${r[3]}"></td><td><button class="btn s g" type="button" data-del>ลบ</button></td></tr>`).join('')};
   const read=()=>$$('tr',tb).map(tr=>{const v=$$('input',tr).map(i=>i.value);return {id:(v[0]||'?').trim()||'?',arr:Math.max(0,parseInt(v[1])||0),burst:Math.max(1,parseInt(v[2])||1),pri:parseInt(v[3])||0}});
   fill(presets.hw2);
-  let res;const colors={};
+  let res;const colors={},go=fwd();
   const pl=player(el,()=>{res=schedule(read(),$('[data-k=algo]',ctl).value,Math.max(1,parseInt($('[data-k=q]',ctl).value)||1));return res.seg},(S,i)=>{
-    out.innerHTML=ganttHTML(res,i+1,colors)+`<div class="narr"><b>t = ${S[i].s}–${S[i].e}</b> · ${esc(S[i].why||`${S[i].id} รันต่อ`)}</div>`+(i===S.length-1?metricsHTML(res,true):'<p class="stepno">กด "ถัดไป" จนจบเพื่อดูตารางค่าเฉลี่ย</p>')});
+    res.rows.forEach(r=>{if(!colors[r.id])colors[r.id]=COL[Object.keys(colors).length%COL.length]});const f=go(i),g=ganttHTML(res,i+1,colors),s=S[i];
+    /* ready queue at time s: arrived and not finished; the one picked flies from the queue onto the CPU bar */
+    const q=res.rows.filter(r=>r.arr<=s.s&&r.fin>s.s);
+    const rq=`<div class="rq"><b>Ready queue ที่ t = ${s.s}</b>${q.length?q.map(r=>`<span class="pill ${r.id===s.id?'run':''} ${r.arr===s.s&&s.s>0?'new':''}" data-id="${esc(r.id)}" style="background:${colors[r.id]}">${esc(r.id)}</span>`).join(''):'<span class="stepno">ว่าง</span>'}<span style="margin-left:auto" class="stepno">→ CPU</span></div>`;
+    out.innerHTML=rq+g+`<div class="narr"><b>t = ${S[i].s}–${S[i].e}</b> · ${esc(S[i].why||`${S[i].id} รันต่อ`)}</div>`+(i===S.length-1?metricsHTML(res,true):'<p class="stepno">กด "ถัดไป" จนจบเพื่อดูตารางค่าเฉลี่ย</p>');
+    $$('.rq .pill.new',out).forEach(p=>pulse(p));
+    if(f&&s.id&&!RM.matches){const bar=$('.gantt div.now',out),d=durOf(el);if(bar)bar.style.animationDelay=d*.55+'ms';
+      fly(out,$('.rq .pill.run',out),bar,esc(s.id),{bg:colors[s.id],dur:d});$('.rq .pill.run',out)?.classList.add('gone')}});
   ctl.addEventListener('change',e=>{if(e.target.dataset.k==='pre')fill(presets[e.target.value]);pl.reload()});
   ctl.addEventListener('click',e=>{if(e.target.dataset.k==='add'){const n=$$('tr',tb).length+1;tb.insertAdjacentHTML('beforeend',`<tr><td class="in"><input value="P${n}" maxlength="4"></td><td><input type="number" min="0" value="0"></td><td><input type="number" min="1" value="3"></td><td><input type="number" min="0" value="1"></td><td><button class="btn s g" type="button" data-del>ลบ</button></td></tr>`);pl.reload()}if(e.target.hasAttribute('data-del')&&$$('tr',tb).length>1){e.target.closest('tr').remove();pl.reload()}});
 };
@@ -949,12 +1040,21 @@ SIM.addr=el=>{
     steps.push(f<0?{k:'fault',msg:`<b>Page fault</b> · MMU trap เข้า OS → OS เลือก frame ที่ใช้น้อยเขียนกลับ disk → โหลด page ${pg} → แก้ page table → รันคำสั่งนี้ใหม่`}:{k:'pa',msg:`PA = frame × 4096 + offset = ${f} × 4096 + ${off} = <span class="ans">${f*4096+off}</span> · ในบิต: frame ${f.toString(2).padStart(3,'0')} ต่อด้วย offset เดิม 12 บิต`});
     return {va,pg,off,b,f,inT}};
   let cur=build();
-  const pl=player(el,()=>steps,(S,i)=>{const {pg,off,b,f}=cur,stage=S.slice(0,i+1).map(s=>s.k);
+  const go=fwd();
+  const pl=player(el,()=>steps,(S,i)=>{const {pg,off,b,f}=cur,stage=S.slice(0,i+1).map(s=>s.k),mv=go(i)||i===0;
     box.innerHTML=`<div class="bits"><span class="pg">${b.slice(0,4)}</span><span class="of">${b.slice(4)}</span></div><p class="stepno">ฟ้า = page number · ทอง = offset</p>
     <p style="margin:8px 0 4px;font-weight:600">TLB (hit ${stats.hit} · miss ${stats.miss})</p><div class="scroll"><table><tr><th>page</th>${[0,1,2,3].map(k=>`<td class="${stage.includes('tlb')&&cur.inT&&tlb[k]===cur.inT?'hi':''}">${tlb[k]?tlb[k].pg:'–'}</td>`).join('')}</tr><tr><th>frame</th>${[0,1,2,3].map(k=>`<td>${tlb[k]?tlb[k].f:'–'}</td>`).join('')}</tr></table></div>
     <p style="margin:8px 0 4px;font-weight:600">Page table</p><div class="pgrid">${PT.map((x,k)=>`<div class="${x<0?'hatch':''} ${stage.includes('pt')&&k===pg?'on':''}"><small>p${k}</small>${x<0?'×':x}</div>`).join('')}</div>
     <p style="margin:8px 0 4px;font-weight:600">Physical memory</p><div class="fgrid">${[...Array(8)].map((_,k)=>`<div class="${stage.includes('pa')&&k===f?'on':''}">frame ${k}<br><small>${k*4096}–${k*4096+4095}</small></div>`).join('')}</div>
-    <div class="narr">${S[i].msg}</div>`});
+    <div class="narr">${S[i].msg}</div>`;
+    if(!mv||RM.matches)return;const k=S[i].k,d=durOf(el),pgEl=$('.bits .pg',box),ofEl=$('.bits .of',box);
+    /* bits: the address splits into page number and offset */
+    if(k==='bits'){pgEl.animate([{transform:'translateX(-24px)',opacity:0},{transform:'none',opacity:1}],{duration:d*.7,easing:'ease-out'});ofEl.animate([{transform:'translateX(24px)',opacity:0},{transform:'none',opacity:1}],{duration:d*.7,delay:d*.25,easing:'ease-out',fill:'backwards'})}
+    /* TLB: the MMU checks every entry in parallel; shown as a quick sweep */
+    if(k==='tlb'){const tds=$$('table tr:first-child td',box);tds.forEach((td,j)=>td.animate([{background:'transparent'},{background:'var(--tint)'},{background:'transparent'}],{duration:d*.4,delay:j*d*.12}));fly(box,pgEl,tds[0]?.closest('table'),'p'+pg,{dur:d*.6})}
+    if(k==='pt'){const cell=$('.pgrid div.on',box);fly(box,pgEl,cell,'p'+pg,{hide:true})}
+    if(k==='fault'){shake($('.pgrid div.on',box))}
+    if(k==='pa'){const src=cur.inT?$('table td.hi',box):$('.pgrid div.on',box),dst=$('.fgrid div.on',box);fly(box,src,dst,'frame '+f,{cls:'ok',hide:true});fly(box,ofEl,dst,'+'+off,{delay:d*.35})}});
   $('button',c).onclick=()=>{
     const prev=cur;cur=build();
     if(cur.inT){stats.hit++;tlb=tlb.filter(e=>e!==cur.inT);tlb.unshift(cur.inT)}else{stats.miss++;if(cur.f>=0){tlb.unshift({pg:cur.pg,f:cur.f});tlb=tlb.slice(0,4)}}
@@ -967,17 +1067,26 @@ SIM.ml=el=>{
   const c=document.createElement('div');c.className='ctl';c.innerHTML=`<label>VA 0x <input type="text" value="00403004" maxlength="8" style="width:8em"></label>`;el.appendChild(c);const box=document.createElement('div');el.appendChild(box);
   const draw=()=>{const h=($('input',c).value||'0').replace(/[^0-9a-f]/gi,'').slice(0,8)||'0',v=parseInt(h,16)>>>0,b=v.toString(2).padStart(32,'0'),p1=v>>>22,p2=(v>>>12)&1023,off=v&4095;
     box.innerHTML=`<div class="bits"><span class="pg">${b.slice(0,10)}</span><span style="background:color-mix(in srgb,var(--ok) 25%,transparent)">${b.slice(10,20)}</span><span class="of">${b.slice(20)}</span></div>
-    <div class="narr">PT1 = ${p1} · PT2 = ${p2} · offset = ${off}<br>MMU ใช้ PT1 = ${p1} เปิด top-level table → ได้ตำแหน่ง second-level table · ใช้ PT2 = ${p2} หา frame<br>สูตรสไลด์: PA = ${p1} × 4M + ${p2} × 4K + ${off} = ${p1*4194304} + ${p2*4096} + ${off} = <span class="ans">${(p1*4194304+p2*4096+off).toLocaleString()}</span></div>`};
-  $('input',c).oninput=draw;draw();
+    <div class="narr"><span class="ln">PT1 = ${p1} · PT2 = ${p2} · offset = ${off}</span><br><span class="ln">MMU ใช้ PT1 = ${p1} เปิด top-level table → ได้ตำแหน่ง second-level table · ใช้ PT2 = ${p2} หา frame</span><br><span class="ln">สูตรสไลด์: PA = ${p1} × 4M + ${p2} × 4K + ${off} = ${p1*4194304} + ${p2*4096} + ${off} = <span class="ans">${(p1*4194304+p2*4096+off).toLocaleString()}</span></span></div>`;
+    /* three bit fields drop in one after another, then each line of the walk appears in order */
+    if(!RM.matches){$$('.bits span',box).forEach((s,j)=>s.animate([{transform:'translateY(-14px)',opacity:0},{transform:'none',opacity:1}],{duration:320,delay:j*160,easing:'ease-out',fill:'backwards'}));
+      $$('.narr .ln',box).forEach((s,j)=>s.animate([{opacity:0},{opacity:1}],{duration:300,delay:500+j*350,fill:'backwards'}))}};
+  let tm;$('input',c).oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,350)};draw();
 };
 /* page replacement */
 SIM.pr=el=>{
   simHead(el,'ตัวจำลอง 4-3 · Page replacement','แก้ reference string และจำนวน frame ได้ ช่องสีฟ้าคือหน้าที่เพิ่งโหลด ตัวเลขห้อยคือ R bit (Second chance / Clock) · ค่าเริ่มต้นคือ HW3 ข้อ 2');
   const c=document.createElement('div');c.className='ctl';c.innerHTML=`<label>Reference string <input type="text" value="0 1 2 3 0 4 3 7 0 1 2 3"></label><label>frame <input type="number" min="1" max="7" value="3"></label><label>อัลกอริทึม <select><option value="FIFO">FIFO</option><option value="LRU">LRU</option><option value="OPT">Optimal</option><option value="SC">Second chance</option><option value="CLOCK">Clock</option></select></label><button class="btn s g" type="button">เทียบทุกแบบ</button>`;el.appendChild(c);
   const box=document.createElement('div');el.appendChild(box);const cmp=document.createElement('div');el.appendChild(cmp);
-  let refs,n,algo,res;
+  let refs,n,algo,res;const go=fwd();
   const pl=player(el,()=>{refs=$('input[type=text]',c).value.split(/[\s,]+/).filter(Boolean).slice(0,30);n=Math.max(1,Math.min(7,parseInt($('input[type=number]',c).value)||3));algo=$('select',c).value;res=pageRep(refs,n,algo);return res.steps},(S,i)=>{
-    box.innerHTML=prTable(res,refs,n,i,algo==='SC'||algo==='CLOCK')+`<div class="narr"><b>ขั้น ${i+1} อ้าง ${esc(S[i].ref)}</b> · ${esc(S[i].note)}${algo==='CLOCK'?` · เข็มชี้ F${S[i].hand}`:''}<br>page fault สะสม ${S[i].faults} ครั้ง</div>`});
+    box.innerHTML=prTable(res,refs,n,i,algo==='SC'||algo==='CLOCK')+`<div class="narr"><b>ขั้น ${i+1} อ้าง ${esc(S[i].ref)}</b> · ${esc(S[i].note)}${algo==='CLOCK'?` · เข็มชี้ F${S[i].hand}`:''}<br>page fault สะสม ${S[i].faults} ครั้ง</div>`;
+    if(!go(i)||RM.matches)return;const s=S[i],rows=$$('table tr',box),col=i+1,ref=rows[0].children[col],d=durOf(el);
+    ref.scrollIntoView({block:'nearest',inline:'center'});
+    /* hit: the frame holding it pulses · fault: victim drops out in red, then the new page flies down into its frame */
+    if(s.hit){const f=s.fr.findIndex(x=>x===s.ref);pulse(rows[f+1]?.children[col])}
+    else{const cell=rows[s.slot+1].children[col],evc=rows[n+2]?.children[col];if(s.ev!=null)fly(box,rows[s.slot+1].children[col-1]||cell,evc,esc(s.ev),{cls:'ev',dur:d*.6,arc:10,fade:true});
+      fly(box,ref,cell,esc(s.ref),{hide:true,delay:s.ev!=null?d*.3:0,dur:d*.7})}});
   c.addEventListener('change',()=>{cmp.innerHTML='';pl.reload()});
   $('button',c).onclick=()=>{const r=$('input[type=text]',c).value.split(/[\s,]+/).filter(Boolean).slice(0,30),k=Math.max(1,Math.min(7,parseInt($('input[type=number]',c).value)||3));
     cmp.innerHTML=`<div class="scroll"><table><tr><th class="l">อัลกอริทึม</th><th>page fault</th><th>hit</th></tr>${['OPT','LRU','FIFO','SC','CLOCK'].map(a=>{const x=pageRep(r,k,a);return `<tr><td class="l">${{OPT:'Optimal',LRU:'LRU',FIFO:'FIFO',SC:'Second chance',CLOCK:'Clock'}[a]}</td><td class="ans">${x.faults}</td><td>${r.length-x.faults}</td></tr>`}).join('')}</table></div>`};
@@ -987,9 +1096,12 @@ SIM.fat=el=>{
   simHead(el,'ตัวจำลอง 5-1 · ไล่ FAT chain','ไฟล์ A เริ่มที่ block 4 ไฟล์ B เริ่มที่ block 6 (ตัวอย่างจากตำรา) · directory เก็บแค่ block แรก แล้วตามตาราง FAT ไปเรื่อย ๆ จนเจอ −1');
   const FAT={4:7,7:2,2:10,10:12,12:-1,6:3,3:11,11:14,14:-1};
   const c=document.createElement('div');c.className='ctl';c.innerHTML=`<label>ไฟล์ <select><option value="4">A (เริ่ม 4)</option><option value="6">B (เริ่ม 6)</option></select></label>`;el.appendChild(c);const box=document.createElement('div');el.appendChild(box);
+  const go=fwd();
   const pl=player(el,()=>{let b=+$('select',c).value;const S=[];let k=0;while(b!==-1){const nx=FAT[b];S.push({b,nx,k,msg:`block ที่ ${k+1} ของไฟล์อยู่ที่ disk block ${b} · ช่อง FAT[${b}] = ${nx} → ${nx<0?'จบไฟล์':`ไปต่อที่ block ${nx}`}`});b=nx;k++}return S},(S,i)=>{
     const seen=S.slice(0,i+1).map(s=>s.b);
-    box.innerHTML=`<div class="scroll"><table><tr><th class="l">block</th>${[...Array(16)].map((_,k)=>`<th class="${seen.includes(k)?(k===S[i].b?'hi':''):''}">${k}</th>`).join('')}</tr><tr><th class="l">FAT</th>${[...Array(16)].map((_,k)=>`<td class="${k===S[i].b?'hi':seen.includes(k)?'':''}" style="${seen.includes(k)&&k!==S[i].b?'background:var(--tint)':''}">${FAT[k]===undefined?'':FAT[k]}</td>`).join('')}</tr></table></div><div class="narr">${S[i].msg}<br>chain: ${seen.join(' → ')}${S[i].nx<0?' → −1':''}</div>`});
+    box.innerHTML=`<div class="scroll"><table><tr><th class="l">block</th>${[...Array(16)].map((_,k)=>`<th class="${seen.includes(k)?(k===S[i].b?'hi':''):''}">${k}</th>`).join('')}</tr><tr><th class="l">FAT</th>${[...Array(16)].map((_,k)=>`<td class="${k===S[i].b?'hi':seen.includes(k)?'':''}" style="${seen.includes(k)&&k!==S[i].b?'background:var(--tint)':''}">${FAT[k]===undefined?'':FAT[k]}</td>`).join('')}</tr></table></div><div class="narr">${S[i].msg}<br>chain: ${seen.join(' → ')}${S[i].nx<0?' → −1':''}</div>`;
+    /* the value read from the previous FAT entry jumps across to the block it points at */
+    if(go(i)&&i>0){const r=$$('table tr',box),pv=S[i-1].b,cb=S[i].b;fly(box,r[1].children[pv+1],r[0].children[cb+1],'→ '+cb,{hide:true,arc:-40})}});
   $('select',c).onchange=()=>pl.reload();
 };
 /* FAT & inode calculator */
@@ -1001,17 +1113,22 @@ SIM.calc=el=>{
   const draw=()=>{const [dk,dd,dir]=$$('input[type=number]',c).map(i=>Math.max(0,+i.value||0)),[unit,bs,ab]=$$('select',c).map(s=>+s.value),[s1,s2,s3]=$$('input[type=checkbox]',c).map(i=>i.checked);
     const disk=dk*2**unit,blk=2**bs,blocks=disk/blk,ent=ab/8,fat=blocks*ent,ptr=blk/ent,bkb=blk/1024;
     const parts=[[`direct`,dir],[`single`,s1?ptr:0],[`double`,s2?ptr**2:0],[`triple`,s3?ptr**3:0]].filter(p=>p[1]);const tb=parts.reduce((s,p)=>s+p[1],0);
-    box.innerHTML=`<div class="narr">จำนวน block = ${dk} ${unit===30?'GB':'TB'} ÷ ${bkb} KB = ${blocks.toLocaleString()} block${Number.isInteger(Math.log2(blocks))?` (2<sup>${Math.log2(blocks)}</sup>)`:''}<br>ขนาด FAT = ${blocks.toLocaleString()} × ${ent} B = <span class="ans">${KB(fat/1024)}</span><br>pointer ต่อ block = ${bkb} KB ÷ ${ent} B = ${ptr}<br>ไฟล์ใหญ่สุด = (${parts.map(p=>`${p[0]} ${p[1].toLocaleString()}`).join(' + ')||'0'}) block × ${bkb} KB = ${tb.toLocaleString()} × ${bkb} KB = <span class="ans">${KB(tb*bkb)}</span></div>`};
+    box.innerHTML=`<div class="narr">จำนวน block = ${dk} ${unit===30?'GB':'TB'} ÷ ${bkb} KB = ${blocks.toLocaleString()} block${Number.isInteger(Math.log2(blocks))?` (2<sup>${Math.log2(blocks)}</sup>)`:''}<br>ขนาด FAT = ${blocks.toLocaleString()} × ${ent} B = <span class="ans">${KB(fat/1024)}</span><br>pointer ต่อ block = ${bkb} KB ÷ ${ent} B = ${ptr}<br>ไฟล์ใหญ่สุด = (${parts.map(p=>`${p[0]} ${p[1].toLocaleString()}`).join(' + ')||'0'}) block × ${bkb} KB = ${tb.toLocaleString()} × ${bkb} KB = <span class="ans">${KB(tb*bkb)}</span></div>`;
+    $$('.ans',box).forEach((a,j)=>pulse(a,j*150))};
   c.addEventListener('input',draw);draw();
 };
 /* disk arm */
 SIM.disk=el=>{
   simHead(el,'ตัวจำลอง 6-1 · Disk arm scheduling','แก้ตำแหน่งเริ่มและ request ได้ เส้นแนวตั้งคือเวลา เส้นแนวนอนคือ cylinder ตัวเลขในวงเล็บคือระยะที่แขนเดินในก้าวนั้น · ค่าเริ่มต้นคือ HW5');
   const c=document.createElement('div');c.className='ctl';c.innerHTML=`<label>เริ่มที่ <input type="number" value="8" min="0"></label><label>request <input type="text" value="8 1 33 16 28 9 12"></label><label>อัลกอริทึม <select data-k="a"><option value="FCFS">FCFS</option><option value="SSF">SSF</option><option value="ELEV">Elevator</option></select></label><label>ทิศแรก <select data-k="d"><option value="up">ขึ้น</option><option value="down">ลง</option></select></label><button class="btn s g" type="button">ใช้ชุดสไลด์</button>`;el.appendChild(c);
-  const box=document.createElement('div');el.appendChild(box);let res,start;
+  const box=document.createElement('div');el.appendChild(box);let res,start;const go=fwd();
   const pl=player(el,()=>{start=Math.max(0,parseInt($('input[type=number]',c).value)||0);const reqs=$('input[type=text]',c).value.split(/[\s,]+/).map(Number).filter(x=>Number.isFinite(x)&&x>=0).slice(0,20);res=diskRun(start,reqs,$('[data-k=a]',c).value,$('[data-k=d]',c).value);return [{m:null},...res.moves.map(m=>({m}))]},(S,i)=>{
     const max=Math.max(36,start,...res.order);const m=S[i].m;
-    box.innerHTML=`<div class="fig">${diskSVG(start,res,i,Math.ceil(max/4)*4)}</div><div class="narr">${m?`แขนจาก ${m.from} ไป ${m.to} = |${m.to} − ${m.from}| = ${m.d} · รวมแล้ว ${m.tot}`:`แขนอยู่ที่ ${start} · ลำดับที่จะทำ: ${res.order.join(', ')}`}${i===S.length-1?`<br>ระยะรวม <span class="ans">${res.tot} cylinder</span>`:''}</div>`});
+    box.innerHTML=`<div class="fig">${diskSVG(start,res,i,Math.ceil(max/4)*4)}</div><div class="narr">${m?`แขนจาก ${m.from} ไป ${m.to} = |${m.to} − ${m.from}| = ${m.d} · รวมแล้ว ${m.tot}`:`แขนอยู่ที่ ${start} · ลำดับที่จะทำ: ${res.order.join(', ')}`}${i===S.length-1?`<br>ระยะรวม <span class="ans">${res.tot} cylinder</span>`:''}</div>`;
+    /* the arm head slides from the previous cylinder to the new one while the segment draws */
+    const hd=$('g.head',box);if(hd&&go(i)&&i>0&&!RM.matches){const gs=$$('svg > g',box),pc=$('circle',gs[gs.length-2]),cc=$('circle',hd),d=durOf(el);hd.style.animation='none';
+      $('line.seg',box)?.style.setProperty('animation-duration',d+'ms');
+      hd.animate([{transform:`translate(${pc.getAttribute('cx')-cc.getAttribute('cx')}px,${pc.getAttribute('cy')-cc.getAttribute('cy')}px)`},{transform:'none'}],{duration:d,easing:'cubic-bezier(.45,0,.25,1)'})}});
   c.addEventListener('change',()=>pl.reload());
   $('button',c).onclick=()=>{$('input[type=number]',c).value=11;$('input[type=text]',c).value='1 36 16 34 9 12';pl.reload()};
 };
@@ -1027,20 +1144,29 @@ SIM.race=el=>{
     snap(null,'เริ่ม: ช่อง 4–6 มีไฟล์ · in = 7 · ทั้งสองโปรเซสอยากพิมพ์');
     let last=null;
     for(const w of order){const p=st.P[w];if(p.pc>=p.code.length)continue;
-      if(last&&last!==w)snap(w,`<b>clock interrupt</b> → context switch ไป ${w}`);last=w;
+      if(last&&last!==w)snap(w,`<b>clock interrupt</b> → context switch ไป ${w}`,{op:'cs'});last=w;
       const [op,arg]=p.code[p.pc];
-      if(op==='lock'){if(st.m){p.blk=true;snap(w,`${w} เรียก mutex_lock แต่ mutex ถูกล็อกอยู่ → ${w} ถูก block`);last=null;continue}st.m=1;p.blk=false;p.pc++;snap(w,`${w} mutex_lock สำเร็จ เข้า critical region`)}
-      else if(op==='read'){p.loc=st.in;p.pc++;snap(w,`${w} อ่าน in ได้ ${p.loc} เก็บใน next_free_slot`)}
-      else if(op==='write'){const old=st.slots[p.loc];st.slots[p.loc]=arg;p.pc++;snap(w,old?`${w} เขียน ${arg} ลงช่อง ${p.loc} <b style="color:var(--bad)">ทับ ${old} ของอีกโปรเซส!</b>`:`${w} เขียน ${arg} ลงช่อง ${p.loc}`,{slot:p.loc,over:!!old})}
-      else if(op==='inc'){st.in=p.loc+1;p.pc++;snap(w,`${w} ตั้ง in = next_free_slot + 1 = ${st.in}`)}
+      if(op==='lock'){if(st.m){p.blk=true;snap(w,`${w} เรียก mutex_lock แต่ mutex ถูกล็อกอยู่ → ${w} ถูก block`,{op:'blk'});last=null;continue}st.m=1;p.blk=false;p.pc++;snap(w,`${w} mutex_lock สำเร็จ เข้า critical region`,{op:'lock'})}
+      else if(op==='read'){p.loc=st.in;p.pc++;snap(w,`${w} อ่าน in ได้ ${p.loc} เก็บใน next_free_slot`,{op:'read'})}
+      else if(op==='write'){const old=st.slots[p.loc];st.slots[p.loc]=arg;p.pc++;snap(w,old?`${w} เขียน ${arg} ลงช่อง ${p.loc} <b style="color:var(--bad)">ทับ ${old} ของอีกโปรเซส!</b>`:`${w} เขียน ${arg} ลงช่อง ${p.loc}`,{op:'write',slot:p.loc,over:!!old,old,file:arg})}
+      else if(op==='inc'){st.in=p.loc+1;p.pc++;snap(w,`${w} ตั้ง in = next_free_slot + 1 = ${st.in}`,{op:'inc'})}
       else if(op==='unlock'){st.m=0;p.pc++;const o=st.P[w==='A'?'B':'A'];if(o.blk){o.blk=false;snap(w,`${w} mutex_unlock → ปลุก ${w==='A'?'B':'A'} ที่รออยู่`)}else snap(w,`${w} mutex_unlock`)}
     }
     const lost=!Object.values(st.slots).includes('xyz.txt')||!Object.values(st.slots).includes('abc.txt');
     snap(null,lost?`จบ: in = ${st.in} แต่มีไฟล์แค่ไฟล์เดียวในช่อง 7 · <b style="color:var(--bad)">งานพิมพ์ของ B หายไป</b> printer ไม่รู้เลย`:`จบ: abc.txt ช่อง 7, xyz.txt ช่อง 8, in = 9 · ถูกต้อง เพราะ B ต้องรอจน A ออกจาก critical region`);
     return S};
-  const pl=player(el,()=>run($('input',c).checked),(S,i)=>{const s=S[i];
-    const pill=(n)=>{const p=s[n],done=p.pc>=p.code.length;return `<span class="pill ${s.who===n?'run':''} ${p.blk?'blk':''}">${n}: ${done?'จบ':p.blk?'blocked':s.who===n?'running':'ready'} · next_free_slot = ${p.loc??'–'}</span>`};
-    box.innerHTML=`<p>${pill('A')} ${pill('B')} <span class="pill">in = ${s.in}</span>${$('input',c).checked?` <span class="pill">mutex = ${s.m?'locked':'unlocked'}</span>`:''}</p><div class="scroll"><table class="slots"><tr><th>ช่อง</th>${[4,5,6,7,8].map(k=>`<th>${k}</th>`).join('')}</tr><tr><th>ไฟล์</th>${[4,5,6,7,8].map(k=>`<td class="${s.ev&&s.ev.slot===k?(s.ev.over?'over':'new'):''}">${s.slots[k]||''}</td>`).join('')}</tr></table></div><div class="narr">${s.msg}</div>`});
+  const go=fwd();
+  const pl=player(el,()=>run($('input',c).checked),(S,i)=>{const s=S[i],mv=go(i);
+    const pill=(n)=>{const p=s[n],done=p.pc>=p.code.length;return `<span data-p="${n}" class="pill ${s.who===n?'run':''} ${p.blk?'blk':''}">${n}:${done?'จบ':p.blk?'blocked':s.who===n?'running':'ready'} · next_free_slot = ${p.loc??'–'}</span>`};
+    box.innerHTML=`<p>${pill('A')} ${pill('B')} <span class="pill" data-in>in = ${s.in}</span>${$('input',c).checked?` <span class="pill" data-m>mutex = ${s.m?'locked':'unlocked'}</span>`:''}</p><div class="scroll"><table class="slots"><tr><th>ช่อง</th>${[4,5,6,7,8].map(k=>`<th>${k}</th>`).join('')}</tr><tr><th>ไฟล์</th>${[4,5,6,7,8].map(k=>`<td data-k="${k}" class="${s.ev&&s.ev.slot===k?(s.ev.over?'over':'new'):''}">${s.slots[k]||''}</td>`).join('')}</tr></table></div><div class="narr">${s.msg}</div>`;
+    if(!mv||!s.ev||RM.matches)return;const e=s.ev,me=$(`[data-p="${s.who}"]`,box),inp=$('[data-in]',box);
+    /* read copies the shared `in` into the process; inc writes it back; write drops the file into a slot (knocking out the old one) */
+    if(e.op==='read')fly(box,inp,me,String(s[s.who].loc),{cls:'ok'});
+    if(e.op==='inc')fly(box,me,inp,'in = '+s.in,{hide:true});
+    if(e.op==='write'){const td=$(`td[data-k="${e.slot}"]`,box);if(e.over)fly(box,td,[0,46],esc(e.old),{cls:'ev',arc:-20,fade:true});fly(box,me,td,esc(e.file),{hide:true,delay:e.over?durOf(el)*.25:0})}
+    if(e.op==='cs')$$('[data-p]',box).forEach(p=>pulse(p));
+    if(e.op==='blk')shake(me);
+    if(e.op==='lock')pulse($('[data-m]',box))});
   $('input',c).onchange=()=>pl.reload();
 };
 /* semaphore producer consumer (interactive) */
@@ -1049,16 +1175,23 @@ SIM.sem=el=>{
   const st={empty:4,full:0,mutex:1,buf:[],blocked:{P:false,C:false},n:0,log:[]};
   const box=document.createElement('div');el.appendChild(box);
   const c=document.createElement('div');c.className='ctl';c.innerHTML=`<button class="btn s" data-a="P" type="button">Producer ผลิต 1 ชิ้น</button><button class="btn s" data-a="C" type="button">Consumer บริโภค 1 ชิ้น</button><button class="btn s g" data-a="R" type="button">⟲ เริ่มใหม่</button>`;el.appendChild(c);
-  const draw=()=>{box.innerHTML=`<div class="buf">${[0,1,2,3].map(k=>`<span class="${k<st.buf.length?'f':''}">${st.buf[k]||''}</span>`).join('')}</div><p><span class="pill">empty = ${st.empty}</span><span class="pill">full = ${st.full}</span><span class="pill">mutex = ${st.mutex}</span><span class="pill ${st.blocked.P?'blk':''}">Producer ${st.blocked.P?'หลับรอ (down(&empty))':'พร้อม'}</span><span class="pill ${st.blocked.C?'blk':''}">Consumer ${st.blocked.C?'หลับรอ (down(&full))':'พร้อม'}</span></p><div class="log">${st.log.slice(-8).map((l,k,a)=>`<div class="${k===a.length-1?'cur':''}">${l}</div>`).join('')||'<div>ยังไม่มีเหตุการณ์</div>'}</div>`};
-  const produce=()=>{const it='#'+(++st.n);st.empty--;st.buf.push(it);st.full++;st.log.push(`Producer: down(empty) ${st.empty+1}→${st.empty} · down(mutex) · ใส่ ${it} · up(mutex) · up(full) → full = ${st.full}`)};
-  const consume=()=>{const it=st.buf.shift();st.full--;st.empty++;st.log.push(`Consumer: down(full) ${st.full+1}→${st.full} · down(mutex) · เอา ${it} ออก · up(mutex) · up(empty) → empty = ${st.empty}`)};
+  const fx=[];
+  const draw=()=>{box.innerHTML=`<div class="pc"><span class="actor" data-x="P">Producer</span><div class="buf">${[0,1,2,3].map(k=>`<span class="${k<st.buf.length?'f':''}">${st.buf[k]||''}</span>`).join('')}</div><span class="actor" data-x="C">Consumer</span></div><p><span class="pill">empty = ${st.empty}</span><span class="pill">full = ${st.full}</span><span class="pill">mutex = ${st.mutex}</span><span class="pill ${st.blocked.P?'blk':''}">Producer ${st.blocked.P?'หลับรอ (down(&empty))':'พร้อม'}</span><span class="pill ${st.blocked.C?'blk':''}">Consumer ${st.blocked.C?'หลับรอ (down(&full))':'พร้อม'}</span></p><div class="log">${st.log.slice(-8).map((l,k,a)=>`<div class="${k===a.length-1?'cur':''}">${l}</div>`).join('')||'<div>ยังไม่มีเหตุการณ์</div>'}</div>`;
+    /* replay what just happened: items fly producer -> buffer -> consumer; a blocked actor shakes */
+    const sl=$$('.buf span',box),P=$('[data-x=P]',box),C=$('[data-x=C]',box);
+    fx.splice(0).forEach((e,j)=>{const delay=j*650;
+      if(e.t==='P')fly(box,P,sl[Math.min(e.idx,3)],esc(e.it),{hide:j===0,delay,cls:'ok'});
+      if(e.t==='C')fly(box,sl[0],C,esc(e.it),{delay,fade:true});
+      if(e.t==='zz')setTimeout(()=>shake(e.who==='P'?P:C),delay)})};
+  const produce=()=>{const it='#'+(++st.n);st.empty--;st.buf.push(it);st.full++;fx.push({t:'P',it,idx:st.buf.length-1});st.log.push(`Producer: down(empty) ${st.empty+1}→${st.empty} · down(mutex) · ใส่ ${it} · up(mutex) · up(full) → full = ${st.full}`)};
+  const consume=()=>{const it=st.buf.shift();st.full--;st.empty++;fx.push({t:'C',it});st.log.push(`Consumer: down(full) ${st.full+1}→${st.full} · down(mutex) · เอา ${it} ออก · up(mutex) · up(empty) → empty = ${st.empty}`)};
   c.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
     if(a==='R'){Object.assign(st,{empty:4,full:0,mutex:1,buf:[],blocked:{P:false,C:false},n:0,log:[]});return draw()}
-    if(a==='P'){if(st.blocked.P){st.log.push('Producer ยังหลับอยู่ ทำอะไรไม่ได้');return draw()}
-      if(st.empty===0){st.blocked.P=true;st.log.push('Producer: down(empty) แต่ empty = 0 (buffer เต็ม) → Producer หลับ');return draw()}
+    if(a==='P'){if(st.blocked.P){st.log.push('Producer ยังหลับอยู่ ทำอะไรไม่ได้');fx.push({t:'zz',who:'P'});return draw()}
+      if(st.empty===0){st.blocked.P=true;fx.push({t:'zz',who:'P'});st.log.push('Producer: down(empty) แต่ empty = 0 (buffer เต็ม) → Producer หลับ');return draw()}
       produce();if(st.blocked.C){st.blocked.C=false;consume();st.log.push('↳ up(full) ปลุก Consumer ที่หลับอยู่ → Consumer ทำ down(full) ที่ค้างไว้ต่อจนจบ')}}
-    if(a==='C'){if(st.blocked.C){st.log.push('Consumer ยังหลับอยู่ ทำอะไรไม่ได้');return draw()}
-      if(st.full===0){st.blocked.C=true;st.log.push('Consumer: down(full) แต่ full = 0 (buffer ว่าง) → Consumer หลับ');return draw()}
+    if(a==='C'){if(st.blocked.C){st.log.push('Consumer ยังหลับอยู่ ทำอะไรไม่ได้');fx.push({t:'zz',who:'C'});return draw()}
+      if(st.full===0){st.blocked.C=true;fx.push({t:'zz',who:'C'});st.log.push('Consumer: down(full) แต่ full = 0 (buffer ว่าง) → Consumer หลับ');return draw()}
       consume();if(st.blocked.P){st.blocked.P=false;produce();st.log.push('↳ up(empty) ปลุก Producer ที่หลับอยู่ → Producer ทำต่อจนจบ')}}
     draw()};
   draw();
@@ -1078,11 +1211,16 @@ SIM.rag=el=>{
       visited.add(v);path.pop()};dfs(s)}
     return S};
   const box=document.createElement('div');el.appendChild(box);
-  player(el,steps,(S,i)=>{const s=S[i],on=new Set(s.path),cy=s.cyc?new Set(s.cyc):null;
+  const go=fwd();
+  player(el,steps,(S,i)=>{const s=S[i],on=new Set(s.path),cy=s.cyc?new Set(s.cyc):null,mv=go(i);
     const inCyc=(a,b)=>cy&&s.cyc.some((x,k)=>x===a&&s.cyc[k+1]===b);
-    const edges=E.map(([a,b])=>{const [x1,y1]=posn[a],[x2,y2]=posn[b],d=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/d,uy=(y2-y1)/d;return `<line x1="${x1+ux*20}" y1="${y1+uy*20}" x2="${x2-ux*22}" y2="${y2-uy*22}" stroke="${inCyc(a,b)?'var(--bad)':'var(--mut)'}" stroke-width="${inCyc(a,b)?3:1.5}" marker-end="url(#arR)"/>`}).join('');
+    const edges=E.map(([a,b])=>{const [x1,y1]=posn[a],[x2,y2]=posn[b],d=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/d,uy=(y2-y1)/d;return `<line class="${inCyc(a,b)?'cyc':''}" x1="${x1+ux*20}" y1="${y1+uy*20}" x2="${x2-ux*22}" y2="${y2-uy*22}" stroke="${inCyc(a,b)?'var(--bad)':'var(--mut)'}" stroke-width="${inCyc(a,b)?3:1.5}" marker-end="url(#arR)"/>`}).join('');
     const nodes=Object.entries(posn).map(([k,[x,y]])=>{const fill=cy&&cy.has(k)?'var(--bad)':on.has(k)?'var(--blue)':'var(--card)',tc=(cy&&cy.has(k))||on.has(k)?'var(--bg)':'var(--ink)';return isP(k)?`<circle cx="${x}" cy="${y}" r="18" fill="${fill}" stroke="var(--ink)" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-weight="700" style="fill:${tc}">${k}</text>`:`<rect x="${x-18}" y="${y-18}" width="36" height="36" fill="${fill}" stroke="var(--ink)" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-weight="700" style="fill:${tc}">${k}</text>`}).join('');
-    box.innerHTML=`<div class="fig"><svg viewBox="0 0 520 400"><defs><marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>${edges}${nodes}</svg></div><div class="narr">${s.msg}</div>`});
+    box.innerHTML=`<div class="fig"><svg viewBox="0 0 520 400"><defs><marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>${edges}${nodes}<g class="walk" style="pointer-events:none"><circle r="7" fill="var(--amb)" stroke="var(--bg)" stroke-width="2"/></g></svg></div><div class="narr">${s.msg}</div>`;
+    /* the DFS walker hops from the last node to the new one (forward along an edge, or back when backtracking) */
+    const wk=$('g.walk',box),cur=posn[s.path[s.path.length-1]],pv=i>0&&S[i-1].path.length?posn[S[i-1].path[S[i-1].path.length-1]]:null;
+    const at=p=>`translate(${p[0]+14} ${p[1]-14})`;wk.setAttribute('transform',at(cur));
+    if(mv&&pv&&pv!==cur&&!RM.matches)wk.animate([{transform:`translate(${pv[0]+14}px,${pv[1]-14}px)`},{transform:`translate(${cur[0]+14}px,${cur[1]-14}px)`}],{duration:durOf(el),easing:'cubic-bezier(.45,0,.25,1)'})});
 };
 /* banker's */
 SIM.bank=el=>{
@@ -1102,9 +1240,13 @@ SIM.bank=el=>{
     ed.innerHTML=`<div class="scroll"><table class="ptab mat"><tr><th></th><th colspan="${rs.length}">ถือ (Allocation)</th><th colspan="${rs.length}">ยังต้องการ (Need)</th></tr><tr><th></th>${rs.map(r=>`<th>${r}</th>`).join('')}${rs.map(r=>`<th>${r}</th>`).join('')}</tr>${names.map((n,i)=>`<tr data-i="${i}"><th>${n}</th>${cur.alloc[i].map((v,j)=>`<td><input type="number" min="0" data-m="alloc" data-j="${j}" value="${v}"></td>`).join('')}${cur.need[i].map((v,j)=>`<td><input type="number" min="0" data-m="need" data-j="${j}" value="${v}"></td>`).join('')}</tr>`).join('')}<tr><th>A</th>${cur.A.map((v,j)=>`<td><input type="number" min="0" data-m="A" data-j="${j}" value="${v}"></td>`).join('')}<td colspan="${rs.length}" class="l" style="font-size:13px">A = available</td></tr></table></div>`};
   const readM=()=>{$$('input',ed).forEach(inp=>{const m=inp.dataset.m,j=+inp.dataset.j,v=Math.max(0,parseInt(inp.value)||0);if(m==='A')cur.A[j]=v;else cur[m][+inp.closest('tr').dataset.i][j]=v})};
   load('s73');
-  const pl=player(el,()=>{readM();return safety(cur.alloc,cur.need,cur.A,[...cur.names])},(S,i)=>{const s=S[i],names=[...cur.names];
-    box.innerHTML=`<p><span class="pill">A = (${s.A.join(' ')})</span>${names.map((n,k)=>`<span class="pill ${s.cur===k?'run':''}" style="${s.done[k]&&s.cur!==k?'text-decoration:line-through;opacity:.6':''}">${n}${s.done[k]?' ✓':''}</span>`).join('')}</p><div class="narr">${s.msg}${s.end?`<br><span class="ans">${s.safe?'SAFE':'UNSAFE / มี deadlock'}</span>`:''}</div>`;
-    $$('tr[data-i]',ed).forEach((tr,k)=>tr.classList.toggle('cur',s.cur===k))});
+  const go=fwd();
+  const pl=player(el,()=>{readM();return safety(cur.alloc,cur.need,cur.A,[...cur.names])},(S,i)=>{const s=S[i],names=[...cur.names],mv=go(i);
+    box.innerHTML=`<p><span class="pill" data-av>A =(${s.A.join(' ')})</span>${names.map((n,k)=>`<span class="pill ${s.cur===k?'run':''}" style="${s.done[k]&&s.cur!==k?'text-decoration:line-through;opacity:.6':''}">${n}${s.done[k]?' ✓':''}</span>`).join('')}</p><div class="narr">${s.msg}${s.end?`<br><span class="ans">${s.safe?'SAFE':'UNSAFE / มี deadlock'}</span>`:''}</div>`;
+    $$('tr[data-i]',ed).forEach((tr,k)=>tr.classList.toggle('cur',s.cur===k));
+    /* a process that can finish hands its whole allocation back to A */
+    if(mv&&s.cur>=0){const row=$(`tr[data-i="${s.cur}"]`,ed);fly(el,row?.children[1],$('[data-av]',box),`+(${cur.alloc[s.cur].join(' ')})`,{hide:true})}
+    if(mv&&s.end)(s.safe?pulse:shake)($('.narr .ans',box))});
   $('select',c).onchange=e=>{load(e.target.value);pl.reload()};ed.addEventListener('change',()=>pl.reload());
 };
 
