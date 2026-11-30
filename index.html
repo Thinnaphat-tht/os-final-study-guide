@@ -1,0 +1,1206 @@
+<title>ITDS211 OS Final</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f1e3,#1c1915);--ink:light-dark(#3a3128,#e3d9c6);--mut:light-dark(#6a5d4e,#b0a38d);--side:light-dark(#2b3a55,#161c28);--sidei:light-dark(#e6e9f0,#c9cfdb);--blue:light-dark(#2d5aa8,#8fb0e6);--amber:light-dark(#9a5f00,#e0b25c);--amb:#d9a441;--hair:light-dark(#e3d7bf,#3a342b);--tint:light-dark(#efe6d2,#252019);--hatch:light-dark(#e2d5ba,#3d362c);--ok:light-dark(#2f7a3d,#7fc98d);--bad:light-dark(#b3362b,#f0928a);--card:light-dark(#fbf7ee,#211d18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 Sarabun,system-ui,sans-serif;overflow-x:clip}
+::selection{background:color-mix(in srgb,var(--amb) 45%,transparent)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr)}
+aside.nav{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);color:var(--sidei);padding:28px 22px calc(28px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:2px}
+.book{font:700 21px/1.3 "Noto Serif Thai",serif;color:#fff;margin:0}
+.sub{font-size:14px;color:#9fb0cf;margin:4px 0 14px}
+.nav a{display:grid;grid-template-columns:1.6em 1fr auto;gap:6px;align-items:baseline;color:var(--sidei);text-decoration:none;padding:6px 8px;border-radius:6px;font-size:15.5px}
+.nav a:hover{background:#ffffff14;color:#fff}
+.nav a.cur{background:#ffffff1c;color:#fff}
+.nav a b{color:#7f93bb;font-weight:600}
+.stars{color:var(--amb);font-size:12px;letter-spacing:1px}
+.here{font-size:11px;background:var(--amb);color:#14213d;border-radius:3px;padding:0 5px;margin-left:6px;font-weight:700}
+.navh{font-size:13px;color:#8fa2c6;margin:16px 8px 4px;font-weight:600}
+.tog{margin-top:auto;font:600 14px Sarabun,sans-serif;background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:9px 16px;cursor:pointer;min-height:40px}
+.tog:hover{border-color:var(--amb)}
+main{min-width:0}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:0 44px;padding:52px max(4vw,16px,env(safe-area-inset-right,0px)) 48px max(4vw,16px);min-height:100vh}
+.ch[hidden]{display:none}
+.ch>.body{max-width:780px}
+.margin{padding-top:96px;font-size:15px;line-height:1.65}
+.margin .stick{position:sticky;top:24px}
+.note{border-top:2px solid var(--amb);padding-top:8px;margin-bottom:22px}
+.note b{display:block}
+h1,h2{font-family:"Noto Serif Thai",serif;letter-spacing:-.01em}
+h1{font-size:clamp(32px,3.6vw,46px);line-height:1.15;margin:0 0 14px;text-wrap:balance}
+h1 .no{color:var(--blue);margin-right:.3em}
+h2{font-size:25px;line-height:1.3;margin:48px 0 10px;scroll-margin-top:20px}
+h3{font-size:18px;margin:26px 0 6px}
+p{margin:0 0 14px}
+.lede{font-size:19px;color:var(--mut);max-width:62ch}
+ul,ol{padding-left:1.3em;margin:0 0 14px}
+li{margin-bottom:5px}
+.en{color:var(--blue);font-weight:600}
+code,.mono,pre{font-family:ui-monospace,Consolas,monospace;font-size:.86em}
+pre{background:var(--card);border:1px solid var(--hair);border-radius:6px;padding:12px 14px;overflow-x:auto;line-height:1.5;margin:8px 0 14px}
+pre .c{color:var(--mut)}pre .k{color:var(--blue);font-weight:700}
+figure{margin:26px 0 8px;border-top:2px solid var(--ink);padding-top:16px}
+figcaption{font-size:15px;color:var(--mut);margin-top:10px;max-width:68ch}
+figcaption b{color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;margin:6px 0 14px}
+th,td{border:1px solid var(--hair);padding:6px 10px;text-align:center}
+th{background:var(--tint);font-weight:600}
+td.l,th.l{text-align:left}
+.hatch{background:repeating-linear-gradient(45deg,transparent 0 5px,var(--hatch) 5px 7px);color:var(--mut)}
+.hi{background:var(--blue);color:var(--bg);font-weight:700}
+.ev{color:var(--bad);font-weight:700}
+.goal{border:1px solid var(--hair);background:var(--card);border-radius:8px;padding:14px 18px;margin:18px 0}
+.goal b{font-family:"Noto Serif Thai",serif}
+.goal ul{margin:6px 0 0}
+.intoc{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0 0;padding:0;list-style:none}
+.intoc a{font-size:14px;color:var(--blue);text-decoration:none;border:1px solid var(--hair);border-radius:999px;padding:3px 12px;display:inline-block}
+.intoc a:hover{border-color:var(--blue)}
+.key{border-top:2px solid var(--blue);padding-top:10px;margin:22px 0}
+.key b{font-family:"Noto Serif Thai",serif}
+.warn{background:color-mix(in srgb,var(--bad) 9%,transparent);border-radius:6px;padding:10px 14px;margin:12px 0}
+.warn b{color:var(--bad)}
+.extra{border:1px dashed var(--mut);border-radius:6px;padding:10px 14px;margin:14px 0}
+.extra>b:first-child{display:inline-block;font-size:12px;background:var(--mut);color:var(--bg);border-radius:3px;padding:0 6px;margin-bottom:4px}
+details{border-top:1px solid var(--hair);padding:8px 0}
+details:last-of-type{border-bottom:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:600}
+.prio{display:grid;gap:6px;margin:18px 0 8px}
+.prio a{display:grid;grid-template-columns:11em minmax(0,1fr) 9em;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:4px 6px;border-radius:6px}
+.prio a:hover{background:var(--tint)}
+.prio i{height:18px;border-radius:2px;background:var(--blue)}
+.prio i.w{background:color-mix(in srgb,var(--blue) 55%,var(--bg))}
+.prio i.c{background:var(--hatch)}
+.prio span:last-child{font-size:14px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin:16px 0}
+.stats div{border:1px solid var(--hair);border-radius:8px;padding:12px 14px;background:var(--card)}
+.stats strong{display:block;font:700 28px "Noto Serif Thai",serif;color:var(--blue)}
+.bar{height:6px;background:var(--hatch);border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.ex{margin:24px 0 0;border:1px solid var(--hair);border-radius:8px;padding:18px 20px 16px;background:var(--tint)}
+.ex h3{margin:0 0 4px;font-family:"Noto Serif Thai",serif}
+.ex .src{font-size:14px;color:var(--mut);font-weight:400;margin-left:8px;font-family:Sarabun,sans-serif}
+.qs{display:grid;gap:10px;margin:12px 0 4px}
+.qr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.qr label{flex:1 1 16em}
+.qr input{font:600 16px Sarabun,sans-serif;width:9em;padding:7px 10px;border:1.5px solid var(--hair);border-radius:6px;background:var(--bg);color:var(--ink)}
+.qr input:focus{border-color:var(--blue);outline:0}
+.qr .u{font-size:14px;color:var(--mut);width:4.5em}
+.qr .r{font-weight:700;width:1.2em}
+.qr.ok input{border-color:var(--ok)}.qr.ok .r{color:var(--ok)}
+.qr.no input{border-color:var(--bad)}.qr.no .r{color:var(--bad)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.btn{font:600 15px Sarabun,sans-serif;background:var(--blue);color:var(--bg);border:0;border-radius:6px;padding:8px 16px;cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.g{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.btn.s{min-height:34px;padding:5px 12px;font-size:14px}
+.score{font-size:15px;color:var(--mut)}
+.sol{margin-top:14px;border-top:1px dashed var(--hair);padding-top:12px}
+.sol[hidden]{display:none}
+.step{display:grid;grid-template-columns:2em minmax(0,1fr);gap:4px 10px;margin-bottom:10px}
+.step>b{font:700 18px "Noto Serif Thai",serif;color:var(--blue)}
+.ans{color:var(--amber);font-weight:700}
+.gantt{position:relative;height:44px;border:1.5px solid var(--ink);margin-top:6px;background:var(--card)}
+.gantt div{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;border-right:1.5px solid var(--ink);color:#fff}
+.gantt div.idle{background:repeating-linear-gradient(45deg,transparent 0 5px,var(--hatch) 5px 7px);color:var(--mut)}
+.ticks{position:relative;height:20px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.gl{font-weight:600;margin:16px 0 0}
+.fig{position:relative;width:100%}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:Sarabun,sans-serif;fill:var(--ink)}
+.stack{display:grid;gap:4px;max-width:520px}
+.stack div{border:1.5px solid var(--ink);padding:10px 14px;display:flex;justify-content:space-between;gap:12px}
+.stack div.on{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.stack span{font-size:14px;opacity:.85}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 32px}
+.sim{border:1.5px solid var(--blue);border-radius:10px;padding:16px 18px;margin:22px 0;background:var(--card)}
+.sim>.st{font:700 17px "Noto Serif Thai",serif;margin:0 0 2px;color:var(--blue)}
+.sim>.sd{font-size:14.5px;color:var(--mut);margin:0 0 10px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0}
+.ctl label{font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.ctl input,.ctl select,.sim textarea{font:600 15px Sarabun,sans-serif;padding:5px 8px;border:1.5px solid var(--hair);border-radius:6px;background:var(--bg);color:var(--ink)}
+.ctl input[type=number]{width:5em}
+.ctl input[type=text]{width:16em}
+.narr{min-height:3.4em;border-left:3px solid var(--blue);padding:6px 12px;margin:10px 0;background:var(--bg);border-radius:0 6px 6px 0;font-size:15.5px}
+.stepno{font-size:13px;color:var(--mut)}
+.ptab td.in{font-weight:700}
+.ptab input{width:4em;font:600 14px Sarabun,sans-serif;padding:3px 5px;border:1px solid var(--hair);border-radius:4px;background:var(--bg);color:var(--ink);text-align:center}
+.tl{display:grid;gap:3px}
+.cell{display:inline-flex;min-width:2.2em;height:2.2em;align-items:center;justify-content:center;border:1.5px solid var(--ink);font-weight:700;margin:1px}
+.cell.hit{background:color-mix(in srgb,var(--ok) 25%,transparent)}
+.cell.new{background:var(--blue);color:var(--bg)}
+.cell.cur{outline:3px solid var(--amb)}
+.cell.dim{opacity:.35}
+.bits{font-family:ui-monospace,Consolas,monospace;font-size:20px;letter-spacing:2px;display:flex;flex-wrap:wrap;gap:2px}
+.bits span{padding:2px 6px;border-radius:4px}
+.bits .pg{background:color-mix(in srgb,var(--blue) 25%,transparent)}
+.bits .of{background:color-mix(in srgb,var(--amb) 30%,transparent)}
+.pgrid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;font-size:13px}
+.pgrid div{border:1.5px solid var(--ink);text-align:center;padding:4px 0;font-weight:700}
+.pgrid small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.pgrid .on{outline:3px solid var(--amb);outline-offset:1px}
+.fgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;font-size:13px;margin-top:8px}
+.fgrid div{border:1.5px solid var(--ink);text-align:center;padding:4px 0}
+.fgrid .on{background:var(--amb);color:#14213d;font-weight:700}
+.mat{font-variant-numeric:tabular-nums}
+.mat td.ok{background:color-mix(in srgb,var(--ok) 22%,transparent)}
+.mat td.cur,.mat tr.cur td{background:color-mix(in srgb,var(--amb) 30%,transparent)}
+.mat td.no{color:var(--bad)}
+.buf{display:flex;gap:4px;margin:8px 0}
+.buf span{width:46px;height:46px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;border-radius:4px}
+.buf span.f{background:var(--blue);color:var(--bg)}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13.5px;font-weight:600;border:1px solid var(--hair);margin:2px}
+.pill.run{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.pill.blk{background:color-mix(in srgb,var(--bad) 20%,transparent)}
+.slots td.over{background:color-mix(in srgb,var(--bad) 25%,transparent)}
+.slots td.new{background:color-mix(in srgb,var(--ok) 25%,transparent)}
+.log{font-size:14px;max-height:12em;overflow:auto;border:1px solid var(--hair);border-radius:6px;padding:6px 10px;background:var(--bg)}
+.log div.cur{font-weight:700;color:var(--blue)}
+.tree text{font-size:13px}
+.topr{margin:40px 0 0}
+.pn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:28px;padding-top:18px;border-top:1px solid var(--hair)}
+.pn a{color:var(--blue);font-weight:600;text-decoration:none;padding:8px 0}
+.pn a:hover{text-decoration:underline;text-underline-offset:4px}
+.nav a.mob-only{display:none}
+.here{white-space:nowrap}
+.timer{font:700 24px "Noto Serif Thai",serif;color:var(--blue)}
+.mis a{color:var(--blue)}
+footer{padding:28px max(4vw,16px);color:var(--mut);font-size:14px}
+@media(max-width:1100px){.ch{grid-template-columns:minmax(0,1fr)}.margin{padding-top:0}.margin .stick{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 24px}}
+@media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}aside.nav{position:sticky;top:0;height:auto;z-index:9;flex-direction:row;flex-wrap:nowrap;overflow:hidden;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}.book,.sub,.navh,.stars{display:none}#toc{display:flex;flex:1 1 auto;overflow-x:auto}.nav a.mob-only{display:block}#extoc{display:none}.nav a{display:block;flex:none;white-space:nowrap;padding:6px 10px}.nav a b{display:none}.tog{margin:0 0 0 8px;white-space:nowrap;flex:none}.prio a{grid-template-columns:minmax(0,1fr) auto}.prio i{grid-column:1/-1;grid-row:2}.pgrid{grid-template-columns:repeat(8,minmax(0,1fr))}.ch{padding-top:28px}}
+@media(prefers-reduced-motion:no-preference){.qr .r{transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}.qr.ok .r,.qr.no .r{transform:scale(1.25)}.gantt div{animation:grow .35s cubic-bezier(.2,.8,.2,1) both}.cell.new{animation:pop .3s ease-out}@keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}}
+</style>
+
+<div class="shell">
+<aside class="nav" aria-label="สารบัญ">
+  <p class="book">OS ฉบับเตรียมสอบ</p>
+  <p class="sub">ITDS211 ปลายภาค · พุธ 2 ธ.ค.</p>
+  <p class="navh">โหมดอ่าน</p>
+  <div id="toc"></div>
+  <p class="navh">โหมดฝึก</p>
+  <div id="extoc"></div>
+  <button class="tog" id="tog" type="button">โหมดมืด</button>
+</aside>
+<main>
+
+<!-- ================= START ================= -->
+<section class="ch" id="start"><div class="body">
+<h1>สรุป OS ครึ่งหลัง ITDS211</h1>
+<p class="lede">เนื้อหาครบ Lec1–7 ของ รศ.ดร.สุดสงวน พร้อมตัวจำลองที่ปรับค่าเองได้ อ่านทีละบทจากแถบซ้าย ส่วนโจทย์ แบบทดสอบจำลอง และข้อที่เคยตอบผิดอยู่ในโหมดฝึก</p>
+<div class="stats" id="stats"></div>
+<p id="resume"></p>
+<h2 style="margin-top:28px">บทไหนควรเน้น</h2>
+<div class="prio" id="prio"></div>
+<p style="font-size:14px;color:var(--mut)">แท่งเข้มคือบทที่มีการบ้านเป็นโจทย์คำนวณ น่าออกข้อเขียน · ประเมินจากการบ้านและตัวอย่างในสไลด์ ไม่ใช่ข้อมูลจากอาจารย์</p>
+<h2>ตัวจำลองในเว็บนี้</h2>
+<p>ทุกตัวคำนวณจากอัลกอริทึมจริง แก้ค่าแล้วผลเปลี่ยนตาม มีปุ่มเล่น หยุด ถัดไป ย้อน และปรับความเร็ว</p>
+<ul><li>บท 2 สถานะ process และ context switch · ต้นไม้ fork()</li><li>บท 3 Gantt chart ของ FCFS SJF STCF Priority RR</li><li>บท 4 แปลง address พร้อม TLB · multilevel page table · page replacement 5 แบบ</li><li>บท 5 ไล่ FAT chain · เครื่องคิดขนาด FAT และ i-node</li><li>บท 6 แขน disk ของ FCFS SSF Elevator</li><li>บท 7 race condition กับ mutex · producer-consumer ด้วย semaphore · resource graph · Banker's</li></ul>
+<p style="font-size:14px;color:var(--mut)">กรอบเส้นประที่มีป้าย "เสริมจากตำรา" คือเนื้อหาที่ผมเติมจากตำรา Tanenbaum/OSTEP ไม่ได้อยู่ในสไลด์</p>
+</div>
+<div class="margin"><div class="stick"><div class="note"><b>สองโหมด</b>อ่าน = เนื้อหาและตัวจำลอง · ฝึก = โจทย์ แบบทดสอบจำลอง ทบทวนข้อผิด</div><div class="note"><b>จำที่อ่านค้าง</b>แถบซ้ายติดป้าย "อ่านค้าง" ไว้ที่บทล่าสุด กดปุ่ม "อ่านต่อ" ได้เลย</div><div class="note"><b>คะแนนเก็บ</b>Quiz 10% · Homework 10% · Final 30% (รวมกับครึ่ง Computer Architecture)</div></div></div></section>
+
+<!-- ================= L1 ================= -->
+<section class="ch" id="l1"><div class="body">
+<h1><span class="no">1</span>Introduction to OS</h1>
+<p class="lede">OS เป็นซอฟต์แวร์ที่ใหญ่และซับซ้อนที่สุดที่เราใช้ทุกวัน หน้าที่หลักคือทำให้เครื่องใช้ง่าย ทำงานถูกต้อง และคุ้มค่า</p>
+<div class="goal"><b>อ่านจบแล้วต้องทำได้</b><ul><li>บอกส่วนประกอบ 4 ชั้นของระบบคอมพิวเตอร์ และตำแหน่งของ OS</li><li>อธิบายบทบาท 3 อย่างของ OS และเป้าหมายการออกแบบ</li><li>เรียงยุคของ OS และบอกความต่างของ batch, multiprogramming, spooling, multitasking</li></ul><ul class="intoc"></ul></div>
+
+<h2>ทำไมต้องเรียน OS</h2>
+<ul><li>แนวคิดของ OS เอาไปใช้ที่อื่นได้: <span class="en">abstraction</span>, <span class="en">performance tuning</span>, <span class="en">resource coordination</span></li><li>เป็นพื้นฐานของ computer security และ parallel computing</li><li>คำถามหลัก 3 ข้อของวิชา: virtualize ทรัพยากรยังไง · เขียนโปรแกรม concurrent ให้ถูกยังไง · เก็บข้อมูลให้อยู่ถาวรยังไง</li></ul>
+
+<h2>ส่วนประกอบของระบบคอมพิวเตอร์</h2>
+<figure><div class="stack"><div>Users <span>คน เครื่อง คอมพิวเตอร์อื่น</span></div><div>Application programs <span>ใช้ทรัพยากรแก้ปัญหา</span></div><div class="on">Operating system <span>ควบคุมและแบ่งฮาร์ดแวร์ให้หลายโปรแกรม</span></div><div>Hardware <span>CPU memory I/O devices</span></div></div>
+<figcaption><b>รูป 1-1</b> ส่วนประกอบ 4 ชั้น · OS อยู่ระหว่างโปรแกรมกับฮาร์ดแวร์</figcaption></figure>
+<p>CPU ทำงานวน <span class="en">Fetch → Decode → Execute</span> กับทุกคำสั่งจนโปรแกรมจบ ดูง่าย แต่มีงานซ่อนอยู่เยอะมาก เช่นรันหลายโปรแกรมพร้อมกัน แบ่งหน่วยความจำ และคุมการเข้าถึง I/O ซึ่งทั้งหมดเป็นหน้าที่ของ OS</p>
+
+<h2>บทบาท 3 อย่างของ OS</h2>
+<h3>1. Virtualization</h3>
+<p>ทรัพยากรจริงมีจำกัด CPU รันได้ทีละไม่กี่คำสั่ง หน่วยความจำต้องแบ่งกัน OS ทำให้ดูเหมือนมีไม่จำกัด เรียกว่า <span class="en">virtualization</span> และเรียก OS ว่า <span class="en">virtual machine</span> หรือ <span class="en">extended machine</span></p>
+<ul><li><b>Virtualizing CPU:</b> สลับโปรแกรมไปมาเร็ว ๆ คำถามคือจะสลับยังไง (บท 2) และใครควรได้รันก่อน (บท 3)</li><li><b>Virtualizing memory:</b> แต่ละโปรแกรมมี address space ของตัวเอง (เริ่มที่ 0x00000 เหมือนกันหมด) คำถามคือจะแปลงเป็น physical address ยังไง จองยังไง และถ้า RAM ไม่พอทำยังไง (บท 4)</li></ul>
+<h3>2. APIs</h3>
+<p>OS เปิด <span class="en">system call</span> หรือ standard library ให้โปรแกรมสั่งงาน เช่นรันโปรแกรม เปิดไฟล์ จองหน่วยความจำ โดยซ่อนความซับซ้อนของฮาร์ดแวร์ไว้</p>
+<h3>3. Resource manager</h3>
+<p>หลายโปรแกรมต้องแบ่ง CPU time, memory space, disk และ I/O กัน OS แจกจ่ายให้มีทั้ง <b>efficiency</b> และ <b>fairness</b></p>
+<div class="key"><b>เป้าหมายการออกแบบ</b><ul><li><span class="en">Abstraction</span> ใช้สะดวก</li><li><span class="en">Performance</span> overhead ของการ virtualize ต่ำ</li><li><span class="en">Protection</span> แยกโปรเซสไม่ให้ทำร้ายกัน</li><li>อื่น ๆ: ประหยัดพลังงาน ความปลอดภัย mobility</li></ul></div>
+
+<h2>ประวัติ OS 5 ยุค</h2>
+<div class="scroll"><table><tr><th>ยุค</th><th class="l">ฮาร์ดแวร์ / OS</th><th class="l">จุดสำคัญ</th></tr>
+<tr><td>1</td><td class="l">Mainframe · คนเป็น OS</td><td class="l">ทำทีละ job คนเดินไปมาในห้องเครื่อง เสียเวลาเครื่อง</td></tr>
+<tr><td>2</td><td class="l"><span class="en">Batch system</span></td><td class="l">operator เอาการ์ดเข้า IBM 1401 อ่านลงเทป → 7094 คำนวณ → 1401 พิมพ์ · OS แรกคือ automatic job sequencing จัดงานคล้ายกันเป็นชุด · FORTRAN, Assembly</td></tr>
+<tr><td>3</td><td class="l"><span class="en">Multiprogramming</span> (IBM System/360)</td><td class="l">ฮาร์ดแวร์ถูก คนแพง · โหลดหลาย job ไว้ในหน่วยความจำแล้วสลับเร็ว ๆ เพิ่ม CPU utilization · <span class="en">Spooling</span> (Simultaneous Peripheral Operation On Line) ทำ I/O ของงานหนึ่งซ้อนกับการคำนวณของอีกงาน มี job pool ให้ OS เลือกงานถัดไป</td></tr>
+<tr><td>4</td><td class="l">Personal computer</td><td class="l"><span class="en">Multitasking</span> รันหลายโปรแกรมพร้อมกัน · <span class="en">Multiprocessing</span> ใช้หลาย CPU · GUI</td></tr>
+<tr><td>5</td><td class="l">Mobile</td><td class="l">ต้องประหยัดพลังงาน UI ต่างไป สื่อสารไร้สาย · mobile OS ใช้มากที่สุดตั้งแต่ 2017</td></tr></table></div>
+<div class="warn"><b>ระวังสับสน</b> multiprogramming = หลายงานอยู่ในหน่วยความจำเพื่อให้ CPU ไม่ว่าง · multitasking = ผู้ใช้รันหลายโปรแกรมพร้อมกัน · multiprocessing = มีหลาย CPU</div>
+
+<h2>OS Zoo</h2>
+<div class="scroll"><table><tr><th class="l">ประเภท</th><th class="l">ตัวอย่าง</th></tr><tr><td class="l">Mainframe</td><td class="l">OS/360</td></tr><tr><td class="l">Server</td><td class="l">UNIX (Linux, FreeBSD, AIX), Windows Server 2012 R2</td></tr><tr><td class="l">Personal computer</td><td class="l">Windows 7/10, macOS, Linux</td></tr><tr><td class="l">Real-time</td><td class="l">VxWorks, QNX</td></tr><tr><td class="l">Mobile</td><td class="l">Android, iOS</td></tr></table></div>
+<p class="topr"></p>
+</div>
+<div class="margin"><div class="stick"><div class="note"><b>จำ 3 บทบาท</b>Virtualization · APIs · Resource manager</div><div class="note"><b>จำ 3 เป้าหมาย</b>Abstraction · Performance · Protection</div><div class="note"><b>Spooling</b>ซ้อน I/O กับการคำนวณ ผ่าน job pool บน disk</div></div></div></section>
+
+<!-- ================= L2 ================= -->
+<section class="ch" id="l2"><div class="body">
+<h1><span class="no">2</span>Process</h1>
+<p class="lede">Program คือสูตรอาหาร Process คือการอบขนมที่กำลังทำอยู่ OS คือคนอบ วัตถุดิบคือ input และเตาอบคือทรัพยากร</p>
+<div class="goal"><b>อ่านจบแล้วต้องทำได้</b><ul><li>บอกความต่างของ program กับ process และส่วนของ address space</li><li>ไล่สถานะ Running / Ready / Blocked และสถานะใน Linux</li><li>อ่านโค้ด fork() wait() exec() แล้วบอกผลลัพธ์ได้</li><li>อธิบาย system call, trap, timer interrupt และ context switch</li></ul><ul class="intoc"></ul></div>
+
+<h2>Program กับ Process</h2>
+<p><b>Program</b> คือชุดคำสั่งกับข้อมูลที่อยู่บน disk เฉย ๆ <b>Process</b> คือโปรแกรมที่กำลังรัน เป็น abstraction พื้นฐานที่สุดที่ OS ให้ ผู้ใช้รันหลายโปรแกรมได้โดยไม่ต้องสนใจว่า CPU ว่างไหม</p>
+<p>สิ่งที่ process ซ่อนไว้คือ <b>machine state</b>: หน่วยความจำ (address space), register ทั่วไป (eax, ebx), <span class="en">program counter (PC)</span>, <span class="en">stack pointer</span>, <span class="en">frame pointer</span> และ I/O ที่เปิดอยู่ เช่นไฟล์</p>
+<figure><div class="fig"><svg viewBox="0 0 560 250" role="img" aria-label="address space"><g stroke="var(--ink)" stroke-width="1.5"><rect x="40" y="10" width="200" height="45" fill="var(--card)"/><rect x="40" y="55" width="200" height="45" fill="var(--card)"/><rect x="40" y="100" width="200" height="40" fill="var(--card)"/><rect x="40" y="140" width="200" height="55" class="hatch" fill="var(--tint)"/><rect x="40" y="195" width="200" height="45" fill="var(--card)"/></g>
+<text x="140" y="38" text-anchor="middle" font-weight="700">Code</text><text x="140" y="83" text-anchor="middle" font-weight="700">Data (global)</text><text x="140" y="126" text-anchor="middle" font-weight="700">Heap ↓</text><text x="140" y="172" text-anchor="middle" style="fill:var(--mut)">ที่ว่าง</text><text x="140" y="223" text-anchor="middle" font-weight="700">Stack ↑</text>
+<text x="260" y="38" font-size="14">คำสั่งของโปรแกรม</text><text x="260" y="83" font-size="14">ตัวแปร global</text><text x="260" y="126" font-size="14">จองตอนรัน malloc() โตลง</text><text x="260" y="223" font-size="14">local, parameter, return address โตขึ้น</text><text x="30" y="20" text-anchor="end" font-size="12" style="fill:var(--mut)">0</text></svg></div><figcaption><b>รูป 2-1</b> Address space ของ process · heap กับ stack โตเข้าหากัน</figcaption></figure>
+
+<h2>Process API และการสร้าง process</h2>
+<ul><li><b>Create</b> รันโปรแกรมแล้วเกิด process · <b>Destroy</b> ส่วนใหญ่จบเอง หรือ kill ได้ · <b>Wait</b> รอ process อื่น · <b>Miscellaneous control</b> เช่น suspend/resume · <b>Status</b> ดู run time หรือ state (คำสั่ง <code>top</code>)</li></ul>
+<ol><li>OS โหลด code และ static data จาก disk เข้าหน่วยความจำ (code, data, heap, stack)</li><li>ตั้ง I/O เริ่มต้น ใน Unix คือ stdin, stdout, stderr</li><li>ตั้งคำสั่งแรก เช่น <code>main()</code></li><li>ส่ง CPU ให้ process</li></ol>
+
+<h2>สถานะของ process</h2>
+<ul><li><span class="en">Running</span> CPU กำลังรันคำสั่งของมัน</li><li><span class="en">Ready</span> พร้อมรันแต่ OS ยังไม่เลือก</li><li><span class="en">Blocked</span> รอเหตุการณ์ ส่วนใหญ่คือรอ I/O เสร็จ</li></ul>
+<div class="sim" id="sim-state"></div>
+<h3>สถานะใน Linux (HW1)</h3>
+<div class="scroll"><table><tr><th>ตัวอักษร</th><th class="l">ความหมาย</th></tr><tr><td>R</td><td class="l">Running หรือ runnable · ถ้ามีหลาย core อาจมีหลายตัวเป็น R พร้อมกัน</td></tr><tr><td>S</td><td class="l">Interruptible sleep รอเหตุการณ์ เช่น input, timer, signal ปลุกด้วย signal ได้ (พบบ่อยสุด)</td></tr><tr><td>D</td><td class="l">Uninterruptible sleep รอ I/O ปลุกไม่ได้แม้ด้วย signal เพื่อไม่ให้ข้อมูลเสีย</td></tr><tr><td>T</td><td class="l">Stopped จาก SIGSTOP, SIGTSTP, SIGTTIN, SIGTTOU หรือ debugger · กลับมาด้วย SIGCONT</td></tr><tr><td>Z</td><td class="l">Zombie จบแล้วแต่ยังอยู่ใน process table เพราะ parent ยังไม่เรียก <code>wait()</code> · zombie เยอะ = parent มีบั๊ก แก้โดย kill parent</td></tr></table></div>
+
+<h2>PCB (Process Control Block)</h2>
+<p>OS ต้องรู้ข้อมูลทุกโปรเซส เช่น state เพื่อ schedule ให้ถูก จึงเก็บเป็น struct ในภาษา C หนึ่งตัวต่อหนึ่งโปรเซส เรียกว่า <span class="en">PCB</span> เก็บ process state, PID, program counter, register, ข้อมูลหน่วยความจำ, ไฟล์ที่เปิด, ข้อมูลการ schedule รวมกันเป็น <span class="en">process list</span></p>
+
+<h2>fork() wait() exec()</h2>
+<h3>fork()</h3>
+<p>สร้างโปรเซสใหม่ ตัวที่เรียกคือ <b>parent</b> ตัวที่ถูกสร้างคือ <b>child</b> เป็นสำเนาของ parent ทุกอย่าง แต่มี address space และ PCB ของตัวเอง แก้ตัวแปรแล้วไม่กระทบกัน · fork() คืน <b>PID ของ child ให้ parent</b> และคืน <b>0 ให้ child</b></p>
+<pre><span class="k">int</span> main(){
+  <span class="k">int</span> pid, x;
+  x = getpid();
+  printf(" PID of this process is %d\n", x);
+  printf(" create a process \n");
+  pid = fork();
+  <span class="k">if</span> (pid &gt; 0) {                         <span class="c">/* parent */</span>
+    printf(" I am a parent process with PID = %d of child process %d\n", getpid(), pid);
+    wait(NULL); exit(0);
+  } <span class="k">else</span> {                                <span class="c">/* child: pid == 0 */</span>
+    printf(" I am a child process with PID = %d\n", getpid());
+    printf(" My parent process with PID = %d\n", getppid());
+    exit(0);
+  }
+}</pre>
+<p>ผลจาก HW1 (fork1.c): <code>PID of this process is 87923 · create a process · I am a parent with PID = 87923 of child process 87924 · I am a child process with PID = 87924 · My parent process with PID = 87923</code> · บรรทัดก่อน fork พิมพ์ครั้งเดียว บรรทัดหลัง fork ทั้งสองโปรเซสรัน</p>
+<div class="sim" id="sim-fork"></div>
+<h3>wait()</h3>
+<p>ให้ process รอ process อื่น ใช้บ่อยตอนให้ parent รอ child จบ ทำให้ลำดับผลลัพธ์แน่นอน เช่น child พิมพ์ก่อนเสมอ</p>
+<pre>pid = fork();
+printf("main process id = %d\n", pid);
+<span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; 2; i++) {
+  pid = fork();
+  printf("process id in loop = %d\n", pid);
+}
+wait(NULL);
+printf("42\n");</pre>
+<p>fork2.c: fork นอกลูป 1 ครั้ง + ในลูป 2 ครั้ง = 3 ครั้ง ได้ 2<sup>3</sup> = <b>8 โปรเซส</b> ทุกตัวพิมพ์ "42" จึงเห็น 42 แปดบรรทัด (ตรงกับผล HW1) · "main process id" พิมพ์ 2 ครั้ง ค่าหนึ่งเป็น PID ของ child อีกค่าเป็น 0</p>
+<h3>exec()</h3>
+<p>กลุ่ม system call ที่ <b>เปลี่ยนโปรเซสเดิมให้เป็นโปรแกรมอื่น</b> ไม่สร้างโปรเซสใหม่ ถ้าสำเร็จจะไม่ return (บรรทัดหลัง exec ไม่ถูกรัน) มี 6 แบบ</p>
+<pre>execl(path, arg0, arg1, ..., NULL)     execv(path, argv)
+execlp(file, arg0, arg1, ..., NULL)    execvp(file, argv)
+execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
+<p>l = ส่งอาร์กิวเมนต์เป็นลิสต์ · v = ส่งเป็น array · p = ค้นโปรแกรมใน PATH · e = ส่ง environment เอง · ผลจาก HW1 (exec1.c): child เรียก exec ไปรัน <code>ls</code> จึงเห็นรายชื่อไฟล์ ส่วน parent รอแล้วพิมพ์ x = 10 (x ของ parent ไม่เปลี่ยน เพราะ child แก้ใน address space ของตัวเอง)</p>
+<div class="warn"><b>กับดัก</b> fork n ครั้งต่อกัน = 2<sup>n</sup> โปรเซส · fork ในลูปที่วน k รอบ (ไม่มี if) ก็นับเป็น k ครั้ง · exec ไม่เพิ่มจำนวนโปรเซส</div>
+
+<h2>Limited Direct Execution และ system call</h2>
+<p>OS ให้โปรเซสรันบน CPU ตรง ๆ (<span class="en">direct execution</span>) เพื่อความเร็ว แต่ฮาร์ดแวร์กับ OS กันไม่ให้แตะทรัพยากรระบบเอง ถ้าต้องการ I/O ต้องขอผ่าน system call</p>
+<ul><li><span class="en">Dual mode</span>: <b>user mode</b> ถูกจำกัด · <b>kernel mode</b> OS ทำคำสั่งพิเศษได้</li><li>system call ตัวอย่าง: open read write close kill signal fork wait exec getpid link unlink mount chdir setuid getuid chown · standard library ห่อเป็นฟังก์ชัน C ให้เรียกง่าย</li><li><span class="en">Trap</span> = สัญญาณที่โปรแกรมตั้งใจสร้าง เพื่อสลับ CPU จาก user mode เข้า kernel mode ให้ OS ทำงานที่ป้องกันไว้</li></ul>
+<ol><li><b>ตอนบูต</b> OS ตั้ง <span class="en">trap table</span> บอกฮาร์ดแวร์ว่า trap handler ของแต่ละเหตุการณ์ (system call, keyboard interrupt) อยู่ที่ไหน</li><li><b>ตอนเรียก system call</b> trap เข้า OS (เพิ่มสิทธิ์) → kernel stack เก็บข้อมูลของผู้เรียกไว้ → ทำงาน → <span class="en">return-from-trap</span> กลับไปผู้เรียกพร้อมลดสิทธิ์</li></ol>
+
+<h2>OS ได้ CPU คืนเมื่อไร และ context switch</h2>
+<ul><li>โปรเซส yield เอง · ถูก block ด้วย I/O · สร้าง child แล้วรอ · จบการทำงาน</li><li>ถ้าโปรเซสวนลูปไม่จบล่ะ? ใช้ <span class="en">timer interrupt</span>: อุปกรณ์ timer ขัดจังหวะทุกไม่กี่มิลลิวินาที interrupt handler ของ OS ได้รัน OS จึงได้ CPU คืน (ตอนบูต OS บอกฮาร์ดแวร์ว่าจะรันโค้ดอะไรเมื่อ timer interrupt และเป็นคนสั่งเริ่ม timer)</li><li><span class="en">Context switch</span>: save register ของโปรเซสที่กำลังรันลง PCB/kernel stack แล้ว restore register ของโปรเซสใหม่ จากนั้น return-from-trap เข้าโปรเซสใหม่</li></ul>
+<p class="topr"></p>
+</div>
+<div class="margin"><div class="stick"><div class="note"><b>fork คืนค่า</b>parent ได้ PID ของ child · child ได้ 0 · ติดลบ = ล้มเหลว</div><div class="note"><b>Blocked → ?</b>I/O เสร็จแล้วไป Ready ไม่ใช่ Running</div><div class="note"><b>exec</b>ไม่สร้างโปรเซสใหม่ · สำเร็จแล้วไม่ return</div><div class="note"><b>Zombie</b>parent ไม่เรียก wait()</div></div></div></section>
+
+<!-- ================= L3 ================= -->
+<section class="ch" id="l3"><div class="body">
+<h1><span class="no">3</span>CPU Scheduling</h1>
+<p class="lede">เมื่อมีหลายโปรเซสรอ CPU อยู่ OS ต้องเลือกว่าใครได้รันต่อ นโยบายที่ใช้เลือกคือ scheduling policy</p>
+<div class="goal"><b>อ่านจบแล้วต้องทำได้</b><ul><li>คำนวณ turnaround, waiting, response time จาก Gantt chart</li><li>วาด Gantt chart ของ FIFO, SJF, STCF, Priority, RR ได้ ทั้งกรณีมาพร้อมกันและมาไม่พร้อมกัน</li><li>บอกข้อดีข้อเสียของแต่ละแบบ และอธิบายกฎของ MLFQ</li></ul><ul class="intoc"></ul></div>
+
+<h2>ทำไมต้อง schedule</h2>
+<p>โปรเซสทำงานสลับเป็นช่วง <span class="en">CPU burst</span> กับ <span class="en">I/O burst</span> ระหว่างที่รอ I/O CPU ว่าง ซึ่งเปลือง OS จึงสลับไปให้โปรเซสอื่นที่ต้องใช้ CPU</p>
+<ul><li><span class="en">CPU-bound</span> คำนวณเยอะ CPU burst ยาวไม่กี่ครั้ง</li><li><span class="en">I/O-bound</span> ทำ I/O เยอะ CPU burst สั้นหลายครั้ง</li></ul>
+<p>เหตุการณ์ที่ OS ต้องเลือกโปรเซสใหม่: yield · ถูก block ด้วย I/O · สร้าง child แล้วรอ · จบ · โดน timer interrupt</p>
+<h3>เป้าหมายตามประเภทระบบ</h3>
+<div class="scroll"><table><tr><th class="l">ระบบ</th><th class="l">เป้าหมาย</th></tr><tr><td class="l">ทุกระบบ</td><td class="l">Fairness · Policy enforcement · Balance (ทุกส่วนของระบบไม่ว่าง)</td></tr><tr><td class="l">Batch</td><td class="l">Throughput สูง · Turnaround ต่ำ · CPU utilization สูง</td></tr><tr><td class="l">Interactive</td><td class="l">Response time ต่ำ · Proportionality ตรงความคาดหวังผู้ใช้</td></tr><tr><td class="l">Real-time</td><td class="l">ทันกำหนดเวลา · Predictability</td></tr></table></div>
+
+<h2>ตัววัด (metrics)</h2>
+<div class="key"><b>สูตร</b><ul><li><span class="en">Turnaround</span> = เวลาเสร็จ − เวลามาถึง = CPU time + waiting time</li><li><span class="en">Waiting</span> = turnaround − burst = เวลาที่นั่งรอใน ready queue</li><li><span class="en">Response</span> = เวลาได้รันครั้งแรก − เวลามาถึง</li><li><span class="en">Throughput</span> = จำนวนงานที่เสร็จต่อหน่วยเวลา · <span class="en">CPU utilization</span> = สัดส่วนเวลาที่ CPU ไม่ว่าง</li></ul></div>
+<p>ตัวอย่างในสไลด์: P1 24, P2 3, P3 3 มาเวลา 0 ใช้ FCFS → P1 waiting 0 turnaround 24 · P2 waiting 24 turnaround 27 · P3 waiting 27 turnaround 30 · เฉลี่ย waiting = 17</p>
+<p>อัลกอริทึมที่ดี: CPU utilization สูง · throughput สูง · turnaround, waiting, response ต่ำ</p>
+
+<h2>อัลกอริทึม</h2>
+<h3>FIFO / FCFS</h3>
+<p>มาก่อนได้ก่อน A B C มาที่ 0 ใช้ 10 วินาทีเท่ากัน → turnaround เฉลี่ย (10+20+30)/3 = 20 · ถ้า A ใช้ 100 B C ใช้ 10 → (100+110+120)/3 = 110 เรียกว่า <span class="en">convoy effect</span> งานสั้นติดหลังงานยาวเหมือนต่อคิวจ่ายเงินหลังคนรถเข็นเต็ม</p>
+<h3>SJF (Shortest Job First)</h3>
+<p>งานสั้นก่อน กรณีเดียวกัน (10+20+120)/3 = 50 · ดีที่สุดเรื่อง turnaround ถ้ามาพร้อมกัน · แต่ถ้า B C มาที่ 10 ขณะ A รันไปแล้ว ต้องรอ A จบ → (100 + (110−10) + (120−10))/3 = 103.3 ปัญหานี้แก้ด้วยการแย่ง CPU</p>
+<div class="key"><b>Non-preemptive vs Preemptive</b><ul><li><b>Non-preemptive</b> ได้ CPU แล้วถือจนจบหรือบล็อกเอง: FIFO, SJF</li><li><b>Preemptive</b> ถูกแย่งได้ด้วยโปรเซสอื่นหรือเหตุการณ์ เช่น clock หรือโปรเซส priority สูงกว่ามา</li></ul></div>
+<h3>STCF (Shortest Time-to-Completion First)</h3>
+<p>SJF แบบ preemptive งานใหม่มาแล้วเหลือเวลาน้อยกว่างานที่รันอยู่ ก็แย่งเลย · ตัวอย่างเดิม A เริ่มก่อน B C มาที่ 10 → B C แย่ง → ((120−0)+(20−10)+(30−10))/3 = 50</p>
+<h3>Priority</h3>
+<p>ใช้ priority แทน burst time · <b>เลขน้อย = priority สูง</b> · ปัญหา <span class="en">starvation</span> ของโปรเซส priority ต่ำ</p>
+<h3>Round Robin (RR)</h3>
+<p>รันทีละ <span class="en">time slice / quantum (q)</span> แล้วสลับไปงานถัดไป · q ใหญ่ไปกลายเป็น FIFO · q เล็กไป context switch เยอะ · response time ดี turnaround แย่ แต่ยุติธรรมมาก</p>
+<p>ตัวอย่าง A B C มาพร้อมกัน ใช้ 15 วินาที q = 1 → response เฉลี่ย (0+1+2)/3 = 1 · turnaround เฉลี่ย (13+14+15)/3 = 14 · เทียบ SJF response (0+5+10)/3 = 5 turnaround (5+10+15)/3 = 10 <span style="color:var(--mut)">(ตัวเลขของสไลด์หน้านี้ใช้งานละ 5 วินาที)</span></p>
+<p><b>Context switch overhead:</b> q ต้องใหญ่กว่าเวลา context switch มาก เช่น q 10 ms, switch 1 ms เสียเวลาไปราว 10%</p>
+<div class="sim" id="sim-sched"></div>
+
+<h2>Incorporating I/O</h2>
+<p>เมื่อโปรเซสถูก block scheduler เลือกตัวอื่นรันได้ และเมื่อ I/O เสร็จก็ตัดสินใจได้ว่าจะให้ตัวที่ขอ I/O กลับมารันทันทีไหม แนวคิดคือให้ CPU ทำงานซ้อนกับ I/O</p>
+<p>ตัวอย่าง A, B ต้องใช้ CPU 50 ms · A ทำ I/O 10 ms ทุก 10 ms · ถ้าไม่ซ้อน: turnaround (90+140)/2 = 115 · ถ้าแบ่ง A เป็นงานย่อย 10 ms แล้วใช้ STCF ให้ B รันตอน A รอ I/O และให้ A แย่งเมื่อพร้อม: (90+100)/2 = 95</p>
+
+<h2>Multi-level Feedback Queue (MLFQ)</h2>
+<p>SJF/STCF ดีเรื่อง turnaround แต่ OS ไม่รู้ run time · RR ดีเรื่อง response แต่ turnaround แย่ · MLFQ (Corbato) ต้องการทั้งสองอย่างโดยไม่ต้องรู้ความยาวงาน: มีหลายคิว priority ต่างกัน แต่ละคิวใช้ RR งานเริ่มที่คิวบนสุดแล้วลดลงเมื่อใช้ time slice หมด</p>
+<ol><li>Priority(A) &gt; Priority(B) → A รัน B ไม่รัน</li><li>Priority เท่ากัน → RR ด้วย quantum ของคิวนั้น</li><li>งานใหม่เข้าคิวบนสุด</li><li>ใช้โควตาเวลาในระดับใดครบ (ไม่ว่าจะคืน CPU กี่ครั้ง) ลดลงหนึ่งระดับ → กันโปรเซส "โกง" ด้วยการคืน CPU ก่อนหมด slice</li><li>ทุกช่วงเวลา S ย้ายทุกงานกลับขึ้นบนสุด (<span class="en">priority boost</span>) → กัน starvation และรองรับงานที่เปลี่ยนพฤติกรรม</li></ol>
+<p>ผลคือ งานสั้นและงาน interactive (I/O เยอะ) อยู่คิวบนจึงตอบสนองเร็ว งานยาวไหลลงคิวล่าง · ตัวอย่างอีกแบบ: Q0 RR q = 8 ms → Q1 RR q = 16 ms → Q2 FCFS</p>
+<h2>Scheduler ของ OS จริง</h2>
+<ul><li><b>Linux 2.6+</b> real-time: SCHED_FIFO, SCHED_RR (preemptive priority สูงกว่างานปกติ) · ปกติ: SCHED_OTHER, SCHED_BATCH ใช้ <span class="en">CFS (Completely Fair Scheduler)</span> เก็บ virtual runtime ของแต่ละงาน เลือกตัวที่ virtual runtime ต่ำสุด ใช้ Red-Black Tree · ค่า nice −20 (สูงสุด) ถึง +19 · nice 0: physical = virtual · nice ต่ำ: physical &gt; virtual (ได้รันนานกว่า)</li><li><b>Windows</b> priority-based preemptive · thread priority สูงสุดรันก่อน จนกว่าจะ block, หมด slice หรือถูกแย่ง · 32 ระดับ: 1–15 variable, 16–31 real-time, 0 คือ memory-management thread · หมด quantum ลด priority (ไม่ต่ำกว่า base) · หลังรอเสร็จ boost · หน้าต่าง foreground boost 3 เท่า</li></ul>
+<p class="topr"></p>
+</div>
+<div class="margin"><div class="stick"><div class="note"><b>สูตร</b>Turnaround = เสร็จ − มาถึง<br>Waiting = Turnaround − Burst<br>Response = รันครั้งแรก − มาถึง</div><div class="note"><b>กับดัก RR</b>งานที่มาถึงพร้อมกับตอนหมด quantum เข้าคิวก่อนงานที่เพิ่งถูกตัด</div><div class="note"><b>Preemptive</b>STCF · RR · Priority แบบแย่งได้</div><div class="note"><b>MLFQ</b>กฎ 4 กันโกง · กฎ 5 กัน starvation</div></div></div></section>
+
+<!-- ================= L4 ================= -->
+<section class="ch" id="l4"><div class="body">
+<h1><span class="no">4</span>Memory Management</h1>
+<p class="lede">โปรแกรมใช้ virtual address แต่ RAM มีตำแหน่งจริง (physical) MMU แปลงให้ทุกครั้งผ่าน page table และเมื่อ RAM เต็ม OS ต้องเลือกหน้าที่จะไล่ออก</p>
+<div class="goal"><b>อ่านจบแล้วต้องทำได้</b><ul><li>อธิบาย base/limit, swapping และอัลกอริทึมจองพื้นที่ 5 แบบ</li><li>แปลง virtual address เป็น physical address และบอกได้ว่าเมื่อไรเกิด page fault</li><li>คำนวณ multilevel page table และรู้หน้าที่ของ TLB</li><li>ไล่ page replacement FIFO, LRU, Optimal, Second chance, Clock และนับ page fault</li></ul><ul class="intoc"></ul></div>
+
+<h2>Memory hierarchy</h2>
+<ul><li>Cache ไม่กี่ MB เร็วมาก แพง ไฟดับข้อมูลหาย (volatile)</li><li>Main memory (RAM) ไม่กี่ GB ความเร็วกลาง volatile</li><li>Disk หรือ SSD หลาย TB ช้า ถูก ข้อมูลไม่หาย</li></ul>
+<p><span class="en">Memory manager</span> คือส่วนของ OS ที่ติดตามว่าส่วนไหนใช้อยู่ จองให้โปรเซสเมื่อขอ และคืนเมื่อเสร็จ</p>
+
+<h2>ไม่มี memory abstraction</h2>
+<p>abstraction คือชั้นที่คั่นระหว่างสองระบบ ให้คุยกันได้โดยไม่ต้องรู้รายละเอียดของอีกฝั่ง ถ้าไม่มี: มีโปรเซสเดียวในหน่วยความจำ (หลายโปรเซสได้ด้วยการ swap ไป disk) · address เป็นแบบ absolute ทั้งหมด · โปรแกรมเข้าถึงได้ทุก byte จึงทำ OS พังได้ · รันหลายโปรแกรมพร้อมกันยาก</p>
+
+<h2>Address space: Base/Limit และ Swapping</h2>
+<p><span class="en">Address space</span> คือชุด address ที่โปรเซสใช้ได้ แต่ละโปรเซสมีของตัวเอง address 28 ของโปรแกรมหนึ่งกับอีกโปรแกรมต้องเป็นคนละตำแหน่งจริง</p>
+<h3>Base and Limit registers</h3>
+<ul><li><b>Base</b> = physical address ที่โปรแกรมเริ่ม · <b>Limit</b> = ความยาวโปรแกรม</li><li>ทุกครั้งที่อ้างหน่วยความจำ CPU เอา base บวก address และเช็กว่า address ≥ limit ไหม ถ้าใช่ = fault</li><li>ข้อเสีย: ต้องบวกและเปรียบเทียบทุกครั้ง การเปรียบเทียบเร็ว แต่การบวกช้าเพราะ carry propagation</li></ul>
+<h3>Swapping</h3>
+<p>เอาโปรเซสเข้ามาทั้งก้อน รันสักพัก แล้วเอากลับไป disk โปรเซสที่ว่างอยู่บน disk ไม่กินหน่วยความจำ ปัญหาคือเกิดรู (hole) หลายรู แก้ด้วย <span class="en">memory compaction</span> คือย้ายทุกโปรเซสลงไปติดกันให้รูรวมเป็นรูเดียว แต่ไม่ค่อยทำเพราะกิน CPU · โปรเซสมีส่วนที่โตได้ 2 ส่วนคือ data segment (จอง dynamic) และ stack segment จึงต้องเผื่อที่</p>
+<h3>ติดตามพื้นที่ว่าง</h3>
+<ul><li><span class="en">Bitmap</span> แบ่งหน่วยความจำเป็น allocation unit ละ 1 บิต · ข้อเสีย: หาโปรเซสขนาด k unit ต้องหา 0 ติดกัน k ตัว ซึ่งช้า</li><li><span class="en">Linked list</span> ของ process (P) กับ hole (H) · เมื่อโปรเซส X จบ ต้องรวมกับเพื่อนบ้าน มี 4 กรณี: ซ้ายขวาเป็น process ทั้งคู่, ซ้าย hole, ขวา hole, hole ทั้งสองข้าง</li></ul>
+<h3>อัลกอริทึมจองพื้นที่ 5 แบบ</h3>
+<div class="scroll"><table><tr><th class="l">ชื่อ</th><th class="l">หลักการ</th><th class="l">ข้อสังเกต</th></tr>
+<tr><td class="l">First fit</td><td class="l">ไล่หารูแรกที่พอ แบ่งเป็นส่วนโปรเซสกับส่วนที่เหลือ</td><td class="l">เร็ว</td></tr>
+<tr><td class="l">Next fit</td><td class="l">เหมือน first fit แต่เริ่มค้นจากจุดที่เจอครั้งก่อน</td><td class="l">ไม่ได้ดีกว่า first fit</td></tr>
+<tr><td class="l">Best fit</td><td class="l">ค้นทั้งลิสต์ เอารูเล็กสุดที่พอ</td><td class="l">ช้า และเหลือรูจิ๋วใช้ไม่ได้</td></tr>
+<tr><td class="l">Worst fit</td><td class="l">เอารูใหญ่สุด ให้รูที่เหลือยังใหญ่พอใช้</td><td class="l">ไม่ได้ดีจริง</td></tr>
+<tr><td class="l">Quick fit</td><td class="l">แยกลิสต์ตามขนาดที่ขอบ่อย เช่น 4 KB, 8 KB</td><td class="l">หาเร็วมาก แต่ตอนโปรเซสจบ หาเพื่อนบ้านมารวมช้า</td></tr></table></div>
+<p>แยกลิสต์ process กับ hole ช่วยให้ 4 แบบแรกเร็วขึ้น ถ้าเรียงลิสต์ hole ตามขนาด first fit กับ best fit จะเร็วเท่ากัน และ next fit ไม่มีประโยชน์ เพราะรูแรกที่พอก็คือรูที่เล็กที่สุดที่พออยู่แล้ว</p>
+
+<h2>Virtual memory และ Paging</h2>
+<p>base/limit กับ swapping ไม่พอเมื่อโปรแกรมใหญ่ขึ้นเรื่อย ๆ (bloatware) จึงใช้ <span class="en">virtual memory</span>: address space ของโปรแกรมแบ่งเป็นก้อนเรียกว่า <span class="en">page</span> แต่ละ page อยู่ใน RAM (page frame) หรืออยู่บน disk ก็ได้ ไม่จำเป็นต้องอยู่ใน RAM ทั้งหมดพร้อมกัน ถ้าอ้างหน้าที่ไม่อยู่ OS ไปโหลดมาแล้วรันคำสั่งเดิมซ้ำ</p>
+<ul><li><span class="en">Virtual address</span> สร้างโดยโปรแกรม ไม่ได้ไปที่ memory bus ตรง ๆ แต่ไปที่ <span class="en">MMU</span> ซึ่งแปลงเป็น physical address</li><li><span class="en">Page</span> = หน่วยขนาดคงที่ใน virtual · <span class="en">Page frame</span> = หน่วยเดียวกันใน physical · ขนาดเท่ากัน แต่จำนวนไม่เท่ากัน</li><li>หน้าไม่ได้ map → MMU ให้ CPU trap เข้า OS เรียกว่า <span class="en">page fault</span> → OS เลือก frame ที่ใช้น้อย เขียนกลับ disk (ถ้าแก้ไข) → โหลดหน้าที่ต้องการ → แก้ map → รันคำสั่งเดิมใหม่</li></ul>
+<h3>Page table entry มี 6 ช่อง</h3>
+<div class="scroll"><table><tr><th class="l">ช่อง</th><th class="l">ความหมาย</th></tr><tr><td class="l">Page frame number</td><td class="l">frame ใน physical memory</td></tr><tr><td class="l">Present/absent</td><td class="l">1 = อยู่ใน RAM · 0 = ไม่อยู่</td></tr><tr><td class="l">Protection</td><td class="l">1 = read only · 0 = read/write</td></tr><tr><td class="l">Modified (dirty)</td><td class="l">1 = ถูกแก้ ต้องเขียนลง disk ก่อนไล่</td></tr><tr><td class="l">Referenced</td><td class="l">1 = เพิ่งถูกอ้าง (ใช้กับ page replacement)</td></tr><tr><td class="l">Caching disabled</td><td class="l">1 = ห้าม cache (เช่น หน้าที่ map กับอุปกรณ์ I/O)</td></tr></table></div>
+<div class="sim" id="sim-addr"></div>
+<div class="warn"><b>กับดัก</b> page absent ตอบว่า page fault ไม่ต้องคำนวณ PA · และอย่าลืมว่าแบ่งด้วย page size ไม่ใช่ frame number</div>
+
+<h2>TLB</h2>
+<p>ปัญหาสองข้อของ paging: การแปลงต้องเร็ว และ page table ใหญ่เมื่อ virtual address space ใหญ่ · ทางเลือก: เก็บ page table ใน register ทั้งหมด (เร็วแต่แพง) · เก็บใน RAM (ช้าเพราะอ่านหน่วยความจำสองรอบ) · หรือใช้ <span class="en">TLB (Translation Lookaside Buffer)</span> อุปกรณ์เล็ก ๆ ใน MMU ที่แปลง address โดยไม่ต้องผ่าน page table เรียกอีกชื่อว่า associative memory</p>
+<ul><li>แต่ละช่องเก็บ virtual page number, modified bit, protection code, physical page frame, valid bit</li><li>MMU เทียบ page number กับทุกช่องพร้อมกัน เจอและสิทธิ์ถูก → ใช้ frame จาก TLB เลย · เจอแต่ผิดสิทธิ์ → protection fault · ไม่เจอ (TLB miss) → ค้น page table ปกติ แล้วไล่ช่องหนึ่งใน TLB ออกแทนด้วยค่าที่เพิ่งค้นได้</li></ul>
+
+<h2>Page table สำหรับหน่วยความจำใหญ่</h2>
+<h3>Multilevel page table</h3>
+<p>32-bit address แบ่งเป็น PT1 10 บิต · PT2 10 บิต · offset 12 บิต · MMU ใช้ PT1 เป็น index ของ top-level table ซึ่งชี้ไป second-level table แล้วใช้ PT2 หา frame · ข้อดี: ตารางระดับสองที่ไม่ได้ใช้ไม่ต้องมี เช่นโปรเซสใช้ 12 MB (text 4 MB ล่าง, data 4 MB ถัดไป, stack 4 MB บน) ใช้แค่ entry 0, 1, 1023 ของตารางบน</p>
+<p>สูตรในสไลด์: <b>PA = PT1 × (ขนาด top-level page = 4M) + PT2 × (ขนาด second-level page = 4K) + offset</b> · เช่น VA 0x00403004 → PT1 = 1, PT2 = 3, offset = 4 → 4,194,304 + 12,288 + 4 = <span class="ans">4,206,596</span></p>
+<div class="sim" id="sim-ml"></div>
+<h3>Inverted page table</h3>
+<p>มีหนึ่งช่องต่อหนึ่ง page frame ในหน่วยความจำจริง (แทนที่จะหนึ่งช่องต่อหนึ่ง virtual page) ประหยัดที่มาก แต่แปลง address ยากเพราะต้องค้นทั้งตาราง</p>
+
+<h2>Page replacement</h2>
+<p>เป้าหมายคือ page fault ให้น้อยที่สุด เมื่อเกิด page fault ต้องเลือกหน้าออก ถ้าเลือกหน้าที่ใช้น้อยจะดีกว่าสุ่ม ถ้าหน้าที่ไล่ถูกแก้ไขต้องเขียนลง disk ก่อน · ไล่หน้าของโปรเซสตัวเอง = <span class="en">local</span> · ไล่ของโปรเซสอื่นได้ = <span class="en">global</span></p>
+<div class="scroll"><table><tr><th class="l">อัลกอริทึม</th><th class="l">หลักการ</th><th class="l">สไลด์สรุป</th></tr>
+<tr><td class="l">Optimal</td><td class="l">ไล่หน้าที่จะถูกอ้างอีกช้าที่สุด</td><td class="l">ทำจริงไม่ได้ ใช้เป็นมาตรฐานเทียบ</td></tr>
+<tr><td class="l">NRU</td><td class="l">แบ่ง 4 class จาก R,M แล้วไล่ class ต่ำสุด: 0 R0M0 · 1 R0M1 · 2 R1M0 · 3 R1M1</td><td class="l">ประมาณ LRU แบบหยาบมาก</td></tr>
+<tr><td class="l">FIFO</td><td class="l">ไล่หน้าที่อยู่นานที่สุด (หัวลิสต์)</td><td class="l">อาจไล่หน้าสำคัญทิ้ง</td></tr>
+<tr><td class="l">Second chance</td><td class="l">FIFO ที่ดู R: R = 0 ไล่ · R = 1 ล้าง R แล้วย้ายไปท้ายลิสต์เหมือนเพิ่งโหลด</td><td class="l">ดีกว่า FIFO มาก</td></tr>
+<tr><td class="l">Clock</td><td class="l">Second chance บนวงกลม เข็มชี้หน้าที่จะตรวจ ไม่ต้องย้ายหน้าในลิสต์</td><td class="l">ใช้จริงได้</td></tr>
+<tr><td class="l">LRU</td><td class="l">ไล่หน้าที่ไม่ได้ใช้นานสุด · ทำยากเพราะต้องอัปเดตลิสต์ทุกครั้งที่อ้าง</td><td class="l">ดีมาก แต่ทำให้ตรงเป๊ะยาก</td></tr>
+<tr><td class="l">NFU</td><td class="l">counter ต่อหน้า ทุก clock interrupt บวก R เข้า counter · ไล่ counter ต่ำสุด · ปัญหา: ไม่เคยลืม</td><td class="l">ประมาณ LRU แบบหยาบ</td></tr>
+<tr><td class="l">Aging</td><td class="l">NFU ที่ shift ขวา 1 บิตก่อน แล้วใส่ R ที่บิตซ้ายสุด</td><td class="l">ประมาณ LRU ได้ดี</td></tr>
+<tr><td class="l">Working set</td><td class="l">ไล่หน้าที่ไม่อยู่ใน working set (หน้าที่ใช้ใน k ครั้งล่าสุด)</td><td class="l">ค่อนข้างแพง</td></tr>
+<tr><td class="l">WSClock</td><td class="l">working set บนโครงสร้าง clock</td><td class="l">ดีและเร็ว</td></tr></table></div>
+<p>LRU กับ NRU ต่างกันตรงที่ LRU ติดตามการใช้ในช่วงสั้น ๆ ตลอด ส่วน NRU ดูแค่ช่วง clock interval ล่าสุด</p>
+<div class="sim" id="sim-pr"></div>
+<h3>Working set</h3>
+<ul><li><span class="en">Demand paging</span> เริ่มโปรเซสด้วย 0 หน้า โหลดเฉพาะที่ต้องใช้</li><li><span class="en">Locality of reference</span> ในแต่ละช่วงโปรเซสอ้างแค่ส่วนเล็ก ๆ ของหน้าทั้งหมด</li><li><span class="en">Working set</span> ws(k,t) = หน้าที่ถูกอ้างใน k ครั้งล่าสุด ณ เวลา t · ถ้า working set ไม่อยู่ใน RAM จะเกิด fault ทุกไม่กี่คำสั่ง = <span class="en">thrashing</span></li><li><span class="en">Working set model</span> ทำให้ working set อยู่ใน RAM ก่อนให้รัน = <span class="en">prepaging</span></li><li>อัลกอริทึม: ทุก clock interrupt สแกนตาราง · R = 1 → เขียน current virtual time ลง time of last use · R = 0 และ age &gt; τ → ไล่ · ถ้าไม่มีตัวเกิน τ ไล่ตัวอายุมากสุดที่ R = 0 · ถ้าทุกตัว R = 1 สุ่ม โดยเลือกหน้าที่ clean (M = 0) ก่อน · ปัญหาคือต้องสแกนทั้งตาราง</li></ul>
+<p class="topr"></p>
+</div>
+<div class="margin"><div class="stick"><div class="note"><b>สูตร</b>page = VA ÷ page size<br>offset = VA mod page size<br>PA = frame × page size + offset</div><div class="note"><b>บิตบอกขนาด</b>offset n บิต → page 2<sup>n</sup> · VA m บิต → virtual 2<sup>m</sup></div><div class="note"><b>Belady</b>FIFO เพิ่ม frame แล้ว fault อาจเพิ่ม (เสริมจากตำรา)</div><div class="note"><b>ลำดับดีสุด</b>Optimal ≤ LRU ≤ FIFO (มักเป็นแบบนี้)</div></div></div></section>
+
+<!-- ================= L5 ================= -->
+<section class="ch" id="l5"><div class="body">
+<h1><span class="no">5</span>File Systems</h1>
+<p class="lede">Process เป็น abstraction ของ CPU, address space เป็น abstraction ของหน่วยความจำ และไฟล์เป็น abstraction ของ disk</p>
+<div class="goal"><b>อ่านจบแล้วต้องทำได้</b><ul><li>บอกโครงสร้าง ชนิด attribute และ operation ของไฟล์</li><li>อธิบาย directory, path, mount, hard link กับ symbolic link และสิทธิ์ rwx</li><li>เปรียบเทียบ contiguous, linked list, FAT, i-node และคำนวณขนาด FAT กับไฟล์ใหญ่สุดของ i-node</li></ul><ul class="intoc"></ul></div>
+
+<h2>ทำไมต้องมีไฟล์</h2>
+<p>เก็บข้อมูลไว้ใน address space ของโปรเซสมีปัญหา 3 ข้อ: จุได้จำกัด · โปรเซสจบแล้วข้อมูลหาย · หลายโปรเซสใช้พร้อมกันยาก จึงต้องการที่เก็บที่ <b>จุได้มาก · อยู่รอดหลังโปรเซสจบ · หลายโปรเซสเข้าถึงพร้อมกันได้</b> disk ตอบโจทย์ แต่ interface ระดับต่ำเกินไป (หาข้อมูลยังไง กันคนอื่นอ่านยังไง รู้ได้ยังไงว่าส่วนไหนว่าง) OS จึงสร้าง abstraction เรียกว่า <span class="en">file</span> ซึ่งจัดการโดย <span class="en">file system</span></p>
+<p>มุมผู้ใช้: ไฟล์ directory การ mount การแชร์ · มุมผู้ออกแบบ OS: จัด block บน disk พื้นที่ว่าง การ optimize</p>
+
+<h2>ไฟล์</h2>
+<h3>การตั้งชื่อ</h3>
+<p>แต่ละระบบต่างกันที่ชุดตัวอักษรที่ใช้ได้ ความยาวสูงสุด และชื่อสองส่วน (ชื่อ.นามสกุล)</p>
+<h3>โครงสร้างไฟล์ 3 แบบ</h3>
+<ul><li><span class="en">Byte sequence</span> ลำดับ byte ไม่มีโครงสร้าง โปรแกรมให้ความหมายเอง ยืดหยุ่นสุด · UNIX และ Windows ใช้แบบนี้</li><li><span class="en">Record sequence</span> แบ่งเป็น record ขนาดคงที่ เช่น 80 byte อ่าน/เขียนทีละ record · ระบบทั่วไปเลิกใช้แล้ว</li><li><span class="en">Tree</span> record ขนาดไม่เท่ากัน มี key เรียงเป็นต้นไม้ค้นเร็ว · mainframe และฐานข้อมูล</li></ul>
+<h3>ชนิดไฟล์</h3>
+<ul><li><b>Regular file</b> ข้อมูลผู้ใช้ แบ่งเป็น ASCII (บรรทัดข้อความ) กับ binary (โครงสร้างรู้เฉพาะโปรแกรมที่ใช้ เช่น executable, archive)</li><li><b>Directory</b> เก็บโครงสร้างของ file system</li><li><b>Character special</b> อุปกรณ์ I/O แบบ serial · <b>Block special</b> disk</li></ul>
+<h3>Attribute (metadata)</h3>
+<p>วันเวลาสร้าง/แก้/เข้าถึงล่าสุด ขนาด สิทธิ์ เจ้าของ ฯลฯ ปกติไม่เก็บในตัวไฟล์ · FAT เก็บใน directory · NTFS เก็บใน Master File Table</p>
+<h3>Operation</h3>
+<p>Create · Delete · Open (ดึง metadata เข้าหน่วยความจำ) · Close · Read · Write (ที่ตำแหน่ง pointer ปัจจุบัน) · Append (เขียนท้ายไฟล์) · Seek (ย้าย file pointer) · Get/Set attributes · Rename · Lock</p>
+<p>การจัดการไฟล์ที่เปิดอยู่ใช้: <b>open-file table</b> · <b>file pointer</b> ต่อโปรเซส · <b>file-open count</b> (ปิดครบแล้วค่อยลบออกจากตาราง) · ตำแหน่งบน disk (cache) · <b>access rights</b> ต่อโปรเซส</p>
+<h3>Locking และ access</h3>
+<ul><li><span class="en">Shared lock</span> หลายตัวอ่านพร้อมกันได้ · <span class="en">Exclusive lock</span> ตัวเดียว (ผู้เขียน)</li><li><span class="en">Mandatory</span> ปฏิเสธการเข้าถึงตาม lock (Windows) · <span class="en">Advisory</span> โปรเซสเช็กสถานะเองแล้วตัดสินใจ (Unix)</li><li><span class="en">Sequential access</span> อ่านจากต้นไปเรื่อย ๆ เหมาะกับเทป · <span class="en">Random access</span> อ่านลำดับไหนก็ได้ จำเป็นกับฐานข้อมูล ทำได้สองแบบ: seek แล้ว read (Windows, UNIX) หรือ read พร้อมระบุตำแหน่ง</li></ul>
+
+<h2>Directory</h2>
+<p>directory ก็เป็นไฟล์ชนิดหนึ่งที่เก็บรายการไฟล์</p>
+<ul><li><b>Single-level</b> มี root directory เดียวเก็บทุกไฟล์ ง่ายแต่ขยายไม่ได้ ยังใช้ในอุปกรณ์ embedded</li><li><b>Tree-structured</b> จัดไฟล์เป็นต้นไม้ของ directory</li><li><b>Acyclic graph</b> ไฟล์เดียวอยู่ได้หลาย directory ผ่าน link</li></ul>
+<div class="scroll"><table><tr><th class="l"></th><th class="l">Hard link</th><th class="l">Symbolic link</th></tr><tr><td class="l">ชี้ไปที่</td><td class="l">i-node ของไฟล์ เก็บ link count</td><td class="l">ไฟล์พิเศษที่เก็บ path</td></tr><tr><td class="l">ลบต้นฉบับ</td><td class="l">ไฟล์ยังอยู่จนกว่า count = 0</td><td class="l">link ค้าง (dangling)</td></tr><tr><td class="l">ลิงก์ directory</td><td class="l">ไม่ได้</td><td class="l">ได้</td></tr><tr><td class="l">ค่าใช้จ่าย</td><td class="l">ไม่ต้องมี i-node เพิ่ม · เจ้าของไฟล์ต่างกันได้</td><td class="l">ต้องมี i-node เพิ่มต่อ link และเสียเวลาแปลง path</td></tr></table></div>
+<h3>Path name</h3>
+<ul><li><b>Absolute</b> จาก root เช่น <code>cat /usr/marvin/answers/fortytwo.txt</code></li><li><b>Relative</b> จาก working directory เช่นอยู่ที่ /usr/marvin แล้ว <code>cat answers/fortytwo.txt</code></li><li><code>.</code> = directory ปัจจุบัน · <code>..</code> = directory แม่ เช่น <code>cp ../questions/os_quiz.txt ./</code></li></ul>
+<p>Directory operation: create (mkdir) · delete · opendir · closedir · readdir · rename · link · unlink · list · change working directory · mount</p>
+<p><span class="en">Mounting</span> รวมหลาย file system เป็นต้นไม้เดียว โดยต่อเข้าที่ <span class="en">mount point</span> เช่น <code>sudo mount /dev/sdb1 /media/newhd</code></p>
+
+<h2>การแชร์และสิทธิ์</h2>
+<p>ผู้ใช้แบ่งเป็น owner · group · others และสิทธิ์มี read write execute append delete list · <span class="en">Access Control List</span> ระบุว่าผู้ใช้หรือกลุ่มไหนทำอะไรได้ · UNIX ใช้ rwx 3 ชุด</p>
+<p><code>drwxrw-r-- 5 marvin staff 42B Jan 18 12:01 ans/</code> → d = directory · owner rwx = 111 = 7 · group rw- = 110 = 6 · others r-- = 100 = 4 → <b>764</b></p>
+
+<h2>การวางโครงสร้างบน disk</h2>
+<ul><li>disk แบ่งเป็น partition แต่ละอันเป็น <b>raw</b> (ไม่มี file system) หรือ <b>cooked</b> (format แล้ว)</li><li>ส่วนแรกของ disk คือ boot block ใช้เริ่ม OS · ตอนบูต mount root partition ก่อน ที่เหลือ mount ทีหลัง</li><li>UNIX: <b>boot block</b> · <b>superblock</b> (ลักษณะของ file system) · free space management · <b>i-nodes</b> · root directory · ไฟล์และ directory</li><li>ชั้นของ file system: I/O control (driver) → basic file system (อ่าน/เขียน block) → file organization module (แปลง logical block เป็น physical) → logical file system (metadata/FCB)</li></ul>
+<p>ข้อมูลประจำไฟล์ (attribute + ตำแหน่งบน disk) เรียก <span class="en">FCB (File Control Block)</span> · สร้างไฟล์ = สร้าง FCB ใหม่ · เปิดไฟล์ = แปลงชื่อผ่าน directory ให้ได้ FCB (file descriptor) · อ่านไฟล์ = ใช้ FCB หา block</p>
+
+<h2>การจัด block ให้ไฟล์ (file allocation)</h2>
+<div class="scroll"><table><tr><th class="l">วิธี</th><th class="l">ข้อดี</th><th class="l">ข้อเสีย</th><th class="l">ใช้ที่</th></tr>
+<tr><td class="l">Contiguous</td><td class="l">ง่าย อ่านเร็วมาก</td><td class="l">disk เป็น fragment · ต้องรู้ขนาดไฟล์ก่อน</td><td class="l">CD-ROM, DVD · ถ้าเกินขนาด address ใช้ <span class="en">extents</span> เช่น UDF 30-bit เก็บหนัง 4 GB เป็น 4 ก้อน 1 GB</td></tr>
+<tr><td class="l">Linked list</td><td class="l">ไม่มี fragmentation · ไม่ต้องรู้ขนาดก่อน</td><td class="l">random access ช้า · pointer กินที่ใน block ทำให้ข้อมูลต่อ block ไม่ใช่ 2<sup>n</sup></td><td class="l"></td></tr>
+<tr><td class="l">Linked list + table (FAT)</td><td class="l">block เต็ม ๆ · random เร็วขึ้น</td><td class="l">ตารางกินหน่วยความจำ</td><td class="l">MS-DOS, Windows</td></tr>
+<tr><td class="l">i-node</td><td class="l">กินหน่วยความจำน้อยกว่า FAT (โหลดเฉพาะไฟล์ที่เปิด) · attribute อยู่กับ block info</td><td class="l">index block ขนาดคงที่ · จำนวน block จำกัด</td><td class="l">UNIX, NTFS</td></tr></table></div>
+<div class="sim" id="sim-fat"></div>
+<h3>ขยาย index ของ i-node</h3>
+<ol><li><b>Linked scheme</b> pointer ไปยัง index block เพิ่ม</li><li><b>Multi-level index</b> index ชั้นแรกชี้ไป index ชั้นสอง</li><li><b>Combined scheme</b> ผสม: direct + single + double + triple indirect · UNIX ใช้แบบนี้</li></ol>
+<figure><div class="fig"><svg viewBox="0 0 640 270" role="img" aria-label="โครงสร้าง i-node"><g font-size="13"><g stroke="var(--ink)" stroke-width="1.5" fill="var(--card)"><rect x="20" y="10" width="170" height="30"/><rect x="20" y="40" width="170" height="30"/><rect x="20" y="70" width="170" height="80" fill="var(--tint)"/><rect x="20" y="150" width="170" height="30" style="fill:var(--blue)"/><rect x="20" y="180" width="170" height="30"/><rect x="20" y="210" width="170" height="30"/></g>
+<text x="105" y="30" text-anchor="middle">mode · owners · time</text><text x="105" y="60" text-anchor="middle">size · block count</text><text x="105" y="115" text-anchor="middle">direct 0 … 9</text><text x="105" y="170" text-anchor="middle" style="fill:var(--bg)" font-weight="700">single indirect</text><text x="105" y="200" text-anchor="middle">double indirect</text><text x="105" y="230" text-anchor="middle">triple indirect</text>
+<g stroke="var(--ink)" fill="none" stroke-width="1.3"><path d="M190 110 H300"/><path d="M190 165 H260 V150 H300"/><path d="M190 195 H240 V210 H300"/><path d="M190 225 H220 V255 H300"/></g>
+<rect x="300" y="96" width="80" height="26" fill="var(--card)" stroke="var(--ink)"/><text x="340" y="114" text-anchor="middle">data</text>
+<rect x="300" y="137" width="80" height="26" fill="var(--tint)" stroke="var(--ink)"/><text x="340" y="155" text-anchor="middle">1024 ptr</text><path d="M380 150 H430" stroke="var(--ink)"/><rect x="430" y="137" width="80" height="26" fill="var(--card)" stroke="var(--ink)"/><text x="470" y="155" text-anchor="middle">data ×1024</text>
+<rect x="300" y="197" width="80" height="26" fill="var(--tint)" stroke="var(--ink)"/><text x="340" y="215" text-anchor="middle">1024 ptr</text><path d="M380 210 H430" stroke="var(--ink)"/><rect x="430" y="197" width="80" height="26" fill="var(--tint)" stroke="var(--ink)"/><text x="470" y="215" text-anchor="middle">1024 ptr</text><path d="M510 210 H540" stroke="var(--ink)"/><text x="545" y="215">data ×1024²</text>
+<text x="300" y="260">triple: data ×1024³</text></g></svg></div><figcaption><b>รูป 5-1</b> i-node แบบ combined ของ UNIX (block 4 KB, pointer 4 B → block ละ 1024 pointer) · HW4 ใช้แค่ direct 10 กับ single indirect</figcaption></figure>
+<div class="sim" id="sim-calc"></div>
+
+<h2>Directory เก็บอะไร</h2>
+<ul><li>แปลงชื่อไฟล์เป็นข้อมูลที่ใช้หาตำแหน่ง (FCB) บางทีเก็บ attribute ด้วย</li><li>ค้นชื่อแบบ <b>linear list</b> (ง่าย พอใช้กับ directory ส่วนใหญ่) หรือ <b>hash table + linked list</b> (เร็วแต่ซับซ้อน) และใช้ cache ช่วย</li><li>ข้อมูลตำแหน่งขึ้นกับวิธีจัด block: contiguous = block เริ่ม + ความยาว · linked list/FAT = block แรก · i-node = หมายเลข i-node (directory ของ i-node เก็บแค่ชื่อ + เลข i-node)</li></ul>
+<p class="topr"></p>
+</div>
+<div class="margin"><div class="stick"><div class="note"><b>สูตร</b>block = disk ÷ block size<br>FAT = block × entry<br>pointer ต่อ block = block size ÷ address</div><div class="note"><b>สไลด์</b>block 1 KB entry 4 B disk 1 TB → 2<sup>30</sup> × 4 B = 4 GB</div><div class="note"><b>กับดัก</b>ตอบขนาดไฟล์ต้องคูณ block size อย่าตอบแค่จำนวน block</div><div class="note"><b>rwx</b>r = 4 · w = 2 · x = 1</div></div></div></section>
+
+<!-- ================= L6 ================= -->
+<section class="ch" id="l6"><div class="body">
+<h1><span class="no">6</span>Disk and I/O Management</h1>
+<p class="lede">เวลาอ่าน disk ส่วนใหญ่หมดไปกับการเลื่อนแขน disk driver จึงจัดลำดับ request ให้แขนเดินน้อยที่สุด ส่วน OS ต้องคุยกับอุปกรณ์ I/O หลากหลายแบบผ่านชั้นซอฟต์แวร์</p>
+<div class="goal"><b>อ่านจบแล้วต้องทำได้</b><ul><li>อธิบายโครงสร้าง disk, CHS, LBA, RAID และการ format</li><li>คำนวณระยะแขนของ FCFS, SSF, Elevator</li><li>คำนวณขนาด free list แบบ linked list กับ bitmap</li><li>อธิบาย port-mapped vs memory-mapped I/O, DMA, interrupt และ 3 วิธีทำ I/O</li></ul><ul class="intoc"></ul></div>
+
+<h2>ฮาร์ดแวร์ของ disk</h2>
+<p>secondary storage มีหลายแบบ: magnetic disk, optical (DVD, Blu-ray), SSD · magnetic disk ยังนิยมที่สุด</p>
+<ul><li>disk แบ่งเป็น <b>cylinder</b> → <b>track</b> → <b>sector</b> · อ้าง sector ด้วย cylinder-head-sector (<span class="en">CHS</span>)</li><li>track แบ่งเป็น <b>zone</b> ที่มีจำนวน sector ต่างกัน (ขอบนอกมีมากกว่า) disk ปกติมีมากกว่า 16 zone</li><li>controller ในตัว (IDE, SATA) ให้ความสามารถพิเศษ: <span class="en">overlapped seeks</span> (seek หลายลูกพร้อมกัน แต่ส่งข้อมูลเข้าหน่วยความจำได้ทีละลูก) · <span class="en">virtual geometry</span> (ซ่อนรายละเอียด zone) · <span class="en">LBA</span> (เลข block เส้นเดียวแทน CHS)</li></ul>
+<h3>RAID (Redundant Array of Independent Disks)</h3>
+<p>เก็บข้อมูลชุดเดียวกันบนหลาย disk: เร็วขึ้นเพราะ I/O ขนานกันได้ และทนขึ้นเพราะมีข้อมูลสำรอง · RAID controller ซ่อนความซับซ้อนไว้</p>
+<div class="extra"><b>เสริมจากตำรา</b><div class="scroll"><table><tr><th>ระดับ</th><th class="l">วิธี</th><th class="l">จุดเด่น</th></tr><tr><td>0</td><td class="l">striping กระจาย strip ไปหลาย disk ไม่มีสำรอง</td><td class="l">เร็ว แต่ลูกเดียวพังข้อมูลหาย</td></tr><tr><td>1</td><td class="l">mirroring ทุก strip มีสำเนา</td><td class="l">ทนดี อ่านเร็ว ใช้ที่ 2 เท่า</td></tr><tr><td>2</td><td class="l">striping ระดับบิต + Hamming code</td><td class="l">ต้อง sync แขนทุกลูก</td></tr><tr><td>3</td><td class="l">striping ระดับบิต + parity disk</td><td class="l">ทำได้ทีละ request</td></tr><tr><td>4</td><td class="l">striping ระดับ strip + parity disk</td><td class="l">parity disk เป็นคอขวดตอนเขียน</td></tr><tr><td>5</td><td class="l">เหมือน 4 แต่กระจาย parity ทุกลูก</td><td class="l">นิยม ทนพังได้ 1 ลูก</td></tr><tr><td>6</td><td class="l">เหมือน 5 แต่ parity 2 ชุด</td><td class="l">ทนพังได้ 2 ลูก</td></tr></table></div></div>
+
+<h2>การ format</h2>
+<ul><li><b>Low-level format</b> แบ่ง sector: preamble + data (ปกติ 512 byte) + ECC · มี sector สำรองไว้แทน bad sector · ความจุหลัง format จึงน้อยกว่าความจุดิบเสมอ</li><li><span class="en">Cylinder skew</span> ตำแหน่ง sector 0 ของแต่ละ track เลื่อนจาก track ก่อน เพื่อให้อ่านข้าม track ได้ต่อเนื่องหลัง seek (head skew ก็มีแต่น้อย)</li><li><span class="en">Interleaving</span> เรียงเลข sector แบบข้าม ให้ controller มีเวลาคัดลอก sector หนึ่งเข้าหน่วยความจำก่อน sector ถัดไปมาถึงหัวอ่าน</li><li>จากนั้น <b>partition</b> แต่ละอันทำตัวเหมือน disk แยก · partition table เช่น GPT รองรับถึง 9.4 ZB · แล้วจึง <b>high-level format</b> สร้าง file system</li></ul>
+
+<h2>เวลาอ่านเขียน</h2>
+<p>เวลา = <span class="en">seek time</span> (เลื่อนแขนไป cylinder) + <span class="en">rotational delay</span> (รอ sector หมุนมาใต้หัว) + <span class="en">transfer time</span> · seek กินเวลามากสุด จึงเน้นลด seek</p>
+
+<h2>Disk arm scheduling</h2>
+<p>มีหลาย request แต่ทำได้ทีละอัน ถ้าทำตามลำดับที่มา แขนอาจวิ่งไกล driver จึงจัดลำดับใหม่</p>
+<ul><li><span class="en">FCFS</span> ตามลำดับที่มา · สไลด์: เริ่ม 11, request 1, 36, 16, 34, 9, 12 → 10+35+20+18+25+3 = <b>111</b></li><li><span class="en">SSF (Shortest Seek First)</span> ไปตัวที่ใกล้สุด → 11, 12, 9, 16, 1, 34, 36 = <b>61</b> · ปัญหา <b>starvation</b>: ถ้ามี request ใหม่ใกล้ ๆ ตรงกลางเข้ามาเรื่อย ๆ cylinder ริมขอบ (เช่น 1, 36) จะรอนาน</li><li><span class="en">Elevator</span> วิ่งทางเดียวจนไม่มี request ในทิศนั้นแล้วค่อยกลับ → (ขึ้นก่อน) 11, 12, 16, 34, 36, 9, 1 = <b>60</b> · มักเดินมากกว่า SSF แต่ไม่มี starvation และขอบบนคือ 2 × จำนวน cylinder</li></ul>
+<div class="sim" id="sim-disk"></div>
+<p>เพิ่มเติม: ถ้ามีหลาย request ใน cylinder เดียวกันควรทำในการ seek ครั้งเดียว · controller มักอ่านและ cache หลาย sector เกินที่ขอ (คนละอย่างกับ cache ของ OS) · ทั้งหมดนี้สมมติว่า seek นานกว่า rotational delay และ geometry จริงตรงกับ virtual geometry</p>
+
+<h2>จัดการพื้นที่ disk</h2>
+<p>file system แบ่งไฟล์เป็น block ขนาดคงที่ที่ไม่จำเป็นต้องติดกัน · block ใหญ่ไป <b>เปลืองที่</b> (ไฟล์เล็กใช้ไม่เต็ม) · block เล็กไป <b>เปลืองเวลา</b> (ต้อง seek หลายครั้ง)</p>
+<div class="scroll"><table><tr><th class="l"></th><th class="l">Linked list ของ free block</th><th class="l">Bitmap</th></tr><tr><td class="l">ขนาด</td><td class="l">เปลี่ยนได้ หดลงเมื่อ disk เต็มขึ้น</td><td class="l">คงที่ 1 บิตต่อ block</td></tr><tr><td class="l">เก็บที่</td><td class="l">ใน free block เอง (ใช้ที่ว่างอยู่แล้ว ไม่เปลือง)</td><td class="l">พื้นที่แยก</td></tr><tr><td class="l">เปรียบเทียบ</td><td class="l">ตอน disk ว่างมาก ใหญ่กว่า bitmap มาก</td><td class="l">เล็กกว่า แต่ตอน disk ใกล้เต็ม linked list อาจเล็กกว่า</td></tr></table></div>
+<p>ถือ block ของ free address ไว้ในหน่วยความจำแค่ block เดียวก็พอสำหรับจองพื้นที่ · linked list หาที่ว่างติดกันยาก แต่ไม่ต้องไล่ทั้งลิสต์ถ้าจดจำนวน free block ไว้</p>
+<div class="key"><b>สูตร free list</b><ul><li>จำนวน block = disk ÷ block size</li><li>Linked list: block หนึ่งเก็บเลข block ได้ (block size ÷ ขนาดเลข) − 1 ช่อง (หักช่อง pointer) → ต้องใช้ จำนวน block ÷ ค่านั้น</li><li>Bitmap: จำนวน block บิต ÷ 8 ÷ block size</li></ul></div>
+<p><span class="en">Disk quota</span> จำกัดพื้นที่ต่อผู้ใช้ เก็บใน quota table</p>
+
+<h2>อุปกรณ์ I/O</h2>
+<ul><li><span class="en">Block device</span> เก็บเป็น block ขนาดคงที่ มี address อ่าน/เขียนแต่ละ block ได้อิสระ เช่น hard disk, Blu-ray, flash drive</li><li><span class="en">Character device</span> ส่ง/รับสายอักขระ ไม่มี address ไม่มี seek เช่น printer, network interface, mouse</li><li>อื่น ๆ เช่น clock ไม่ใช่ทั้งสองแบบ แค่สร้าง interrupt เป็นช่วง ๆ</li><li>ความเร็วต่างกันมาก ตั้งแต่ keyboard ไม่กี่ byte/s ถึง network และ bus หลาย GB/s</li></ul>
+<h3>Device controller</h3>
+<p>อุปกรณ์ส่วนใหญ่มี 2 ส่วน: ตัวอุปกรณ์ (กลไก) กับ controller (อิเล็กทรอนิกส์) controller ตัวหนึ่งคุมได้หลายอุปกรณ์ · เช่น disk controller แปลงสายบิตเป็น block (preamble, ข้อมูล, ECC) · controller มี register ให้ CPU คุย: <b>control</b> (คำสั่ง) · <b>status</b> (สถานะ) · <b>data</b> (buffer)</p>
+<h3>CPU คุยกับ controller ยังไง</h3>
+<div class="scroll"><table><tr><th class="l"></th><th class="l">Port-mapped I/O</th><th class="l">Memory-mapped I/O</th></tr><tr><td class="l">หลักการ</td><td class="l">register มีเลข I/O port แยก address space · <code>IN REG, PORT</code> / <code>OUT PORT, REG</code> · <code>IN R0,4</code> ≠ <code>MOV R0,4</code></td><td class="l">map register เข้า memory space แต่ละตัวมี address · คำสั่งที่อ้าง address ออก bus ใครเป็นเจ้าของ address ก็ตอบ</td></tr><tr><td class="l">ข้อดี</td><td class="l">ไม่กิน address space เล็ก ๆ</td><td class="l">ไม่ต้องมีคำสั่งพิเศษ · abstraction ดี คำสั่งที่ใช้กับหน่วยความจำใช้กับ I/O ได้</td></tr><tr><td class="l">ข้อเสีย</td><td class="l">ต้องมีคำสั่ง IN/OUT เพิ่ม · แยกหน่วยความจำกับอุปกรณ์</td><td class="l">ต้องเลือกปิด cache บางหน้า · หลาย bus ซับซ้อน</td></tr></table></div>
+<p>มีแบบ hybrid ด้วย · กรณีหลาย bus แก้ได้ 3 แบบ (ไม่มีแบบไหนดีสุด): ลอง memory bus ก่อนแล้วค่อย shared bus · ดักฟัง memory bus หา address ของอุปกรณ์ · ให้ memory controller ส่งต่อ address ของอุปกรณ์</p>
+<h3>DMA (Direct Memory Access)</h3>
+<p>ให้อุปกรณ์เข้าถึงหน่วยความจำได้เองโดยไม่ผ่าน CPU</p>
+<ul><li><b>ไม่มี DMA</b>: controller อ่านบิตเข้า buffer ตรวจ error แล้ว interrupt → OS อ่าน buffer ทีละ byte/word เข้าหน่วยความจำ = programmed I/O CPU ยุ่งตลอด</li><li><b>มี DMA</b>: CPU สั่ง DMA controller → DMA สั่ง disk controller → ข้อมูลพร้อมแล้ว DMA ย้ายเข้าหน่วยความจำ รับ acknowledge ทีละก้อนจนครบ → interrupt CPU ครั้งเดียว</li><li>โหมด: <b>word-at-a-time</b> (cycle stealing ช้ากว่า ขโมย bus ทีละนิด) · <b>block/burst</b> (เร็วกว่า แต่ CPU รอนาน)</li><li>ข้อดี: ปลด CPU · ข้อเสีย: ต้องมีฮาร์ดแวร์เพิ่ม และปัญหา <span class="en">cache coherence</span> ต้อง flush/invalidate cache</li></ul>
+<h3>Interrupt</h3>
+<p>อุปกรณ์ส่งสัญญาณบน bus จนกว่า CPU จะรับ → interrupt controller ขัดจังหวะ CPU พร้อมเลขอุปกรณ์ → CPU ใช้เลขนั้นเปิด <span class="en">interrupt vector</span> ที่ชี้ไปยัง <span class="en">Interrupt Service Routine</span> → แจ้ง interrupt controller ว่าส่ง interrupt ต่อได้</p>
+
+<h2>ซอฟต์แวร์ I/O</h2>
+<h3>เป้าหมาย</h3>
+<ul><li><b>Device independence</b> เขียนโปรแกรมใช้อุปกรณ์ไหนก็ได้โดยไม่ต้องระบุ</li><li><b>Uniform naming</b> ชื่อเป็นแค่สตริงหรือตัวเลข</li><li><b>Error handling</b> จัดการ error ที่ระดับต่ำที่สุดเท่าที่ได้</li><li><b>Synchronous และ asynchronous</b> รองรับทั้งสองแบบ</li><li><b>Buffering</b> ตามข้อจำกัดของข้อมูล</li><li><b>Sharable และ dedicated device</b> รองรับทั้งสองแบบ</li></ul>
+<h3>3 วิธีทำ I/O</h3>
+<ol><li><span class="en">Programmed I/O</span> CPU วนเช็กว่าอุปกรณ์พร้อมไหม (polling / busy waiting) แล้วส่งทีละตัว เปลือง CPU</li><li><span class="en">Interrupt-driven I/O</span> CPU block โปรเซสไว้ อุปกรณ์พร้อมเมื่อไรก็ interrupt ให้ CPU รัน ISR ส่งตัวถัดไป</li><li><span class="en">I/O using DMA</span> DMA controller ทำแทน CPU ทั้งหมด interrupt ครั้งเดียวตอนจบ</li></ol>
+<h3>ชั้นของซอฟต์แวร์ I/O (บนลงล่าง)</h3>
+<p>User-level I/O software → Device-independent OS software → Device drivers → Interrupt handlers → Hardware</p>
+<ul><li><b>Device driver</b> โค้ดเฉพาะอุปกรณ์ ผู้ผลิตมักเป็นคนเขียน ทำงานเป็นชั้นได้ เช่น USB driver อยู่ใต้อุปกรณ์ USB ทั้งหลาย</li><li><b>Device-independent software</b>: uniform interfacing (OS กำหนดชุดฟังก์ชันที่ driver แต่ละประเภทต้องมี แล้ว map ชื่อเช่น /dev/disk0) · buffering · error reporting · จองและคืนอุปกรณ์ dedicated · ให้ block size ที่ไม่ขึ้นกับอุปกรณ์</li><li><b>Buffering 5 แบบ</b>: ไม่มี buffer · buffer ใน user space · buffer ใน kernel แล้วคัดลอกไป user · double buffering ใน kernel · circular buffer · คัดลอกหลายทอดเกินไปก็ช้า</li><li><b>Error</b> แจ้งผู้ใช้ · ให้ system call คืน error code · ลองใหม่ตามจำนวนครั้ง · เมิน · kill โปรเซส</li></ul>
+<p class="topr"></p>
+</div>
+<div class="margin"><div class="stick"><div class="note"><b>ระยะแขน</b>บวก |ใหม่ − เก่า| ทุกครั้ง</div><div class="note"><b>กับดัก Elevator</b>ดูโจทย์ว่าวิ่งขึ้นหรือลงก่อน</div><div class="note"><b>seek</b>กินเวลามากที่สุดในสามส่วน</div><div class="note"><b>DMA</b>interrupt ครั้งเดียวตอนจบ ไม่ใช่ทุก byte</div></div></div></section>
+
+<!-- ================= L7 ================= -->
+<section class="ch" id="l7"><div class="body">
+<h1><span class="no">7</span>Synchronization and Deadlocks</h1>
+<p class="lede">เมื่อหลายโปรเซสใช้ข้อมูลร่วมกัน ต้องกันไม่ให้แย่งกันเขียนจนข้อมูลเพี้ยน และต้องรับมือเมื่อโปรเซสรอกันเองจนไม่มีใครไปต่อได้</p>
+<div class="goal"><b>อ่านจบแล้วต้องทำได้</b><ul><li>อธิบาย race condition, critical region และเงื่อนไข 4 ข้อของ mutual exclusion</li><li>เปรียบเทียบ disabling interrupts, lock variable, strict alternation, Peterson, TSL, semaphore, mutex</li><li>บอก 4 เงื่อนไขของ deadlock และตรวจ deadlock จากกราฟหรือเมทริกซ์</li><li>ใช้ Banker's algorithm ตัดสินว่า state ปลอดภัยไหม</li></ul><ul class="intoc"></ul></div>
+
+<h2>Interprocess communication</h2>
+<p>โปรเซสต้องคุยกันบ่อย เช่นผลลัพธ์ของตัวแรกส่งต่อให้ตัวที่สอง มีประเด็น 3 ข้อ: ส่งข้อมูลกันยังไง · กันไม่ให้ขวางกัน · จัดลำดับให้ถูกเมื่อพึ่งพากัน</p>
+
+<h2>Race condition</h2>
+<p><span class="en">Race condition</span> คือสถานการณ์ที่สองโปรเซสขึ้นไปอ่าน/เขียนข้อมูลร่วม (ตัวแปรในหน่วยความจำหรือไฟล์) แล้วผลลัพธ์ขึ้นกับว่าใครรันตอนไหน</p>
+<p><b>ตัวอย่าง printer spooler:</b> มี spooler directory ช่อง 0, 1, 2, … และตัวแปรร่วม <code>out</code> (ไฟล์ถัดไปที่จะพิมพ์) กับ <code>in</code> (ช่องว่างถัดไป) · printer daemon คอยพิมพ์ · ช่อง 4–6 มีไฟล์ in = 7 · A อ่าน in ได้ 7 เก็บใน next_free_slot แล้วโดน clock interrupt → B อ่าน in ได้ 7 เขียนไฟล์ลงช่อง 7 ตั้ง in = 8 → A กลับมา เขียนไฟล์ทับช่อง 7 ตั้ง in = 8 → ไฟล์ของ B หาย ผู้ใช้ B รอที่ printer ตลอดไป</p>
+<div class="sim" id="sim-race"></div>
+
+<h2>Critical region</h2>
+<p><span class="en">Critical region (critical section)</span> คือส่วนของโปรแกรมที่แตะข้อมูลร่วม หลีกเลี่ยง race ได้ด้วย <span class="en">mutual exclusion</span> คือถ้ามีคนใช้ข้อมูลร่วมอยู่ คนอื่นห้ามทำแบบเดียวกัน · ต้องรักษา 4 เงื่อนไข:</p>
+<ol><li>ห้ามสองโปรเซสอยู่ใน critical region พร้อมกัน</li><li>ห้ามสมมติอะไรเรื่องความเร็วหรือจำนวน CPU</li><li>โปรเซสที่อยู่นอก critical region ห้ามบล็อกโปรเซสอื่น</li><li>ห้ามมีโปรเซสต้องรอเข้า critical region ตลอดไป</li></ol>
+
+<h2>Mutual exclusion แบบ busy waiting</h2>
+<h3>Disabling interrupts</h3>
+<p>ปิด interrupt หลังเข้า critical region เปิดก่อนออก clock จึงขัดไม่ได้ scheduler ไม่สลับ · ข้อเสีย: ไม่ควรให้โปรเซสผู้ใช้ปิด interrupt ได้ ถ้าลืมเปิดระบบค้าง · ใช้ภายใน OS ได้ แต่ไม่เหมาะเป็นกลไกทั่วไป</p>
+<h3>Lock variable</h3>
+<p>ตัวแปร lock เริ่ม 0 · เข้าได้เมื่อ lock = 0 แล้วตั้งเป็น 1 · <b>แก้ race ไม่ได้</b> เพราะสองโปรเซสอาจอ่านเจอ 0 พร้อมกันเหมือนกรณี spooler</p>
+<h3>Strict alternation</h3>
+<pre><span class="c">/* Process 0 */</span>                   <span class="c">/* Process 1 */</span>
+<span class="k">while</span> (TRUE) {                    <span class="k">while</span> (TRUE) {
+  <span class="k">while</span> (turn != 0) ;  <span class="c">/* loop */</span>     <span class="k">while</span> (turn != 1) ;  <span class="c">/* loop */</span>
+  critical_region();               critical_region();
+  turn = 1;                        turn = 0;
+  noncritical_region();            noncritical_region();
+}                                  }</pre>
+<p>การวนเช็กตัวแปรจนได้ค่าที่ต้องการเรียก <span class="en">busy waiting</span> เปลือง CPU · lock ที่ใช้ busy waiting เรียก <span class="en">spin lock</span> · ผิดเงื่อนไขข้อ 3: ถ้า P0 ทำงานนอก CR เสร็จเร็วอยากเข้าอีก แต่ turn = 1 และ P1 ยังอยู่นอก CR → P0 ถูกบล็อกโดยคนที่อยู่นอก CR · ใช้ได้แค่ 2 โปรเซส</p>
+<h3>Peterson's solution</h3>
+<pre>#define N 2
+<span class="k">int</span> turn;                  <span class="c">/* whose turn is it? */</span>
+<span class="k">int</span> interested[N];         <span class="c">/* all initially 0 (FALSE) */</span>
+<span class="k">void</span> enter_region(<span class="k">int</span> process) {   <span class="c">/* process is 0 or 1 */</span>
+  <span class="k">int</span> other = 1 - process;
+  interested[process] = TRUE;
+  turn = process;
+  <span class="k">while</span> (turn == process &amp;&amp; interested[other] == TRUE) ;  <span class="c">/* null statement */</span>
+}
+<span class="k">void</span> leave_region(<span class="k">int</span> process) { interested[process] = FALSE; }</pre>
+<p>รักษาครบ: mutual exclusion · progress (คนนอก CR ไม่บล็อก) · bounded waiting · ถ้าสองตัวเรียก enter_region เกือบพร้อมกัน ตัวที่เขียน turn <b>ทีหลัง</b> จะเป็นคนรอ เพราะ turn == process ของตัวเอง · ข้อเสีย: busy waiting และใช้ได้ 2 โปรเซส</p>
+<h3>TSL (Test and Set Lock)</h3>
+<pre>enter_region:
+  TSL REGISTER,LOCK   | copy lock to register and set lock to 1
+  CMP REGISTER,#0     | was lock zero?
+  JNE enter_region    | if not zero, lock was set, so loop
+  RET                 | critical region entered
+leave_region:
+  MOVE LOCK,#0        | store a 0 in lock
+  RET</pre>
+<p>คำสั่ง hardware อ่านค่า LOCK เข้า register แล้วเขียนค่าไม่ใช่ศูนย์ลง LOCK แบบ <b>แยกไม่ได้ (indivisible)</b> CPU ที่ทำ TSL ล็อก memory bus กัน CPU อื่น · ยังเป็น busy waiting</p>
+
+<h2>Sleep และ wakeup</h2>
+<p>ทุกวิธีข้างบนยังเป็น busy waiting ซึ่งเปลือง CPU และทำให้เกิด <span class="en">priority inversion</span>: โปรเซส priority สูงวนรอ ทำให้โปรเซส priority ต่ำที่ถือ lock อยู่ไม่ได้รันเพื่อออกจาก critical region · ทางแก้คือ block แทน: <code>sleep</code> ทำให้ผู้เรียก block จนมีคนปลุก · <code>wakeup(p)</code> ปลุกโปรเซส p</p>
+<h3>Producer-consumer problem</h3>
+<pre>#define N 100
+<span class="k">int</span> count = 0;
+<span class="k">void</span> producer(<span class="k">void</span>) { <span class="k">int</span> item;
+  <span class="k">while</span> (TRUE) { item = produce_item();
+    <span class="k">if</span> (count == N) sleep();          <span class="c">/* buffer full */</span>
+    insert_item(item); count = count + 1;
+    <span class="k">if</span> (count == 1) wakeup(consumer); } }  <span class="c">/* was empty? */</span>
+<span class="k">void</span> consumer(<span class="k">void</span>) { <span class="k">int</span> item;
+  <span class="k">while</span> (TRUE) {
+    <span class="k">if</span> (count == 0) sleep();          <span class="c">/* buffer empty */</span>
+    item = remove_item(); count = count - 1;
+    <span class="k">if</span> (count == N - 1) wakeup(producer);  <span class="c">/* was full? */</span>
+    consume_item(item); } }</pre>
+<p><b>Race ที่ร้ายแรง:</b> buffer ว่าง consumer อ่าน count = 0 แล้วโดนสลับก่อนจะ sleep → producer ใส่ของ count = 1 แล้ว wakeup consumer ซึ่งยังไม่หลับ <b>สัญญาณหาย</b> → consumer กลับมาเห็น 0 ที่อ่านไว้ก็หลับ → producer เติมจนเต็มแล้วหลับ ทั้งคู่หลับตลอดไป · แก้ชั่วคราวด้วย <span class="en">wakeup waiting bit</span>: ส่ง wakeup ให้คนที่ยังตื่นก็ตั้งบิตไว้ ตอนจะหลับถ้าบิตเปิดอยู่ให้ปิดบิตแล้วตื่นต่อ</p>
+
+<h2>Semaphore</h2>
+<p><span class="en">Semaphore</span> คือตัวแปรนับจำนวน wakeup ที่เก็บไว้ใช้ภายหลัง เป็นกลไก <b>signaling</b> · ค่า 0 = ไม่มี wakeup ค้าง · บวก = มี wakeup ค้าง</p>
+<ul><li><code>down</code>: ถ้าค่า &gt; 0 ลด 1 แล้วไปต่อ · ถ้า = 0 โปรเซสหลับ (ยังทำ down ไม่จบ)</li><li><code>up</code>: เพิ่ม 1 (ถ้ามีคนหลับรออยู่ ปลุกหนึ่งตัวให้ทำ down ให้จบ)</li><li>เช็กค่า เปลี่ยนค่า และหลับ ทำเป็น <b>atomic action</b> เดียว</li><li><b>Binary semaphore</b> ค่า 0 หรือ 1 · <b>Counting semaphore</b> ค่าใดก็ได้ ตั้งเท่าจำนวนทรัพยากรเพื่อจำกัดคนใช้พร้อมกัน</li></ul>
+<pre><span class="k">semaphore</span> mutex = 1;   <span class="c">/* controls access to critical region */</span>
+<span class="k">semaphore</span> empty = N;   <span class="c">/* counts empty buffer slots */</span>
+<span class="k">semaphore</span> full  = 0;   <span class="c">/* counts full buffer slots */</span>
+producer: down(&amp;empty); down(&amp;mutex); insert_item(item); up(&amp;mutex); up(&amp;full);
+consumer: down(&amp;full);  down(&amp;mutex); item = remove_item(); up(&amp;mutex); up(&amp;empty);</pre>
+<div class="sim" id="sim-sem"></div>
+<div class="warn"><b>กับดัก</b> ถ้าสลับลำดับเป็น down(&amp;mutex) ก่อน down(&amp;empty) แล้ว buffer เต็ม producer จะหลับทั้งที่ถือ mutex อยู่ consumer เข้าไม่ได้ → deadlock (เสริมจากตำรา)</div>
+
+<h2>Mutex</h2>
+<p><span class="en">Mutex (Mutual Exclusion Object)</span> เป็นกลไก <b>locking</b> ให้หลาย thread ใช้ทรัพยากรเดียวกันได้แต่ทีละตัว มี 2 สถานะ unlocked/locked ใช้แค่ 1 บิต (ในทางปฏิบัติใช้ int: 0 = unlocked อื่น ๆ = locked) · <code>mutex_lock</code> ถ้า unlocked ก็เข้าได้ ถ้า locked ก็ถูก block จนเจ้าของเรียก <code>mutex_unlock</code></p>
+
+<h2>Deadlock</h2>
+<p><b>นิยาม:</b> กลุ่มโปรเซสอยู่ใน deadlock ถ้าทุกตัวในกลุ่มรอเหตุการณ์ที่มีแค่ตัวอื่นในกลุ่มทำให้เกิดได้ · ส่วนใหญ่เป็น <span class="en">resource deadlock</span>: แต่ละตัวถือทรัพยากรอยู่และรอทรัพยากรที่อีกตัวถือ</p>
+<h3>4 เงื่อนไข (ต้องจริงครบทั้ง 4)</h3>
+<ol><li><span class="en">Mutual exclusion</span> ทรัพยากรแต่ละชิ้นให้โปรเซสเดียวหรือว่าง</li><li><span class="en">Hold and wait</span> ถือของที่ได้มาแล้วขอเพิ่มได้</li><li><span class="en">No preemption</span> แย่งของที่ให้ไปแล้วคืนไม่ได้</li><li><span class="en">Circular wait</span> มีวงของโปรเซสตั้งแต่ 2 ตัว แต่ละตัวรอของที่ตัวถัดไปถืออยู่</li></ol>
+<h3>Deadlock modeling</h3>
+<p>กราฟมีทิศ: วงกลม = process · สี่เหลี่ยม = resource · process → resource = <b>กำลังรอ</b> · resource → process = <b>ถืออยู่</b> · ถ้ามีวง (กรณีทรัพยากรชนิดละชิ้นเดียว) = deadlock เช่น C – T – D – U – C</p>
+<p>ตัวอย่างในสไลด์: A ขอ R, S แล้วคืน R, S · B ขอ S, T คืน S, T · C ขอ T, R คืน T, R · ถ้า OS รันสลับกันแบบ A ขอ R → B ขอ S → C ขอ T → A ขอ S → B ขอ T → C ขอ R จะ deadlock หลังขั้นที่ 6 · แต่ถ้า OS รู้ล่วงหน้าแล้วพัก B ไว้ก่อน (ให้ A กับ C ทำจนจบ) ก็เลี่ยงได้</p>
+<h3>4 กลยุทธ์</h3>
+<ol><li>ไม่สนใจ (<span class="en">Ostrich algorithm</span>)</li><li>Detection and recovery</li><li>Dynamic avoidance โดยจัดสรรอย่างระวัง</li><li>Prevention ทำลาย 1 ใน 4 เงื่อนไขในเชิงโครงสร้าง</li></ol>
+
+<h2>Deadlock detection</h2>
+<h3>กรณีทรัพยากรชนิดละ 1 ชิ้น: หาวงในกราฟ</h3>
+<ol><li>ตั้งเซตคงเหลือเป็นทุกโหนด</li><li>เลือกโหนดหนึ่ง</li><li>DFS ไปตามลูกศร ถ้าเจอโหนดซ้ำในเส้นทาง = มีวง · ถ้าเป็นทางตัน เอาโหนดออกแล้วถอยกลับ</li><li>ทำซ้ำจนไม่เหลือโหนด ถ้าไม่เจอซ้ำเลย = ไม่มีวง</li></ol>
+<div class="sim" id="sim-rag"></div>
+<p>จะตรวจเมื่อไร: ทุกครั้งที่มีการขอ (แพง) · ทุก k นาที · หรือเมื่อ CPU utilization ตกต่ำกว่าเกณฑ์</p>
+<h3>กรณีทรัพยากรหลายชิ้น: อัลกอริทึมเมทริกซ์</h3>
+<p>มี n โปรเซส m ชนิด · <b>E</b> existing resource vector · <b>A</b> available vector · <b>C</b> current allocation matrix (แถว i = ที่ P<sub>i</sub> ถือ) · <b>R</b> request matrix (แถว i = ที่ P<sub>i</sub> ขอ) · ต้องได้ Σ C<sub>ij</sub> + A<sub>j</sub> = E<sub>j</sub></p>
+<ol><li>ทุกโปรเซสยังไม่ถูกทำเครื่องหมาย</li><li>หาโปรเซส P<sub>i</sub> ที่ยังไม่ทำเครื่องหมาย และแถว R<sub>i</sub> ≤ A ทุกช่อง</li><li>ถ้าเจอ บวกแถว C<sub>i</sub> เข้า A (มันรันจบแล้วคืนของ) ทำเครื่องหมาย แล้วกลับไปข้อ 2</li><li>ถ้าไม่เจอ จบ · โปรเซสที่ยังไม่ถูกทำเครื่องหมาย = deadlock</li></ol>
+<h3>Recovery 3 วิธี</h3>
+<ul><li><b>Preemption</b> ยึดทรัพยากรชั่วคราวไปให้คนอื่น ขึ้นกับชนิดทรัพยากร มักยากหรือทำไม่ได้</li><li><b>Rollback</b> เก็บ checkpoint ของโปรเซสเป็นระยะ (memory image + resource state) เจอ deadlock ก็ย้อนโปรเซสที่ถือของที่ต้องการกลับไป checkpoint ก่อนได้ของนั้น</li><li><b>Killing</b> ฆ่าโปรเซสในวงหรือโปรเซสที่ถือของที่ต้องการ ควรเลือกตัวที่รันใหม่ได้โดยไม่มีผลเสีย เช่นการ compile</li></ul>
+
+<h2>Deadlock avoidance</h2>
+<p>ตัดสินว่าจะให้คำขอไหม โดยต้องรู้ข้อมูลบางอย่างล่วงหน้า · <span class="en">Resource trajectories</span>: แต่ละจุดคือสถานะร่วมของ A กับ B พื้นที่แรเงาคือสถานะที่เป็นไปไม่ได้ ถ้าเดินเข้ากรอบที่ทั้งคู่ต้องการของกันและกัน (unsafe) จะไปต่อไม่ได้</p>
+<p><b>Safe state</b> = มีลำดับการจัดสรรที่ทำให้ทุกโปรเซสรันจนจบได้ · <b>Unsafe ไม่ใช่ deadlock</b> แค่ไม่รับประกัน</p>
+<p><span class="en">Banker's algorithm</span> เลียนแบบนายธนาคารที่ค้ำวงเงินให้ลูกค้า: ทุกคำขอ ตรวจว่าถ้าให้แล้วยัง safe ไหม ถ้า safe ให้ ถ้าไม่ เลื่อนไปก่อน</p>
+<ol><li>หาแถวที่ความต้องการที่เหลือ (still needed) ≤ A ทุกช่อง ถ้าไม่มี ระบบอาจ deadlock</li><li>สมมติโปรเซสนั้นขอครบแล้วจบ ทำเครื่องหมาย บวกทรัพยากรที่มันถือเข้า A</li><li>ทำซ้ำจนทุกตัวจบ (safe) หรือไม่มีใครไปต่อได้ (unsafe)</li></ol>
+<div class="sim" id="sim-bank"></div>
+<p><b>ข้อจำกัดของ Banker's:</b> แทบใช้จริงไม่ได้ เพราะโปรเซสไม่รู้ความต้องการสูงสุดล่วงหน้า · จำนวนโปรเซสเปลี่ยนตลอด · ทรัพยากรหายไปได้กะทันหัน · ใช้เป็นแนวทางป้องกันได้</p>
+
+<h2>Deadlock prevention</h2>
+<div class="scroll"><table><tr><th class="l">เงื่อนไข</th><th class="l">วิธีโจมตี</th><th class="l">ปัญหา</th></tr>
+<tr><td class="l">Mutual exclusion</td><td class="l">Spool everything ให้ daemon ถือทรัพยากรผูกขาด โปรเซสอื่นแค่ส่งไฟล์เข้า spool</td><td class="l">spool เต็มด้วยไฟล์ไม่ครบสองไฟล์ก็ deadlock บน disk · หลักปฏิบัติ: ให้ทรัพยากรเมื่อจำเป็นจริง และให้น้อยโปรเซสที่สุด</td></tr>
+<tr><td class="l">Hold and wait</td><td class="l">Request all resources initially ขอทุกอย่างตอนเริ่ม</td><td class="l">ไม่รู้ล่วงหน้า และถือของนานเกินจำเป็น</td></tr>
+<tr><td class="l">No preemption</td><td class="l">Take resources away</td><td class="l">หลายอย่างยึดกลางทางไม่ได้ เช่น record ในฐานข้อมูล ตารางใน OS</td></tr>
+<tr><td class="l">Circular wait</td><td class="l">Order resources numerically ต้องขอตามลำดับเลข</td><td class="l">หาลำดับที่ทุกคนพอใจอาจเป็นไปไม่ได้ · แต่ตัวที่ถือเลขสูงสุดจบได้เสมอ จึงไม่ deadlock</td></tr></table></div>
+<p class="topr"></p>
+</div>
+<div class="margin"><div class="stick"><div class="note"><b>Semaphore vs Mutex</b>semaphore = signaling นับได้ · mutex = locking สองสถานะ</div><div class="note"><b>Peterson</b>ตัวที่เขียน turn ทีหลังเป็นคนรอ</div><div class="note"><b>Unsafe ≠ deadlock</b>แค่ไม่รับประกันว่าจะจบ</div><div class="note"><b>Prevention ที่ใช้จริง</b>เรียงลำดับทรัพยากร</div></div></div></section>
+
+<!-- ================= PRACTICE ================= -->
+<section class="ch" id="practice"><div class="body">
+<h1>ฝึกทำโจทย์</h1>
+<p class="lede">โจทย์จาก HW1–5 ตัวอย่างในสไลด์ และโจทย์แนวเดียวกัน พิมพ์คำตอบแล้วกดตรวจหรือกด Enter ถ้าติดค่อยเปิดวิธีทำ คำตอบจะถูกบันทึกไว้แม้ปิดหน้า</p>
+<div id="mistakes"></div>
+<div id="pbox"></div></div>
+<div class="margin"><div class="stick"><div class="note"><b>ตอบได้หลายรูปแบบ</b>33,554,432 · 2^25 · 41/5 · 128 MB</div><div class="note"><b>ข้อที่ผิด</b>ไปรวมอยู่ด้านบนสุดของหน้านี้ จนกว่าจะตอบถูกครบ</div><div class="note"><b>ล้างคำตอบ</b>แต่ละชุดมีปุ่ม "ล้าง"</div></div></div></section>
+
+<!-- ================= EXAM ================= -->
+<section class="ch" id="exam"><div class="body">
+<h1>แบบทดสอบจำลอง</h1>
+<p class="lede">สุ่มคำถามจากทุกบท จับเวลา ตอบให้ครบแล้วกดส่ง ระบบตรวจและบอกว่าข้อไหนผิดพร้อมลิงก์ไปวิธีทำ</p>
+<div class="ctl"><label>จำนวนข้อ <select id="exN"><option>10</option><option selected>15</option><option>20</option></select></label><label>เวลา <select id="exT"><option value="20">20 นาที</option><option value="30" selected>30 นาที</option><option value="45">45 นาที</option></select></label><button class="btn" id="exGo" type="button">เริ่มทำ</button><span class="timer" id="exClock"></span></div>
+<div id="exBox"></div></div>
+<div class="margin"><div class="stick"><div class="note"><b>ผลที่ผ่านมา</b><span id="exHist">ยังไม่เคยทำ</span></div></div></div></section>
+
+<footer>ทำจากไฟล์ Lec1–7 และ HW1–5 ในโฟลเดอร์ Drive "Com Arc" · เฉลยคำนวณจากโค้ดในหน้านี้ ข้อที่ขึ้นกับสมมติฐาน (NRU, Elevator, linked list) เขียนกำกับไว้ · กรอบ "เสริมจากตำรา" มาจาก Tanenbaum, Modern Operating Systems</footer>
+</main></div>
+
+<script>
+{
+/* ---------- core helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const COL=['#2d5aa8','#2f7a6d','#a8562d','#6b4fa0','#a83a6b','#5f7a2f','#8a6a1f','#3a7a9a'];
+const root=document.documentElement,tog=$('#tog');
+const setT=t=>{root.dataset.theme=t;tog.textContent=t==='dark'?'โหมดสว่าง':'โหมดมืด';store.set('osT',t)};
+setT(store.get('osT')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+tog.onclick=()=>setT(root.dataset.theme==='dark'?'light':'dark');
+
+/* ---------- player: Play / Pause / Step / Back / Reset / speed ---------- */
+function player(host,getSteps,render){
+  const bar=document.createElement('div');bar.className='ctl';
+  bar.innerHTML=`<button class="btn s g" data-a="reset" type="button">⟲ เริ่มใหม่</button><button class="btn s g" data-a="back" type="button">◀ ย้อน</button><button class="btn s" data-a="play" type="button">▶ เล่น</button><button class="btn s g" data-a="next" type="button">ถัดไป ▶</button><label>ความเร็ว <select data-a="spd"><option value="1600">ช้า</option><option value="900" selected>ปกติ</option><option value="400">เร็ว</option></select></label><span class="stepno"></span>`;
+  host.appendChild(bar);
+  let i=0,timer=null,steps=getSteps();
+  const no=$('.stepno',bar),pb=$('[data-a=play]',bar),spd=$('[data-a=spd]',bar);
+  const show=()=>{i=Math.max(0,Math.min(i,steps.length-1));no.textContent=steps.length?`ขั้น ${i+1}/${steps.length}`:'';render(steps,i)};
+  const stop=()=>{clearInterval(timer);timer=null;pb.textContent='▶ เล่น'};
+  const play=()=>{if(i>=steps.length-1)i=0,show();pb.textContent='⏸ หยุด';timer=setInterval(()=>{if(i>=steps.length-1)return stop();i++;show()},+spd.value)};
+  bar.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a||a==='spd')return;
+    if(a==='play')return timer?stop():play();stop();if(a==='reset')i=0;if(a==='back')i--;if(a==='next')i++;show()});
+  spd.onchange=()=>{if(timer){stop();play()}};
+  const api={reload(){stop();steps=getSteps();i=0;show()},end(){stop();steps=getSteps();i=steps.length-1;show()}};
+  show();return api;
+}
+const simHead=(el,t,d)=>{el.innerHTML=`<p class="st">${t}</p><p class="sd">${d}</p>`};
+
+/* ======================================================
+   ENGINES (pure functions, used by simulators + solutions)
+   ====================================================== */
+function schedule(procs,algo,q=1){
+  const P=procs.map((p,i)=>({...p,i,rem:p.burst,start:null,fin:null}));
+  const seg=[],log=[];let t=0;
+  const arrived=()=>P.filter(p=>p.arr<=t&&p.rem>0);
+  const push=(id,s,e,why)=>{const l=seg[seg.length-1];if(l&&l.id===id&&l.e===s&&!why)l.e=e;else seg.push({id,s,e,why})};
+  const cmp={FCFS:(a,b)=>a.arr-b.arr||a.i-b.i,SJF:(a,b)=>a.burst-b.burst||a.arr-b.arr||a.i-b.i,PRI:(a,b)=>a.pri-b.pri||a.arr-b.arr||a.i-b.i,STCF:(a,b)=>a.rem-b.rem||a.arr-b.arr||a.i-b.i,PRIP:(a,b)=>a.pri-b.pri||a.arr-b.arr||a.i-b.i};
+  const reason=(p,r)=>{const others=r.filter(x=>x!==p).map(x=>x.id).join(', ');const base=others?` (ในคิวมี ${others})`:' (ไม่มีตัวอื่นรอ)';
+    return algo==='FCFS'?`${p.id} มาถึงก่อน${base}`:algo==='SJF'?`${p.id} burst สั้นสุด = ${p.burst}${base}`:algo==='STCF'?`${p.id} เหลือเวลาน้อยสุด = ${p.rem}${base}`:`${p.id} priority สูงสุด (เลข ${p.pri})${base}`};
+  if(algo==='RR'){
+    const Q=[],added=new Set();const addArr=()=>P.filter(p=>p.arr<=t&&!added.has(p)).sort(cmp.FCFS).forEach(p=>{added.add(p);Q.push(p)});
+    addArr();
+    while(P.some(p=>p.rem>0)){
+      if(!Q.length){const nx=Math.min(...P.filter(p=>p.rem>0).map(p=>p.arr));seg.push({id:null,s:t,e:nx,why:'CPU ว่าง รอโปรเซสมาถึง'});t=nx;addArr();continue}
+      const p=Q.shift(),d=Math.min(q,p.rem);if(p.start===null)p.start=t;
+      const why=`${p.id} อยู่หัวคิว ได้รัน ${d} หน่วย (q = ${q})${Q.length?` · คิวที่เหลือ ${Q.map(x=>x.id).join(' ')}`:''}`;
+      seg.push({id:p.id,s:t,e:t+d,why});t+=d;p.rem-=d;addArr();
+      if(p.rem>0){Q.push(p);seg[seg.length-1].why+=` · ยังเหลือ ${p.rem} ไปต่อท้ายคิว`}else{p.fin=t;seg[seg.length-1].why+=` · ${p.id} จบที่เวลา ${t}`}
+    }
+  }else if(algo==='STCF'||algo==='PRIP'){
+    let cur=null;
+    while(P.some(p=>p.rem>0)){
+      const r=arrived();
+      if(!r.length){const nx=Math.min(...P.filter(p=>p.rem>0).map(p=>p.arr));seg.push({id:null,s:t,e:nx,why:'CPU ว่าง รอโปรเซสมาถึง'});t=nx;continue}
+      r.sort(cmp[algo]);let p=r[0];
+      if(cur&&cur.rem>0&&r.includes(cur)&&cmp[algo](cur,p)<=0)p=cur;
+      const nextArr=Math.min(...P.filter(x=>x.arr>t&&x.rem>0).map(x=>x.arr),Infinity);
+      const run=Math.min(p.rem,nextArr-t);if(p.start===null)p.start=t;
+      const why=p!==cur?(cur&&cur.rem>0?`${p.id} แย่ง ${cur.id}: ${reason(p,r)}`:reason(p,r)):null;
+      push(p.id,t,t+run,why);t+=run;p.rem-=run;if(p.rem===0){p.fin=t;seg[seg.length-1].why=(seg[seg.length-1].why||`${p.id} รันต่อ`)+` · ${p.id} จบที่ ${t}`}cur=p;
+    }
+  }else{
+    while(P.some(p=>p.rem>0)){
+      const r=arrived();
+      if(!r.length){const nx=Math.min(...P.filter(p=>p.rem>0).map(p=>p.arr));seg.push({id:null,s:t,e:nx,why:'CPU ว่าง รอโปรเซสมาถึง'});t=nx;continue}
+      r.sort(cmp[algo]);const p=r[0];p.start=t;seg.push({id:p.id,s:t,e:t+p.burst,why:reason(p,r)+` · รันจนจบที่ ${t+p.burst}`});t+=p.burst;p.rem=0;p.fin=t;
+    }
+  }
+  const rows=P.map(p=>({id:p.id,arr:p.arr,burst:p.burst,fin:p.fin,tat:p.fin-p.arr,wt:p.fin-p.arr-p.burst,rt:p.start-p.arr}));
+  const avg=k=>rows.reduce((s,r)=>s+r[k],0)/rows.length;
+  return {seg,rows,avg:{tat:avg('tat'),wt:avg('wt'),rt:avg('rt')},end:t};
+}
+function pageRep(refs,n,algo){
+  let fr=Array(n).fill(null),R=Array(n).fill(0),age=Array(n).fill(0),last=Array(n).fill(-1),queue=[],hand=0;const steps=[];let faults=0;
+  refs.forEach((p,t)=>{
+    let k=fr.indexOf(p),ev=null,note,slot=-1;
+    if(k>=0){R[k]=1;last[k]=t;note=`${p} อยู่ใน frame แล้ว → hit`+(algo==='SC'||algo==='CLOCK'?` · ตั้ง R = 1`:'')+(algo==='LRU'?` · กลายเป็นหน้าที่ใช้ล่าสุด`:'');}
+    else{faults++;const free=fr.indexOf(null);
+      if(free>=0){slot=free;note=`${p} ไม่อยู่ → page fault · มี frame ว่าง ใส่ที่ F${free}`}
+      else{
+        if(algo==='FIFO'){slot=queue.shift();note=`page fault · FIFO ไล่ ${fr[slot]} เพราะเข้ามานานสุด`}
+        else if(algo==='LRU'){slot=last.indexOf(Math.min(...last));note=`page fault · LRU ไล่ ${fr[slot]} เพราะใช้ล่าสุดตอนขั้น ${last[slot]+1} นานสุด`}
+        else if(algo==='OPT'){const nxt=fr.map(x=>{const j=refs.indexOf(x,t+1);return j<0?Infinity:j});const mx=Math.max(...nxt);slot=nxt.indexOf(mx);note=`page fault · Optimal ไล่ ${fr[slot]} เพราะ${mx===Infinity?'จะไม่ถูกใช้อีกเลย':`จะถูกใช้อีกช้าสุด (ขั้น ${mx+1})`}`}
+        else if(algo==='SC'){const passed=[];for(;;){const h=queue.shift();if(R[h]){R[h]=0;queue.push(h);passed.push(fr[h])}else{slot=h;break}}note=`page fault · Second chance`+(passed.length?` ให้โอกาส ${passed.join(', ')} (ล้าง R แล้วย้ายท้ายคิว)`:'')+` · ไล่ ${fr[slot]} (R = 0 และเก่าสุด)`}
+        else if(algo==='CLOCK'){const passed=[];while(R[hand]){R[hand]=0;passed.push(fr[hand]);hand=(hand+1)%n}slot=hand;hand=(hand+1)%n;note=`page fault · Clock`+(passed.length?` เข็มผ่าน ${passed.join(', ')} ล้าง R`:'')+` · ไล่ ${fr[slot]}`}
+        ev=fr[slot];
+      }
+      fr[slot]=p;R[slot]=1;last[slot]=t;
+      if(algo==='FIFO'||algo==='SC'){if(ev===null)queue.push(slot);else queue.push(slot)}
+      if(algo==='CLOCK'&&ev===null)hand=(free+1)%n;
+    }
+    steps.push({ref:p,fr:[...fr],R:[...R],hit:k>=0,slot,ev,note,hand,faults});
+  });
+  return {steps,faults};
+}
+function diskRun(start,reqs,algo,dir){
+  let pos=start,rest=[...reqs],order=[];
+  if(algo==='FCFS')order=[...reqs];
+  else if(algo==='SSF'){while(rest.length){let b=0;rest.forEach((r,i)=>{if(Math.abs(r-pos)<Math.abs(rest[b]-pos))b=i});pos=rest[b];order.push(pos);rest.splice(b,1)}}
+  else if(dir==='up'){order=[...rest.filter(r=>r>=start).sort((a,b)=>a-b),...rest.filter(r=>r<start).sort((a,b)=>b-a)]}
+  else{order=[...rest.filter(r=>r<=start).sort((a,b)=>b-a),...rest.filter(r=>r>start).sort((a,b)=>a-b)]}
+  let p=start,tot=0;const moves=order.map(c=>{const d=Math.abs(c-p);tot+=d;const m={from:p,to:c,d,tot};p=c;return m});
+  return {order,moves,tot};
+}
+function safety(alloc,need,avail,names){
+  const n=alloc.length,A=[...avail],done=Array(n).fill(false),steps=[];
+  steps.push({A:[...A],done:[...done],cur:-1,msg:`เริ่ม A = (${A.join(' ')}) · หาแถว need ที่ ≤ A ทุกช่อง`});
+  for(;;){let found=-1;for(let i=0;i<n;i++)if(!done[i]&&need[i].every((v,j)=>v<=A[j])){found=i;break}
+    if(found<0){const left=names.filter((_,i)=>!done[i]);steps.push({A:[...A],done:[...done],cur:-1,end:true,safe:!left.length,msg:left.length?`ไม่มีแถวไหน need ≤ A แล้ว → ${left.join(', ')} ไปต่อไม่ได้ → ${'UNSAFE / deadlock'}`:`ทุกโปรเซสจบได้ → SAFE`});break}
+    const before=[...A];alloc[found].forEach((v,j)=>A[j]+=v);done[found]=true;
+    steps.push({A:[...A],done:[...done],cur:found,msg:`${names[found]} need (${need[found].join(' ')}) ≤ A (${before.join(' ')}) → ให้รันจบ คืนของที่ถือ (${alloc[found].join(' ')}) → A = (${A.join(' ')})`});}
+  return steps;
+}
+
+/* ---------- shared renderers ---------- */
+function ganttHTML(res,upto=Infinity,colors){
+  const end=res.end,cm=colors||{};let k=0;
+  const segs=res.seg.slice(0,upto).map(s=>{const c=s.id?(cm[s.id]||(cm[s.id]=COL[(k++)%COL.length])):null;return `<div class="${s.id?'':'idle'}" style="left:${s.s/end*100}%;width:${(s.e-s.s)/end*100}%;${c?`background:${c}`:''}">${(s.e-s.s)/end>0.035?esc(s.id||'ว่าง'):''}</div>`}).join('');
+  const marks=[...new Set(res.seg.flatMap(s=>[s.s,s.e]))].map(m=>`<span style="left:${m/end*100}%">${m}</span>`).join('');
+  return `<div class="scroll"><div style="min-width:420px;padding:0 10px"><div class="gantt">${segs}</div><div class="ticks">${marks}</div></div></div>`;
+}
+const fmt=x=>+x.toFixed(2);
+function metricsHTML(res,showRt){
+  const r=res.rows,sum=k=>r.reduce((s,x)=>s+x[k],0);
+  return `<div class="scroll"><table><tr><th class="l">Process</th>${r.map(x=>`<th>${esc(x.id)}</th>`).join('')}<th>เฉลี่ย</th></tr>
+  <tr><th class="l">เสร็จที่</th>${r.map(x=>`<td>${x.fin}</td>`).join('')}<td></td></tr>
+  <tr><th class="l">Turnaround</th>${r.map(x=>`<td>${x.tat}</td>`).join('')}<td class="ans">${sum('tat')}/${r.length} = ${fmt(res.avg.tat)}</td></tr>
+  <tr><th class="l">Waiting</th>${r.map(x=>`<td>${x.wt}</td>`).join('')}<td class="ans">${sum('wt')}/${r.length} = ${fmt(res.avg.wt)}</td></tr>
+  ${showRt?`<tr><th class="l">Response</th>${r.map(x=>`<td>${x.rt}</td>`).join('')}<td class="ans">${fmt(res.avg.rt)}</td></tr>`:''}</table></div>`;
+}
+function prTable(res,refs,n,upto=Infinity,showR){
+  const S=res.steps;let h=`<tr><th>ref</th>${refs.map((r,i)=>`<th class="${i===upto?'cur':''}">${r}</th>`).join('')}</tr>`;
+  for(let f=0;f<n;f++)h+=`<tr><th>F${f}</th>${S.map((s,i)=>i>upto?'<td></td>':`<td class="${s.slot===f?'hi':''}">${s.fr[f]??''}${showR&&s.fr[f]!=null?`<sub>${s.R[f]}</sub>`:''}</td>`).join('')}</tr>`;
+  h+=`<tr><th>fault</th>${S.map((s,i)=>i>upto?'<td></td>':`<td>${s.hit?'':'F'}</td>`).join('')}</tr><tr><th>ไล่</th>${S.map((s,i)=>i>upto?'<td></td>':`<td class="ev">${s.ev??''}</td>`).join('')}</tr>`;
+  return `<div class="scroll"><table>${h}</table></div>`;
+}
+function diskSVG(start,res,upto,max){
+  const W=700,L=30,R=20,top=26,rowH=26,H=top+rowH*(res.moves.length)+34,x=c=>L+c/max*(W-L-R);
+  let g='';const step=max>100?20:max>40?5:4;for(let c=0;c<=max;c+=step)g+=`<line x1="${x(c)}" x2="${x(c)}" y1="${top-8}" y2="${H-24}" stroke="var(--hair)"/><text x="${x(c)}" y="${H-8}" text-anchor="middle" font-size="12" style="fill:var(--mut)">${c}</text>`;
+  const pts=[[start,0],...res.moves.slice(0,upto).map((m,i)=>[m.to,i+1])];
+  const poly=pts.map(([c,i])=>`${x(c)},${top+i*rowH}`).join(' ');
+  const dots=pts.map(([c,i],k)=>`<circle cx="${x(c)}" cy="${top+i*rowH}" r="${k===pts.length-1?7:5}" fill="${k?'var(--blue)':'var(--amb)'}"/><text x="${x(c)+10}" y="${top+i*rowH+5}" font-size="13" font-weight="700">${c}${k?` (+${res.moves[k-1].d})`:' เริ่ม'}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="เส้นทางแขน disk">${g}<polyline points="${poly}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>${dots}</svg>`;
+}
+
+/* ======================================================
+   SIMULATORS
+   ====================================================== */
+const SIM={};
+/* process states + context switch */
+SIM.state=el=>{
+  simHead(el,'ตัวจำลอง 2-1 · สถานะ process และ context switch','สองโปรเซส P0 กับ P1 · P0 ทำ I/O ระหว่างทาง (ตัวอย่างจาก OSTEP) ดูว่าใครอยู่สถานะไหนในแต่ละช่วงเวลา');
+  const T=[['Running','Ready','P0 ได้ CPU'],['Running','Ready','P0 รันต่อ'],['Running','Ready','P0 เรียก I/O (system call → trap เข้า OS)'],['Blocked','Running','P0 รอ disk → Blocked · context switch: save register ของ P0 ลง PCB, restore ของ P1'],['Blocked','Running','P1 รัน ระหว่างที่ P0 รอ I/O (CPU ไม่ว่าง)'],['Blocked','Running','P1 รันต่อ'],['Ready','Running','I/O เสร็จ → interrupt → P0 ไป Ready (ไม่ใช่ Running) · P1 ยังรันต่อ'],['Ready','Running','P1 รันจนจบ'],['Running','Done','P1 จบ → OS เลือก P0 · context switch: restore register ของ P0'],['Running','Done','P0 รันจนจบ']];
+  const box=document.createElement('div');el.appendChild(box);
+  const pos={Ready:[110,70],Running:[480,70],Blocked:[295,200],Done:[600,200]};
+  player(el,()=>T,(S,i)=>{const [a,b,msg]=S[i];
+    const tok=(st,lab,dy)=>{if(st==='Done')return `<text x="600" y="${215+dy}" text-anchor="middle" font-size="13" style="fill:var(--mut)">${lab} จบแล้ว</text>`;const [x,y]=pos[st];return `<g style="transition:transform .5s cubic-bezier(.2,.8,.2,1);transform:translate(${x}px,${y+dy}px)"><circle r="15" fill="${lab==='P0'?'#a8562d':'#2f7a6d'}"/><text y="5" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">${lab}</text></g>`};
+    box.innerHTML=`<div class="fig"><svg viewBox="0 0 680 260"><defs><marker id="arS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+    <g fill="none" stroke="var(--ink)" stroke-width="2"><rect x="30" y="40" width="160" height="60" rx="30" ${a==='Ready'||b==='Ready'?'stroke="var(--blue)" stroke-width="3"':''}/><rect x="400" y="40" width="160" height="60" rx="30" ${'stroke="var(--blue)" stroke-width="3"'}/><rect x="215" y="170" width="160" height="60" rx="30"/>
+    <path d="M190 60 Q295 15 400 60" marker-end="url(#arS)"/><path d="M400 85 Q295 120 190 85" marker-end="url(#arS)"/><path d="M470 100 Q450 170 377 195" marker-end="url(#arS)"/><path d="M215 200 Q120 180 100 102" marker-end="url(#arS)"/></g>
+    <text x="110" y="35" text-anchor="middle" font-weight="700">Ready</text><text x="480" y="35" text-anchor="middle" font-weight="700">Running</text><text x="295" y="250" text-anchor="middle" font-weight="700">Blocked</text>
+    <text x="295" y="25" text-anchor="middle" font-size="12">Scheduled</text><text x="295" y="128" text-anchor="middle" font-size="12">Descheduled</text><text x="470" y="160" font-size="12">I/O: initiate</text><text x="120" y="160" text-anchor="end" font-size="12">I/O: done</text>
+    ${tok(a,'P0',-14)}${tok(b,'P1',14)}</svg></div>
+    <div class="scroll"><table><tr><th>เวลา</th>${T.map((_,k)=>`<th class="${k===i?'hi':''}">${k+1}</th>`).join('')}</tr><tr><th class="l">P0</th>${T.map((r,k)=>`<td style="${k>i?'opacity:.25':''}">${r[0]}</td>`).join('')}</tr><tr><th class="l">P1</th>${T.map((r,k)=>`<td style="${k>i?'opacity:.25':''}">${r[1]}</td>`).join('')}</tr></table></div><div class="narr">${msg}</div>`});
+};
+/* fork tree */
+SIM.fork=el=>{
+  simHead(el,'ตัวจำลอง 2-2 · ต้นไม้ fork()','เลือกจำนวน fork() ที่เรียกต่อกัน (ไม่มี if) แล้วดูว่าแต่ละครั้งทุกโปรเซสที่มีอยู่แตกตัวเป็นสอง');
+  const c=document.createElement('div');c.className='ctl';c.innerHTML=`<label>จำนวน fork() <select><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>`;el.appendChild(c);
+  const box=document.createElement('div');el.appendChild(box);
+  const steps=()=>{const n=+$('select',c).value,S=[];let procs=[{id:0,parent:null,d:0}],next=1;S.push({procs:[...procs],msg:'เริ่มต้น มี process เดียว (P0)',k:0});
+    for(let k=1;k<=n;k++){const add=procs.map(p=>({id:next++,parent:p.id,d:k}));procs=procs.concat(add);S.push({procs:[...procs],msg:`fork() ครั้งที่ ${k}: ทุกโปรเซส (${procs.length/2} ตัว) สร้าง child ตัวละ 1 → รวม ${procs.length} = 2^${k} โปรเซส`,k})}
+    S[S.length-1].msg+=` · printf หลัง fork ทั้งหมดจะพิมพ์ ${procs.length} ครั้ง`;return S};
+  const pl=player(el,steps,(S,i)=>{const {procs,msg,k}=S[i],n=S.length-1;
+    const kids=id=>procs.filter(p=>p.parent===id).sort((a,b)=>a.d-b.d);
+    const W=680,H=60+(n+1)*56,xs={},total=procs.length;let col=0;
+    const place=id=>{xs[id]=(col++ +.5)/total*W;kids(id).forEach(c=>place(c.id))};
+    place(0);
+    const ys=p=>30+p.d*56;
+    const lines=procs.filter(p=>p.parent!==null).map(p=>{const pr=procs.find(q=>q.id===p.parent);return `<path d="M${xs[pr.id]} ${ys(pr)} V${ys(p)-14} H${xs[p.id]}" fill="none" stroke="var(--hair)" stroke-width="2"/>`}).join('');
+    const nodes=procs.map(p=>`<g><circle cx="${xs[p.id]}" cy="${ys(p)}" r="14" fill="${p.d===k&&k>0?'var(--blue)':'var(--card)'}" stroke="var(--ink)" stroke-width="1.5"/><text x="${xs[p.id]}" y="${ys(p)+4}" text-anchor="middle" font-size="11" font-weight="700" ${p.d===k&&k>0?'style="fill:var(--bg)"':''}>P${p.id}</text></g>`).join('');
+    box.innerHTML=`<div class="fig tree"><svg viewBox="0 0 ${W} ${H}">${lines}${nodes}</svg></div><div class="narr">${msg}</div>`});
+  $('select',c).onchange=()=>pl.reload();
+};
+/* scheduling */
+SIM.sched=el=>{
+  simHead(el,'ตัวจำลอง 3-1 · CPU scheduling','แก้ arrival, burst, priority ได้ เลือกอัลกอริทึม แล้วกดเล่นเพื่อดู Gantt chart ค่อย ๆ สร้างพร้อมเหตุผลของแต่ละช่วง · ค่าเริ่มต้นคือ HW2');
+  const presets={hw2:[['P1',0,5,2],['P2',0,1,1],['P3',0,3,4],['P4',0,4,5],['P5',0,2,3]],late:[['A',0,100,1],['B',10,10,1],['C',10,10,1]],mix:[['P1',0,8,3],['P2',1,4,1],['P3',2,9,4],['P4',3,5,2]]};
+  const ctl=document.createElement('div');ctl.innerHTML=`<div class="ctl"><label>อัลกอริทึม <select data-k="algo"><option value="FCFS">FCFS / FIFO</option><option value="SJF">SJF (non-preemptive)</option><option value="STCF">STCF (preemptive SJF)</option><option value="PRI">Priority (non-preemptive)</option><option value="PRIP">Priority (preemptive)</option><option value="RR">Round Robin</option></select></label><label>q <input type="number" data-k="q" value="1" min="1" max="20"></label><label>ชุดข้อมูล <select data-k="pre"><option value="hw2">HW2 (มาพร้อมกัน)</option><option value="late">สไลด์ SJF: B, C มาที่ 10</option><option value="mix">มาไม่พร้อมกัน 4 ตัว</option></select></label><button class="btn s g" data-k="add" type="button">+ เพิ่มโปรเซส</button></div><div class="scroll"><table class="ptab"><thead><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Priority</th><th></th></tr></thead><tbody></tbody></table></div>`;
+  el.appendChild(ctl);const out=document.createElement('div');el.appendChild(out);
+  const tb=$('tbody',ctl);
+  const fill=rows=>{tb.innerHTML=rows.map(r=>`<tr><td class="in"><input value="${esc(r[0])}" maxlength="4"></td><td><input type="number" min="0" value="${r[1]}"></td><td><input type="number" min="1" value="${r[2]}"></td><td><input type="number" min="0" value="${r[3]}"></td><td><button class="btn s g" type="button" data-del>ลบ</button></td></tr>`).join('')};
+  const read=()=>$$('tr',tb).map(tr=>{const v=$$('input',tr).map(i=>i.value);return {id:(v[0]||'?').trim()||'?',arr:Math.max(0,parseInt(v[1])||0),burst:Math.max(1,parseInt(v[2])||1),pri:parseInt(v[3])||0}});
+  fill(presets.hw2);
+  let res;const colors={};
+  const pl=player(el,()=>{res=schedule(read(),$('[data-k=algo]',ctl).value,Math.max(1,parseInt($('[data-k=q]',ctl).value)||1));return res.seg},(S,i)=>{
+    out.innerHTML=ganttHTML(res,i+1,colors)+`<div class="narr"><b>t = ${S[i].s}–${S[i].e}</b> · ${esc(S[i].why||`${S[i].id} รันต่อ`)}</div>`+(i===S.length-1?metricsHTML(res,true):'<p class="stepno">กด "ถัดไป" จนจบเพื่อดูตารางค่าเฉลี่ย</p>')});
+  ctl.addEventListener('change',e=>{if(e.target.dataset.k==='pre')fill(presets[e.target.value]);pl.reload()});
+  ctl.addEventListener('click',e=>{if(e.target.dataset.k==='add'){const n=$$('tr',tb).length+1;tb.insertAdjacentHTML('beforeend',`<tr><td class="in"><input value="P${n}" maxlength="4"></td><td><input type="number" min="0" value="0"></td><td><input type="number" min="1" value="3"></td><td><input type="number" min="0" value="1"></td><td><button class="btn s g" type="button" data-del>ลบ</button></td></tr>`);pl.reload()}if(e.target.hasAttribute('data-del')&&$$('tr',tb).length>1){e.target.closest('tr').remove();pl.reload()}});
+};
+/* address translation + TLB */
+const PT=[2,1,6,0,4,3,-1,-1,-1,5,-1,7,-1,-1,-1,-1];
+SIM.addr=el=>{
+  simHead(el,'ตัวจำลอง 4-1 · แปลง virtual address (page 4 KB, 16 page, 8 frame) พร้อม TLB 4 ช่อง','ตาราง page เดียวกับรูปในสไลด์และ HW3 · พิมพ์ VA (0–65535) แล้วกดแปลง ดูทีละขั้น · TLB จำการแปลงล่าสุด 4 ครั้ง (LRU) ลองแปลง VA ใน page เดิมซ้ำจะเห็น TLB hit');
+  const c=document.createElement('div');c.className='ctl';c.innerHTML=`<label>Virtual address <input type="number" min="0" max="65535" value="8196"></label><button class="btn s" type="button">แปลง</button><span class="stepno">ลอง 1000, 20500, 30000, 32780</span>`;el.appendChild(c);
+  const box=document.createElement('div');el.appendChild(box);
+  let tlb=[],stats={hit:0,miss:0},steps=[];
+  const build=()=>{const va=Math.min(65535,Math.max(0,parseInt($('input',c).value)||0)),pg=va>>12,off=va&4095,b=va.toString(2).padStart(16,'0');
+    const inT=tlb.find(e=>e.pg===pg),f=PT[pg];
+    steps=[{k:'bits',msg:`VA ${va} = ${b} (16 บิต) · 4 บิตซ้าย = page number = ${pg} · 12 บิตขวา = offset = ${off} (เพราะ page 4 KB = 2<sup>12</sup>) · หรือคิดเลข: ${va} ÷ 4096 = ${pg} เศษ ${off}`},
+      {k:'tlb',msg:inT?`ค้น TLB: เจอ page ${pg} → <b>TLB hit</b> ได้ frame ${inT.f} ทันที ไม่ต้องอ่าน page table`:`ค้น TLB: ไม่มี page ${pg} → <b>TLB miss</b> ต้องไปเปิด page table ในหน่วยความจำ`}];
+    if(!inT)steps.push({k:'pt',msg:f<0?`page table แถว ${pg}: present/absent = 0 → หน้าไม่อยู่ใน RAM`:`page table แถว ${pg}: present = 1, frame = ${f} → เก็บคู่ (${pg} → ${f}) ลง TLB`});
+    steps.push(f<0?{k:'fault',msg:`<b>Page fault</b> · MMU trap เข้า OS → OS เลือก frame ที่ใช้น้อยเขียนกลับ disk → โหลด page ${pg} → แก้ page table → รันคำสั่งนี้ใหม่`}:{k:'pa',msg:`PA = frame × 4096 + offset = ${f} × 4096 + ${off} = <span class="ans">${f*4096+off}</span> · ในบิต: frame ${f.toString(2).padStart(3,'0')} ต่อด้วย offset เดิม 12 บิต`});
+    return {va,pg,off,b,f,inT}};
+  let cur=build();
+  const pl=player(el,()=>steps,(S,i)=>{const {pg,off,b,f}=cur,stage=S.slice(0,i+1).map(s=>s.k);
+    box.innerHTML=`<div class="bits"><span class="pg">${b.slice(0,4)}</span><span class="of">${b.slice(4)}</span></div><p class="stepno">ฟ้า = page number · ทอง = offset</p>
+    <p style="margin:8px 0 4px;font-weight:600">TLB (hit ${stats.hit} · miss ${stats.miss})</p><div class="scroll"><table><tr><th>page</th>${[0,1,2,3].map(k=>`<td class="${stage.includes('tlb')&&cur.inT&&tlb[k]===cur.inT?'hi':''}">${tlb[k]?tlb[k].pg:'–'}</td>`).join('')}</tr><tr><th>frame</th>${[0,1,2,3].map(k=>`<td>${tlb[k]?tlb[k].f:'–'}</td>`).join('')}</tr></table></div>
+    <p style="margin:8px 0 4px;font-weight:600">Page table</p><div class="pgrid">${PT.map((x,k)=>`<div class="${x<0?'hatch':''} ${stage.includes('pt')&&k===pg?'on':''}"><small>p${k}</small>${x<0?'×':x}</div>`).join('')}</div>
+    <p style="margin:8px 0 4px;font-weight:600">Physical memory</p><div class="fgrid">${[...Array(8)].map((_,k)=>`<div class="${stage.includes('pa')&&k===f?'on':''}">frame ${k}<br><small>${k*4096}–${k*4096+4095}</small></div>`).join('')}</div>
+    <div class="narr">${S[i].msg}</div>`});
+  $('button',c).onclick=()=>{
+    const prev=cur;cur=build();
+    if(cur.inT){stats.hit++;tlb=tlb.filter(e=>e!==cur.inT);tlb.unshift(cur.inT)}else{stats.miss++;if(cur.f>=0){tlb.unshift({pg:cur.pg,f:cur.f});tlb=tlb.slice(0,4)}}
+    pl.reload()};
+  $('input',c).addEventListener('keydown',e=>{if(e.key==='Enter')$('button',c).click()});
+};
+/* multilevel */
+SIM.ml=el=>{
+  simHead(el,'ตัวจำลอง 4-2 · Multilevel page table (32 บิต = 10 + 10 + 12)','พิมพ์ VA เป็นเลขฐาน 16 ดูการแบ่งบิตและผลตามสูตรในสไลด์');
+  const c=document.createElement('div');c.className='ctl';c.innerHTML=`<label>VA 0x <input type="text" value="00403004" maxlength="8" style="width:8em"></label>`;el.appendChild(c);const box=document.createElement('div');el.appendChild(box);
+  const draw=()=>{const h=($('input',c).value||'0').replace(/[^0-9a-f]/gi,'').slice(0,8)||'0',v=parseInt(h,16)>>>0,b=v.toString(2).padStart(32,'0'),p1=v>>>22,p2=(v>>>12)&1023,off=v&4095;
+    box.innerHTML=`<div class="bits"><span class="pg">${b.slice(0,10)}</span><span style="background:color-mix(in srgb,var(--ok) 25%,transparent)">${b.slice(10,20)}</span><span class="of">${b.slice(20)}</span></div>
+    <div class="narr">PT1 = ${p1} · PT2 = ${p2} · offset = ${off}<br>MMU ใช้ PT1 = ${p1} เปิด top-level table → ได้ตำแหน่ง second-level table · ใช้ PT2 = ${p2} หา frame<br>สูตรสไลด์: PA = ${p1} × 4M + ${p2} × 4K + ${off} = ${p1*4194304} + ${p2*4096} + ${off} = <span class="ans">${(p1*4194304+p2*4096+off).toLocaleString()}</span></div>`};
+  $('input',c).oninput=draw;draw();
+};
+/* page replacement */
+SIM.pr=el=>{
+  simHead(el,'ตัวจำลอง 4-3 · Page replacement','แก้ reference string และจำนวน frame ได้ ช่องสีฟ้าคือหน้าที่เพิ่งโหลด ตัวเลขห้อยคือ R bit (Second chance / Clock) · ค่าเริ่มต้นคือ HW3 ข้อ 2');
+  const c=document.createElement('div');c.className='ctl';c.innerHTML=`<label>Reference string <input type="text" value="0 1 2 3 0 4 3 7 0 1 2 3"></label><label>frame <input type="number" min="1" max="7" value="3"></label><label>อัลกอริทึม <select><option value="FIFO">FIFO</option><option value="LRU">LRU</option><option value="OPT">Optimal</option><option value="SC">Second chance</option><option value="CLOCK">Clock</option></select></label><button class="btn s g" type="button">เทียบทุกแบบ</button>`;el.appendChild(c);
+  const box=document.createElement('div');el.appendChild(box);const cmp=document.createElement('div');el.appendChild(cmp);
+  let refs,n,algo,res;
+  const pl=player(el,()=>{refs=$('input[type=text]',c).value.split(/[\s,]+/).filter(Boolean).slice(0,30);n=Math.max(1,Math.min(7,parseInt($('input[type=number]',c).value)||3));algo=$('select',c).value;res=pageRep(refs,n,algo);return res.steps},(S,i)=>{
+    box.innerHTML=prTable(res,refs,n,i,algo==='SC'||algo==='CLOCK')+`<div class="narr"><b>ขั้น ${i+1} อ้าง ${esc(S[i].ref)}</b> · ${esc(S[i].note)}${algo==='CLOCK'?` · เข็มชี้ F${S[i].hand}`:''}<br>page fault สะสม ${S[i].faults} ครั้ง</div>`});
+  c.addEventListener('change',()=>{cmp.innerHTML='';pl.reload()});
+  $('button',c).onclick=()=>{const r=$('input[type=text]',c).value.split(/[\s,]+/).filter(Boolean).slice(0,30),k=Math.max(1,Math.min(7,parseInt($('input[type=number]',c).value)||3));
+    cmp.innerHTML=`<div class="scroll"><table><tr><th class="l">อัลกอริทึม</th><th>page fault</th><th>hit</th></tr>${['OPT','LRU','FIFO','SC','CLOCK'].map(a=>{const x=pageRep(r,k,a);return `<tr><td class="l">${{OPT:'Optimal',LRU:'LRU',FIFO:'FIFO',SC:'Second chance',CLOCK:'Clock'}[a]}</td><td class="ans">${x.faults}</td><td>${r.length-x.faults}</td></tr>`}).join('')}</table></div>`};
+};
+/* FAT chain */
+SIM.fat=el=>{
+  simHead(el,'ตัวจำลอง 5-1 · ไล่ FAT chain','ไฟล์ A เริ่มที่ block 4 ไฟล์ B เริ่มที่ block 6 (ตัวอย่างจากตำรา) · directory เก็บแค่ block แรก แล้วตามตาราง FAT ไปเรื่อย ๆ จนเจอ −1');
+  const FAT={4:7,7:2,2:10,10:12,12:-1,6:3,3:11,11:14,14:-1};
+  const c=document.createElement('div');c.className='ctl';c.innerHTML=`<label>ไฟล์ <select><option value="4">A (เริ่ม 4)</option><option value="6">B (เริ่ม 6)</option></select></label>`;el.appendChild(c);const box=document.createElement('div');el.appendChild(box);
+  const pl=player(el,()=>{let b=+$('select',c).value;const S=[];let k=0;while(b!==-1){const nx=FAT[b];S.push({b,nx,k,msg:`block ที่ ${k+1} ของไฟล์อยู่ที่ disk block ${b} · ช่อง FAT[${b}] = ${nx} → ${nx<0?'จบไฟล์':`ไปต่อที่ block ${nx}`}`});b=nx;k++}return S},(S,i)=>{
+    const seen=S.slice(0,i+1).map(s=>s.b);
+    box.innerHTML=`<div class="scroll"><table><tr><th class="l">block</th>${[...Array(16)].map((_,k)=>`<th class="${seen.includes(k)?(k===S[i].b?'hi':''):''}">${k}</th>`).join('')}</tr><tr><th class="l">FAT</th>${[...Array(16)].map((_,k)=>`<td class="${k===S[i].b?'hi':seen.includes(k)?'':''}" style="${seen.includes(k)&&k!==S[i].b?'background:var(--tint)':''}">${FAT[k]===undefined?'':FAT[k]}</td>`).join('')}</tr></table></div><div class="narr">${S[i].msg}<br>chain: ${seen.join(' → ')}${S[i].nx<0?' → −1':''}</div>`});
+  $('select',c).onchange=()=>pl.reload();
+};
+/* FAT & inode calculator */
+SIM.calc=el=>{
+  simHead(el,'เครื่องคิด 5-2 · ขนาด FAT และไฟล์ใหญ่สุดของ i-node','ปรับค่าแล้วดูวิธีคิดทีละบรรทัด · ค่าเริ่มต้นคือ HW4');
+  const c=document.createElement('div');c.className='ctl';c.innerHTML=`<label>disk <input type="number" value="128" min="1"> <select><option value="30">GB</option><option value="40">TB</option></select></label><label>block <select><option value="10">1 KB</option><option value="11">2 KB</option><option value="12" selected>4 KB</option><option value="13">8 KB</option></select></label><label>address <select><option value="16">16 บิต</option><option value="32" selected>32 บิต</option></select></label><label>direct <input type="number" value="10" min="0" max="20"></label><label><input type="checkbox" checked> single</label><label><input type="checkbox"> double</label><label><input type="checkbox"> triple</label>`;el.appendChild(c);
+  const box=document.createElement('div');el.appendChild(box);
+  const KB=x=>x>=1048576?`${fmt(x/1048576)} GB`:x>=1024?`${fmt(x/1024)} MB`:`${x} KB`;
+  const draw=()=>{const [dk,dd,dir]=$$('input[type=number]',c).map(i=>Math.max(0,+i.value||0)),[unit,bs,ab]=$$('select',c).map(s=>+s.value),[s1,s2,s3]=$$('input[type=checkbox]',c).map(i=>i.checked);
+    const disk=dk*2**unit,blk=2**bs,blocks=disk/blk,ent=ab/8,fat=blocks*ent,ptr=blk/ent,bkb=blk/1024;
+    const parts=[[`direct`,dir],[`single`,s1?ptr:0],[`double`,s2?ptr**2:0],[`triple`,s3?ptr**3:0]].filter(p=>p[1]);const tb=parts.reduce((s,p)=>s+p[1],0);
+    box.innerHTML=`<div class="narr">จำนวน block = ${dk} ${unit===30?'GB':'TB'} ÷ ${bkb} KB = ${blocks.toLocaleString()} block${Number.isInteger(Math.log2(blocks))?` (2<sup>${Math.log2(blocks)}</sup>)`:''}<br>ขนาด FAT = ${blocks.toLocaleString()} × ${ent} B = <span class="ans">${KB(fat/1024)}</span><br>pointer ต่อ block = ${bkb} KB ÷ ${ent} B = ${ptr}<br>ไฟล์ใหญ่สุด = (${parts.map(p=>`${p[0]} ${p[1].toLocaleString()}`).join(' + ')||'0'}) block × ${bkb} KB = ${tb.toLocaleString()} × ${bkb} KB = <span class="ans">${KB(tb*bkb)}</span></div>`};
+  c.addEventListener('input',draw);draw();
+};
+/* disk arm */
+SIM.disk=el=>{
+  simHead(el,'ตัวจำลอง 6-1 · Disk arm scheduling','แก้ตำแหน่งเริ่มและ request ได้ เส้นแนวตั้งคือเวลา เส้นแนวนอนคือ cylinder ตัวเลขในวงเล็บคือระยะที่แขนเดินในก้าวนั้น · ค่าเริ่มต้นคือ HW5');
+  const c=document.createElement('div');c.className='ctl';c.innerHTML=`<label>เริ่มที่ <input type="number" value="8" min="0"></label><label>request <input type="text" value="8 1 33 16 28 9 12"></label><label>อัลกอริทึม <select data-k="a"><option value="FCFS">FCFS</option><option value="SSF">SSF</option><option value="ELEV">Elevator</option></select></label><label>ทิศแรก <select data-k="d"><option value="up">ขึ้น</option><option value="down">ลง</option></select></label><button class="btn s g" type="button">ใช้ชุดสไลด์</button>`;el.appendChild(c);
+  const box=document.createElement('div');el.appendChild(box);let res,start;
+  const pl=player(el,()=>{start=Math.max(0,parseInt($('input[type=number]',c).value)||0);const reqs=$('input[type=text]',c).value.split(/[\s,]+/).map(Number).filter(x=>Number.isFinite(x)&&x>=0).slice(0,20);res=diskRun(start,reqs,$('[data-k=a]',c).value,$('[data-k=d]',c).value);return [{m:null},...res.moves.map(m=>({m}))]},(S,i)=>{
+    const max=Math.max(36,start,...res.order);const m=S[i].m;
+    box.innerHTML=`<div class="fig">${diskSVG(start,res,i,Math.ceil(max/4)*4)}</div><div class="narr">${m?`แขนจาก ${m.from} ไป ${m.to} = |${m.to} − ${m.from}| = ${m.d} · รวมแล้ว ${m.tot}`:`แขนอยู่ที่ ${start} · ลำดับที่จะทำ: ${res.order.join(', ')}`}${i===S.length-1?`<br>ระยะรวม <span class="ans">${res.tot} cylinder</span>`:''}</div>`});
+  c.addEventListener('change',()=>pl.reload());
+  $('button',c).onclick=()=>{$('input[type=number]',c).value=11;$('input[type=text]',c).value='1 36 16 34 9 12';pl.reload()};
+};
+/* race condition */
+SIM.race=el=>{
+  simHead(el,'ตัวจำลอง 7-1 · Race condition ใน printer spooler','A จะพิมพ์ abc.txt · B จะพิมพ์ xyz.txt · in = 7 · OS สลับโปรเซสตามจังหวะเดียวกันทุกครั้ง ลองเปิด/ปิด mutex แล้วเทียบผล');
+  const c=document.createElement('div');c.className='ctl';c.innerHTML=`<label><input type="checkbox"> ใช้ mutex ครอบ critical region</label>`;el.appendChild(c);const box=document.createElement('div');el.appendChild(box);
+  const run=lock=>{
+    const prog=n=>[...(lock?[['lock']]:[]),['read'],['write',n],['inc'],...(lock?[['unlock']]:[])];
+    const st={in:7,slots:{4:'a.c',5:'b.pdf',6:'c.doc'},m:0,P:{A:{pc:0,code:prog('abc.txt'),loc:null,blk:false},B:{pc:0,code:prog('xyz.txt'),loc:null,blk:false}}};
+    const order=['A','A',...(lock?['A']:[]),'B','B','B','B','B','A','A','A','A','B','B','B','B','B','B'];const S=[];
+    const snap=(who,msg,ev)=>S.push({in:st.in,slots:{...st.slots},m:st.m,A:{...st.P.A},B:{...st.P.B},who,msg,ev});
+    snap(null,'เริ่ม: ช่อง 4–6 มีไฟล์ · in = 7 · ทั้งสองโปรเซสอยากพิมพ์');
+    let last=null;
+    for(const w of order){const p=st.P[w];if(p.pc>=p.code.length)continue;
+      if(last&&last!==w)snap(w,`<b>clock interrupt</b> → context switch ไป ${w}`);last=w;
+      const [op,arg]=p.code[p.pc];
+      if(op==='lock'){if(st.m){p.blk=true;snap(w,`${w} เรียก mutex_lock แต่ mutex ถูกล็อกอยู่ → ${w} ถูก block`);last=null;continue}st.m=1;p.blk=false;p.pc++;snap(w,`${w} mutex_lock สำเร็จ เข้า critical region`)}
+      else if(op==='read'){p.loc=st.in;p.pc++;snap(w,`${w} อ่าน in ได้ ${p.loc} เก็บใน next_free_slot`)}
+      else if(op==='write'){const old=st.slots[p.loc];st.slots[p.loc]=arg;p.pc++;snap(w,old?`${w} เขียน ${arg} ลงช่อง ${p.loc} <b style="color:var(--bad)">ทับ ${old} ของอีกโปรเซส!</b>`:`${w} เขียน ${arg} ลงช่อง ${p.loc}`,{slot:p.loc,over:!!old})}
+      else if(op==='inc'){st.in=p.loc+1;p.pc++;snap(w,`${w} ตั้ง in = next_free_slot + 1 = ${st.in}`)}
+      else if(op==='unlock'){st.m=0;p.pc++;const o=st.P[w==='A'?'B':'A'];if(o.blk){o.blk=false;snap(w,`${w} mutex_unlock → ปลุก ${w==='A'?'B':'A'} ที่รออยู่`)}else snap(w,`${w} mutex_unlock`)}
+    }
+    const lost=!Object.values(st.slots).includes('xyz.txt')||!Object.values(st.slots).includes('abc.txt');
+    snap(null,lost?`จบ: in = ${st.in} แต่มีไฟล์แค่ไฟล์เดียวในช่อง 7 · <b style="color:var(--bad)">งานพิมพ์ของ B หายไป</b> printer ไม่รู้เลย`:`จบ: abc.txt ช่อง 7, xyz.txt ช่อง 8, in = 9 · ถูกต้อง เพราะ B ต้องรอจน A ออกจาก critical region`);
+    return S};
+  const pl=player(el,()=>run($('input',c).checked),(S,i)=>{const s=S[i];
+    const pill=(n)=>{const p=s[n],done=p.pc>=p.code.length;return `<span class="pill ${s.who===n?'run':''} ${p.blk?'blk':''}">${n}: ${done?'จบ':p.blk?'blocked':s.who===n?'running':'ready'} · next_free_slot = ${p.loc??'–'}</span>`};
+    box.innerHTML=`<p>${pill('A')} ${pill('B')} <span class="pill">in = ${s.in}</span>${$('input',c).checked?` <span class="pill">mutex = ${s.m?'locked':'unlocked'}</span>`:''}</p><div class="scroll"><table class="slots"><tr><th>ช่อง</th>${[4,5,6,7,8].map(k=>`<th>${k}</th>`).join('')}</tr><tr><th>ไฟล์</th>${[4,5,6,7,8].map(k=>`<td class="${s.ev&&s.ev.slot===k?(s.ev.over?'over':'new'):''}">${s.slots[k]||''}</td>`).join('')}</tr></table></div><div class="narr">${s.msg}</div>`});
+  $('input',c).onchange=()=>pl.reload();
+};
+/* semaphore producer consumer (interactive) */
+SIM.sem=el=>{
+  simHead(el,'ตัวจำลอง 7-2 · Producer-consumer ด้วย semaphore (N = 4)','กดให้ producer ผลิตหรือ consumer บริโภคเอง ดูค่า empty full mutex และใครถูก block · down ที่ทำไม่ได้จะทำให้โปรเซสหลับจนมีคน up');
+  const st={empty:4,full:0,mutex:1,buf:[],blocked:{P:false,C:false},n:0,log:[]};
+  const box=document.createElement('div');el.appendChild(box);
+  const c=document.createElement('div');c.className='ctl';c.innerHTML=`<button class="btn s" data-a="P" type="button">Producer ผลิต 1 ชิ้น</button><button class="btn s" data-a="C" type="button">Consumer บริโภค 1 ชิ้น</button><button class="btn s g" data-a="R" type="button">⟲ เริ่มใหม่</button>`;el.appendChild(c);
+  const draw=()=>{box.innerHTML=`<div class="buf">${[0,1,2,3].map(k=>`<span class="${k<st.buf.length?'f':''}">${st.buf[k]||''}</span>`).join('')}</div><p><span class="pill">empty = ${st.empty}</span><span class="pill">full = ${st.full}</span><span class="pill">mutex = ${st.mutex}</span><span class="pill ${st.blocked.P?'blk':''}">Producer ${st.blocked.P?'หลับรอ (down(&empty))':'พร้อม'}</span><span class="pill ${st.blocked.C?'blk':''}">Consumer ${st.blocked.C?'หลับรอ (down(&full))':'พร้อม'}</span></p><div class="log">${st.log.slice(-8).map((l,k,a)=>`<div class="${k===a.length-1?'cur':''}">${l}</div>`).join('')||'<div>ยังไม่มีเหตุการณ์</div>'}</div>`};
+  const produce=()=>{const it='#'+(++st.n);st.empty--;st.buf.push(it);st.full++;st.log.push(`Producer: down(empty) ${st.empty+1}→${st.empty} · down(mutex) · ใส่ ${it} · up(mutex) · up(full) → full = ${st.full}`)};
+  const consume=()=>{const it=st.buf.shift();st.full--;st.empty++;st.log.push(`Consumer: down(full) ${st.full+1}→${st.full} · down(mutex) · เอา ${it} ออก · up(mutex) · up(empty) → empty = ${st.empty}`)};
+  c.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
+    if(a==='R'){Object.assign(st,{empty:4,full:0,mutex:1,buf:[],blocked:{P:false,C:false},n:0,log:[]});return draw()}
+    if(a==='P'){if(st.blocked.P){st.log.push('Producer ยังหลับอยู่ ทำอะไรไม่ได้');return draw()}
+      if(st.empty===0){st.blocked.P=true;st.log.push('Producer: down(empty) แต่ empty = 0 (buffer เต็ม) → Producer หลับ');return draw()}
+      produce();if(st.blocked.C){st.blocked.C=false;consume();st.log.push('↳ up(full) ปลุก Consumer ที่หลับอยู่ → Consumer ทำ down(full) ที่ค้างไว้ต่อจนจบ')}}
+    if(a==='C'){if(st.blocked.C){st.log.push('Consumer ยังหลับอยู่ ทำอะไรไม่ได้');return draw()}
+      if(st.full===0){st.blocked.C=true;st.log.push('Consumer: down(full) แต่ full = 0 (buffer ว่าง) → Consumer หลับ');return draw()}
+      consume();if(st.blocked.P){st.blocked.P=false;produce();st.log.push('↳ up(empty) ปลุก Producer ที่หลับอยู่ → Producer ทำต่อจนจบ')}}
+    draw()};
+  draw();
+};
+/* resource allocation graph */
+SIM.rag=el=>{
+  simHead(el,'ตัวจำลอง 7-3 · ตรวจ deadlock จาก resource graph (สไลด์หน้า 50)','A ถือ R ขอ S · B ขอ T · C ขอ S · D ถือ U ขอ S, T · E ถือ T ขอ V · F ถือ W ขอ S · G ถือ V ขอ U · กดเล่นเพื่อไล่ DFS');
+  const E=[['A','S'],['R','A'],['B','T'],['C','S'],['U','D'],['D','S'],['D','T'],['T','E'],['E','V'],['W','F'],['F','S'],['V','G'],['G','U']];
+  const posn={R:[60,40],A:[60,120],S:[190,120],C:[190,40],F:[320,40],W:[320,120],D:[300,210],T:[190,290],B:[60,290],E:[300,370],V:[450,370],G:[450,210],U:[450,120]};
+  const isP=x=>/[A-G]/.test(x);
+  const steps=()=>{const S=[],adj={};E.forEach(([a,b])=>(adj[a]=adj[a]||[]).push(b));const dead=new Set();let cyc=null;
+    const order=['R','A','S','B','T','E','V','G','U','D'];const visited=new Set();
+    for(const s of order){if(visited.has(s)||cyc)continue;const path=[];const dfs=v=>{if(cyc)return;path.push(v);S.push({path:[...path],msg:`เดินไปที่ ${v} · เส้นทาง ${path.join(' → ')}`});
+      if(path.indexOf(v)!==path.length-1){cyc=path.slice(path.indexOf(v));S.push({path:[...path],cyc,msg:`เจอ ${v} ซ้ำในเส้นทาง → มีวง ${cyc.join(' → ')} → <b>deadlock</b> · โปรเซสในวง: ${cyc.filter(isP).filter((x,i,a)=>a.indexOf(x)===i).join(', ')}`});return}
+      for(const w of adj[v]||[]){dfs(w);if(cyc)return}
+      if(!(adj[v]||[]).length)S.push({path:[...path],msg:`${v} เป็นทางตัน → ถอยกลับ`});else if(!cyc)S.push({path:[...path],msg:`ทางจาก ${v} ไม่มีวง → ถอยกลับ`});
+      visited.add(v);path.pop()};dfs(s)}
+    return S};
+  const box=document.createElement('div');el.appendChild(box);
+  player(el,steps,(S,i)=>{const s=S[i],on=new Set(s.path),cy=s.cyc?new Set(s.cyc):null;
+    const inCyc=(a,b)=>cy&&s.cyc.some((x,k)=>x===a&&s.cyc[k+1]===b);
+    const edges=E.map(([a,b])=>{const [x1,y1]=posn[a],[x2,y2]=posn[b],d=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/d,uy=(y2-y1)/d;return `<line x1="${x1+ux*20}" y1="${y1+uy*20}" x2="${x2-ux*22}" y2="${y2-uy*22}" stroke="${inCyc(a,b)?'var(--bad)':'var(--mut)'}" stroke-width="${inCyc(a,b)?3:1.5}" marker-end="url(#arR)"/>`}).join('');
+    const nodes=Object.entries(posn).map(([k,[x,y]])=>{const fill=cy&&cy.has(k)?'var(--bad)':on.has(k)?'var(--blue)':'var(--card)',tc=(cy&&cy.has(k))||on.has(k)?'var(--bg)':'var(--ink)';return isP(k)?`<circle cx="${x}" cy="${y}" r="18" fill="${fill}" stroke="var(--ink)" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-weight="700" style="fill:${tc}">${k}</text>`:`<rect x="${x-18}" y="${y-18}" width="36" height="36" fill="${fill}" stroke="var(--ink)" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-weight="700" style="fill:${tc}">${k}</text>`}).join('');
+    box.innerHTML=`<div class="fig"><svg viewBox="0 0 520 400"><defs><marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>${edges}${nodes}</svg></div><div class="narr">${s.msg}</div>`});
+};
+/* banker's */
+SIM.bank=el=>{
+  simHead(el,'ตัวจำลอง 7-4 · Banker\'s algorithm / deadlock detection','เลือกชุดข้อมูลหรือแก้ตัวเลขเอง แล้วไล่ทีละขั้นว่าใครจบได้ · "need" คือ still needed (ใน detection คือ request matrix R)');
+  const PRE={
+    s73:{n:'สไลด์ 73: สถานะนี้',names:'ABCDE',res:'Tape Plot Print CD',alloc:[[3,0,1,1],[0,1,0,0],[1,1,1,0],[1,1,0,1],[0,0,0,0]],need:[[1,1,0,0],[0,1,1,2],[3,1,0,0],[0,0,1,0],[2,1,1,0]],A:[1,0,2,0]},
+    s73b:{n:'สไลด์ 73: ให้ printer กับ B',names:'ABCDE',res:'Tape Plot Print CD',alloc:[[3,0,1,1],[0,1,1,0],[1,1,1,0],[1,1,0,1],[0,0,0,0]],need:[[1,1,0,0],[0,1,0,2],[3,1,0,0],[0,0,1,0],[2,1,1,0]],A:[1,0,1,0]},
+    s73be:{n:'สไลด์ 73: ให้ printer กับ B และ E',names:'ABCDE',res:'Tape Plot Print CD',alloc:[[3,0,1,1],[0,1,1,0],[1,1,1,0],[1,1,0,1],[0,0,1,0]],need:[[1,1,0,0],[0,1,0,2],[3,1,0,0],[0,0,1,0],[2,1,0,0]],A:[1,0,0,0]},
+    one:{n:'1 ชนิด 10 ชิ้น (safe)',names:'ABCD',res:'R',alloc:[[1],[1],[2],[4]],need:[[5],[4],[2],[3]],A:[2]},
+    one2:{n:'1 ชนิด: B ขอเพิ่ม 1 (unsafe)',names:'ABCD',res:'R',alloc:[[1],[2],[2],[4]],need:[[5],[3],[2],[3]],A:[1]},
+    det1:{n:'Detection scenario 1',names:['P1','P2','P3'],res:'Tape Plot Scan CD',alloc:[[0,0,1,0],[2,0,0,1],[0,1,2,0]],need:[[2,0,0,1],[1,0,1,0],[2,1,0,0]],A:[2,1,0,0]},
+    det2:{n:'Detection scenario 2 (P3 ขอ CD เพิ่ม)',names:['P1','P2','P3'],res:'Tape Plot Scan CD',alloc:[[0,0,1,0],[2,0,0,1],[0,1,2,0]],need:[[2,0,0,1],[1,0,1,0],[2,1,0,1]],A:[2,1,0,0]}};
+  const c=document.createElement('div');c.className='ctl';c.innerHTML=`<label>ชุดข้อมูล <select>${Object.entries(PRE).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select></label>`;el.appendChild(c);
+  const ed=document.createElement('div');el.appendChild(ed);const box=document.createElement('div');el.appendChild(box);
+  let cur;
+  const load=k=>{cur=JSON.parse(JSON.stringify(PRE[k]));const names=[...cur.names],rs=cur.res.split(' ');
+    ed.innerHTML=`<div class="scroll"><table class="ptab mat"><tr><th></th><th colspan="${rs.length}">ถือ (Allocation)</th><th colspan="${rs.length}">ยังต้องการ (Need)</th></tr><tr><th></th>${rs.map(r=>`<th>${r}</th>`).join('')}${rs.map(r=>`<th>${r}</th>`).join('')}</tr>${names.map((n,i)=>`<tr data-i="${i}"><th>${n}</th>${cur.alloc[i].map((v,j)=>`<td><input type="number" min="0" data-m="alloc" data-j="${j}" value="${v}"></td>`).join('')}${cur.need[i].map((v,j)=>`<td><input type="number" min="0" data-m="need" data-j="${j}" value="${v}"></td>`).join('')}</tr>`).join('')}<tr><th>A</th>${cur.A.map((v,j)=>`<td><input type="number" min="0" data-m="A" data-j="${j}" value="${v}"></td>`).join('')}<td colspan="${rs.length}" class="l" style="font-size:13px">A = available</td></tr></table></div>`};
+  const readM=()=>{$$('input',ed).forEach(inp=>{const m=inp.dataset.m,j=+inp.dataset.j,v=Math.max(0,parseInt(inp.value)||0);if(m==='A')cur.A[j]=v;else cur[m][+inp.closest('tr').dataset.i][j]=v})};
+  load('s73');
+  const pl=player(el,()=>{readM();return safety(cur.alloc,cur.need,cur.A,[...cur.names])},(S,i)=>{const s=S[i],names=[...cur.names];
+    box.innerHTML=`<p><span class="pill">A = (${s.A.join(' ')})</span>${names.map((n,k)=>`<span class="pill ${s.cur===k?'run':''}" style="${s.done[k]&&s.cur!==k?'text-decoration:line-through;opacity:.6':''}">${n}${s.done[k]?' ✓':''}</span>`).join('')}</p><div class="narr">${s.msg}${s.end?`<br><span class="ans">${s.safe?'SAFE':'UNSAFE / มี deadlock'}</span>`:''}</div>`;
+    $$('tr[data-i]',ed).forEach((tr,k)=>tr.classList.toggle('cur',s.cur===k))});
+  $('select',c).onchange=e=>{load(e.target.value);pl.reload()};ed.addEventListener('change',()=>pl.reload());
+};
+
+/* ======================================================
+   CONTENT DATA: chapters, exercises
+   ====================================================== */
+const CH=[['l1','Intro OS',1,'c','ท่องนิยาม'],['l2','Process',2,'w','fork, state'],['l3','CPU Scheduling',3,'h','HW2 Gantt'],['l4','Memory',3,'h','HW3 paging'],['l5','File Systems',3,'h','HW4 FAT, i-node'],['l6','Disk & I/O',3,'h','HW5 disk arm'],['l7','Sync & Deadlock',2,'w','Banker, detection']];
+const hw2={P1:[0,5,2],P2:[0,1,1],P3:[0,3,4],P4:[0,4,5],P5:[0,2,3]},mk=o=>Object.entries(o).map(([id,[arr,burst,pri]])=>({id,arr,burst,pri}));
+const schedSol=(procs,algos)=>algos.map(([a,t,q])=>{const r=schedule(procs,a,q);return `<p class="gl">${t}</p>${ganttHTML(r,Infinity,{})}${metricsHTML(r)}`}).join('');
+const step=(n,h)=>`<div class="step"><b>${n}</b><div>${h}</div></div>`;
+const diskSol=(s,reqs,a,d,t)=>{const r=diskRun(s,reqs,a,d);let p=s;return step('·',`<b>${t}</b> ลำดับ ${r.order.join(', ')}<br><span class="mono" style="overflow-wrap:anywhere">${r.moves.map(m=>`${m.from}→${m.to} = ${m.d}`).join(' · ')}</span><br>รวม <span class="ans">${r.tot} cylinder</span>`)};
+const EXS=[
+ {id:'ex-l1',ch:'l1',t:'1.1 แนวคิดพื้นฐาน',src:'Lec1',p:'ตอบเป็นคำภาษาอังกฤษ',q:[['บทบาทของ OS ที่ทำให้ทรัพยากรดูเหมือนมีไม่จำกัด','virtualization'],['เทคนิคยุค 3 ที่ทำ I/O ของงานหนึ่งซ้อนกับการคำนวณของอีกงาน','spooling'],['เป้าหมายการออกแบบที่แยกโปรเซสไม่ให้ทำร้ายกัน','protection']],sol:()=>step(1,'Virtualization · Spooling (Simultaneous Peripheral Operation On Line) · Protection')},
+ {id:'ex-fork',ch:'l2',t:'2.1 fork',src:'แนว HW1',p:'<code>fork(); fork(); fork(); printf("hi\\n");</code>',q:[['มีโปรเซสทั้งหมดกี่ตัว',8,'ตัว'],['พิมพ์ hi กี่ครั้ง',8,'ครั้ง'],['เป็นโปรเซสที่สร้างใหม่กี่ตัว',7,'ตัว']],sol:()=>step(1,'fork แต่ละครั้งทำให้จำนวนโปรเซสคูณ 2 เรียก n ครั้งได้ 2<sup>n</sup>')+step(2,'n = 3 → <span class="ans">8</span> โปรเซส ทุกตัวพิมพ์ 1 ครั้ง · สร้างใหม่ 8 − 1 = <span class="ans">7</span>')},
+ {id:'ex-fork2',ch:'l2',t:'2.2 fork2.c',src:'HW1',p:'โค้ด fork2.c ในบท 2 (fork 1 ครั้งนอกลูป แล้ว for i = 0..1 fork ในลูป) และทุกโปรเซสพิมพ์ "42" ก่อนจบ',q:[['พิมพ์ 42 กี่บรรทัด',8,'บรรทัด'],['บรรทัด "main process id" พิมพ์กี่ครั้ง',2,'ครั้ง']],sol:()=>step(1,'fork ทั้งหมด 1 + 2 = 3 ครั้งตามเส้นทางของทุกโปรเซส → 2<sup>3</sup> = 8 โปรเซส พิมพ์ 42 คนละครั้ง = <span class="ans">8</span>')+step(2,'"main process id" อยู่หลัง fork ตัวแรก ตอนนั้นมี 2 โปรเซส = <span class="ans">2</span> ครั้ง (ค่าหนึ่งเป็น PID ของ child อีกค่าเป็น 0)')},
+ {id:'ex-state',ch:'l2',t:'2.3 สถานะ process',src:'Lec2',p:'ตอบ running, ready หรือ blocked',q:[['โปรเซสเรียก read() จาก disk แล้วต้องรอ','blocked'],['I/O ของโปรเซสที่รออยู่เสร็จแล้ว มันไปสถานะไหน','ready'],['ตัวอักษรสถานะใน Linux ของ zombie (ตัวเดียว)','z']],sol:()=>step(1,'รอ I/O → <b>Blocked</b> · I/O เสร็จ → <b>Ready</b> (ต้องรอ scheduler เลือกก่อนถึงจะ Running) · Zombie = <b>Z</b>')},
+ {id:'ex-hw2',ch:'l3',t:'3.1 HW2',src:'HW2',p:'P1–P5 มาถึงเวลา 0 ตามลำดับ · burst/priority: P1 5/2, P2 1/1, P3 3/4, P4 4/5, P5 2/3 · หาค่าเฉลี่ย',q:[['FCFS average turnaround',9.6,'วินาที'],['FCFS average waiting',6.6,'วินาที'],['SJF average turnaround',7,'วินาที'],['SJF average waiting',4,'วินาที'],['Priority average turnaround',8.2,'วินาที'],['Priority average waiting',5.2,'วินาที'],['RR q=1 average turnaround',10.2,'วินาที'],['RR q=1 average waiting',7.2,'วินาที']],sol:()=>schedSol(mk(hw2),[['FCFS','FCFS'],['SJF','SJF สั้นก่อน'],['PRI','Priority เลขน้อยก่อน'],['RR','Round Robin q = 1',1]])+step('✓','SJF ได้ค่าเฉลี่ยต่ำสุด RR สูงสุด ตรงกับทฤษฎี')},
+ {id:'ex-pri',ch:'l3',t:'3.2 Priority',src:'สไลด์หน้า 25',p:'burst/priority: P1 10/3, P2 1/1, P3 2/4, P4 1/5, P5 5/2 มาที่ 0 ทั้งหมด',q:[['average turnaround',12,'วินาที'],['average waiting',8.2,'วินาที']],sol:()=>schedSol(mk({P1:[0,10,3],P2:[0,1,1],P3:[0,2,4],P4:[0,1,5],P5:[0,5,2]}),[['PRI','Priority']])},
+ {id:'ex-stcf',ch:'l3',t:'3.3 SJF vs STCF',src:'สไลด์หน้า 21, 23',p:'A burst 100 มาที่ 0 · B, C burst 10 มาที่ 10',q:[['SJF average turnaround (ทศนิยม 1 ตำแหน่ง)',103.3,''],['STCF average turnaround',50,'']],sol:()=>schedSol(mk({A:[0,100,1],B:[10,10,1],C:[10,10,1]}),[['SJF','SJF (ไม่แย่ง)'],['STCF','STCF (แย่งได้)']])},
+ {id:'ex-rr',ch:'l3',t:'3.4 RR มาไม่พร้อมกัน',src:'แนวข้อสอบ',p:'q = 2 · P1 มา 0 burst 5 · P2 มา 1 burst 3 · P3 มา 2 burst 1',q:[['P1 เสร็จที่เวลา',9,''],['average waiting (ทศนิยม 2 ตำแหน่ง)',3.333,'']],sol:()=>schedSol(mk({P1:[0,5,1],P2:[1,3,1],P3:[2,1,1]}),[['RR','RR q = 2',2]])+step('!','ที่เวลา 2 P1 หมด quantum พร้อมกับที่ P3 มาถึง · P2 กับ P3 ที่มาถึงแล้วเข้าคิวก่อน P1 ที่เพิ่งถูกตัด')},
+ {id:'ex-hw3a',ch:'l4',t:'4.1 HW3 ข้อ 1',src:'HW3 ใช้ตาราง page ในตัวจำลอง 4-1',p:'page table: p0→2, p1→1, p2→6, p3→0, p4→4, p5→3, p9→5, p11→7 ที่เหลือ absent',q:[['page size',4,'KB'],['physical memory',32,'KB'],['virtual memory',64,'KB'],['PA ของ VA 1000',9192,''],['PA ของ VA 20500',12308,''],['VA 30000 ได้ PA เท่าไร (ถ้าไม่มีพิมพ์ fault)','fault','']],sol:()=>step(1,'offset 12 บิต → 2<sup>12</sup> = <span class="ans">4 KB</span> · physical 15 บิต = <span class="ans">32 KB</span> · virtual 16 บิต = <span class="ans">64 KB</span>')+step(2,'VA 1000 → page 0 offset 1000 → frame 2 → 8192 + 1000 = <span class="ans">9192</span>')+step(3,'VA 20500 → page 5 (20480) offset 20 → frame 3 → 12288 + 20 = <span class="ans">12308</span>')+step(4,'VA 30000 → page 7 offset 1328 → absent → <span class="ans">page fault</span>')},
+ {id:'ex-hw3b',ch:'l4',t:'4.2 HW3 ข้อ 2',src:'HW3',p:'3 frame · reference 0 1 2 3 0 4 3 7 0 1 2 3 · นับ page fault',q:[['FIFO',10,'ครั้ง'],['LRU',11,'ครั้ง'],['Second chance',10,'ครั้ง'],['Optimal',8,'ครั้ง']],sol:()=>{const r=[0,1,2,3,0,4,3,7,0,1,2,3];return [['FIFO','FIFO'],['LRU','LRU'],['SC','Second chance'],['OPT','Optimal']].map(([a,t])=>{const x=pageRep(r,3,a);return `<p class="gl">${t} · fault <span class="ans">${x.faults}</span></p>${prTable(x,r,3,Infinity,a==='SC')}`}).join('')+'<p style="font-size:15px;color:var(--mut)">NRU ต้องรู้ R/M และจังหวะล้าง R ถ้าโจทย์ไม่ให้ ให้เขียนสมมติฐาน เช่นอ่านอย่างเดียว (M = 0) และไม่ล้าง R ทุกหน้าอยู่ class 2 ไล่หน้าเก่าสุด ผลเหมือน FIFO = 10</p>'}},
+ {id:'ex-ml',ch:'l4',t:'4.3 Multilevel page table',src:'สไลด์หน้า 36',p:'32 บิต แบ่ง 10/10/12 · ใช้สูตร PA = PT1 × 4M + PT2 × 4K + offset',q:[['VA 0x00403004: PT1',1,''],['PT2',3,''],['PA',4206596,''],['VA 0x00C02010: PA',12591120,'']],sol:()=>step(1,'0x00403004 = 0000000001 0000000011 000000000100 → PT1 1, PT2 3, offset 4 → 4,194,304 + 12,288 + 4 = <span class="ans">4,206,596</span>')+step(2,'0x00C02010 → PT1 = 3, PT2 = 2, offset = 16 → 12,582,912 + 8,192 + 16 = <span class="ans">12,591,120</span>')},
+ {id:'ex-mem',ch:'l4',t:'4.4 แนวคิด memory',src:'Lec4',p:'ตอบเป็นคำภาษาอังกฤษ',q:[['อัลกอริทึมจองพื้นที่ที่ค้นทั้งลิสต์แล้วเอารูเล็กสุดที่พอ','best fit'],['อาการ page fault ทุกไม่กี่คำสั่งเพราะ working set ไม่อยู่ใน RAM','thrashing'],['อุปกรณ์ใน MMU ที่แคชการแปลง page → frame','tlb']],sol:()=>step(1,'Best fit · Thrashing · TLB (Translation Lookaside Buffer)')},
+ {id:'ex-hw4',ch:'l5',t:'5.1 HW4',src:'HW4',p:'block 4 KB · disk address 32 บิต · disk 128 GB · i-node มี direct 10 และ single indirect 1',q:[['จำนวน block ทั้ง disk',33554432,'block'],['ขนาด FAT',128,'MB'],['ไฟล์ใหญ่สุดของ i-node',4136,'KB']],sol:()=>step(1,'128 GB ÷ 4 KB = 2<sup>37</sup> ÷ 2<sup>12</sup> = 2<sup>25</sup> = <span class="ans">33,554,432</span>')+step(2,'2<sup>25</sup> × 4 B = 2<sup>27</sup> B = <span class="ans">128 MB</span>')+step(3,'pointer ต่อ block = 4 KB ÷ 4 B = 1024 → (10 + 1024) × 4 KB = <span class="ans">4,136 KB</span> ≈ 4.04 MB')},
+ {id:'ex-fs',ch:'l5',t:'5.2 FAT และสิทธิ์',src:'สไลด์หน้า 31, 50',p:'',q:[['block 1 KB, entry 4 B, disk 1 TB: FAT ใหญ่กี่ GB',4,'GB'],['สิทธิ์ drwxrw-r-- เป็นเลขฐาน 8',764,''],['i-node direct 12 + single + double, block 1 KB, address 4 B: ไฟล์ใหญ่สุดกี่ KB',65804,'KB']],sol:()=>step(1,'1 TB ÷ 1 KB = 2<sup>30</sup> block × 4 B = <span class="ans">4 GB</span>')+step(2,'rwx = 7, rw- = 6, r-- = 4 → <span class="ans">764</span>')+step(3,'pointer ต่อ block = 1024 ÷ 4 = 256 → 12 + 256 + 256<sup>2</sup> = 65,804 block × 1 KB = <span class="ans">65,804 KB</span>')},
+ {id:'ex-hw5a',ch:'l6',t:'6.1 HW5 ข้อ 1',src:'HW5',p:'request 8, 1, 33, 16, 28, 9, 12 · แขนเริ่มที่ 8 · Elevator วิ่งขึ้นก่อน',q:[['FIFO',90,'cylinder'],['SSF',57,'cylinder'],['Elevator',57,'cylinder']],sol:()=>diskSol(8,[8,1,33,16,28,9,12],'FCFS','up','FIFO')+diskSol(8,[8,1,33,16,28,9,12],'SSF','up','SSF')+diskSol(8,[8,1,33,16,28,9,12],'ELEV','up','Elevator ขึ้นก่อน')+'<p style="font-size:15px;color:var(--mut)">ถ้า Elevator วิ่งลงก่อน: 8 → 1 = 7 แล้ว 1 → 33 = 32 รวม 39</p>'},
+ {id:'ex-sl6',ch:'l6',t:'6.2 ตัวอย่างในสไลด์',src:'สไลด์หน้า 19–23',p:'request 11, 1, 36, 16, 34, 9, 12 · เริ่มที่ 11',q:[['FCFS',111,'cylinder'],['SSF',61,'cylinder'],['Elevator (ขึ้นก่อน)',60,'cylinder']],sol:()=>diskSol(11,[1,36,16,34,9,12],'FCFS','up','FCFS')+diskSol(11,[1,36,16,34,9,12],'SSF','up','SSF')+diskSol(11,[1,36,16,34,9,12],'ELEV','up','Elevator ขึ้นก่อน')},
+ {id:'ex-hw5b',ch:'l6',t:'6.3 HW5 ข้อ 2',src:'HW5',p:'block 4 KB · block number 32 บิต · disk 256 GB · free list ใช้กี่ block',q:[['แบบ linked list (หักช่อง pointer)',65601,'block'],['แบบ bitmap',2048,'block']],sol:()=>step(1,'256 GB ÷ 4 KB = 2<sup>26</sup> = 67,108,864 block')+step(2,'linked list: block หนึ่งเก็บเลข 1024 ช่อง ใช้ 1 ช่องชี้ block ถัดไป เหลือ 1023 → 2<sup>26</sup> ÷ 1023 ≈ <span class="ans">65,601</span> (ถ้าไม่หัก: 65,536)')+step(3,'bitmap: 2<sup>26</sup> บิต = 8 MB ÷ 4 KB = <span class="ans">2,048</span>')},
+ {id:'ex-io',ch:'l6',t:'6.4 แนวคิด I/O',src:'Lec6',p:'ตอบเป็นคำภาษาอังกฤษ',q:[['วิธีทำ I/O ที่ CPU วนเช็กสถานะอุปกรณ์ตลอด','programmed i/o'],['เทคนิคให้อุปกรณ์เข้าถึงหน่วยความจำเองโดยไม่ผ่าน CPU','dma'],['ส่วนประกอบเวลาอ่าน disk ที่กินเวลามากที่สุด','seek time']],sol:()=>step(1,'Programmed I/O (polling/busy waiting) · DMA · Seek time')},
+ {id:'ex-sync',ch:'l7',t:'7.1 Synchronization',src:'Lec7',p:'ตอบเป็นคำภาษาอังกฤษ',q:[['lock ที่ใช้ busy waiting เรียกว่า','spin lock'],['semaphore ที่มีค่าแค่ 0 หรือ 1','binary semaphore'],['producer-consumer: ค่าเริ่มต้นของ semaphore empty เมื่อ buffer มี 100 ช่อง',100,'']],sol:()=>step(1,'Spin lock · Binary semaphore · empty = N = <span class="ans">100</span> (full = 0, mutex = 1)')},
+ {id:'ex-det',ch:'l7',t:'7.2 Deadlock detection',src:'สไลด์หน้า 58',p:'E = (4 2 3 1) · A = (2 1 0 0) · C: P1 (0 0 1 0), P2 (2 0 0 1), P3 (0 1 2 0) · R: P1 (2 0 0 1), P2 (1 0 1 0), P3 (2 1 0 0)',q:[['มี deadlock ไหม (มี หรือ ไม่มี)','ไม่มี',''],['โปรเซสแรกที่รันจบได้คือ P ที่เท่าไร',3,'']],sol:()=>safety([[0,0,1,0],[2,0,0,1],[0,1,2,0]],[[2,0,0,1],[1,0,1,0],[2,1,0,0]],[2,1,0,0],['P1','P2','P3']).map((s,k)=>step(k,s.msg)).join('')},
+ {id:'ex-rag',ch:'l7',t:'7.3 Resource graph',src:'สไลด์หน้า 50',p:'A ถือ R ขอ S · B ขอ T · C ขอ S · D ถือ U ขอ S, T · E ถือ T ขอ V · F ถือ W ขอ S · G ถือ V ขอ U',q:[['มีโปรเซสที่ deadlock กี่ตัว',3,'ตัว']],sol:()=>step(1,'วง T → E → V → G → U → D → T · โปรเซสในวงคือ D, E, G = <span class="ans">3</span> ตัว · A, C, F รอ S ซึ่งไม่มีใครถือ จึงได้ S ไปทีละตัวแล้วจบได้ · B รอ T ที่ E ถือ แม้ไม่อยู่ในวงแต่จะรอไปตลอดตราบที่วงยังอยู่')},
+ {id:'ex-bank',ch:'l7',t:'7.4 Banker\'s 1 ชนิด',src:'สไลด์หน้า 70',p:'Has/Max: A 1/6, B 1/5, C 2/4, D 4/7 · ว่าง 2',q:[['สถานะนี้ safe ไหม (safe หรือ unsafe)','safe',''],['ถ้าให้ B เพิ่ม 1 ชิ้น ได้สถานะอะไร','unsafe','']],sol:()=>step(1,'need: A 5, B 4, C 2, D 3 · ว่าง 2 → C จบ คืนเป็น 4 → B จบ คืนเป็น 5 → A, D จบ → <span class="ans">safe</span>')+step(2,'ให้ B เพิ่ม: ว่าง 1 · need (5, 3, 2, 3) มากกว่า 1 ทุกตัว → <span class="ans">unsafe</span> เลื่อนคำขอของ B')},
+ {id:'ex-bank2',ch:'l7',t:'7.5 Banker\'s หลายชนิด',src:'สไลด์หน้า 73',p:'ใช้ตารางสไลด์ 73 ในตัวจำลอง 7-4 · E = (6 3 4 2) · A = (1 0 2 0)',q:[['สถานะนี้ (safe หรือ unsafe)','safe',''],['หลังให้ printer กับ B เท่านั้น','safe',''],['หลังให้ printer กับ B และ E','unsafe','']],sol:()=>['สถานะเดิม',[[3,0,1,1],[0,1,0,0],[1,1,1,0],[1,1,0,1],[0,0,0,0]],[[1,1,0,0],[0,1,1,2],[3,1,0,0],[0,0,1,0],[2,1,1,0]],[1,0,2,0],'ให้ B',[[3,0,1,1],[0,1,1,0],[1,1,1,0],[1,1,0,1],[0,0,0,0]],[[1,1,0,0],[0,1,0,2],[3,1,0,0],[0,0,1,0],[2,1,1,0]],[1,0,1,0],'ให้ B และ E',[[3,0,1,1],[0,1,1,0],[1,1,1,0],[1,1,0,1],[0,0,1,0]],[[1,1,0,0],[0,1,0,2],[3,1,0,0],[0,0,1,0],[2,1,0,0]],[1,0,0,0]].reduce((h,x,k,a)=>k%4?h:h+`<p class="gl">${x}</p>`+safety(a[k+1],a[k+2],a[k+3],['A','B','C','D','E']).map((s,j)=>step(j,s.msg)).join(''),'')},
+];
+
+/* ---------- answer checking ---------- */
+const norm=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');
+const num=s=>{let v=s.replace(/,/g,'').replace(/\s*(kb|mb|gb|blocks?|cylinders?|ครั้ง|วินาที|ตัว|บรรทัด|บล็อก|s|sec)\.?$/,'').replace(/\s/g,'');
+  let m=v.match(/^(\d+)\^(\d+)$/);if(m)return (+m[1])**(+m[2]);
+  m=v.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(m)return +m[1]/+m[2];
+  return /^-?\d+(\.\d+)?$/.test(v)?+v:NaN};
+const ALIAS={fault:/^(page ?fault|fault|pf)$/,'ไม่มี':/^(ไม่มี|no|ไม่)$/,safe:/^(safe|ปลอดภัย)$/,unsafe:/^(unsafe|ไม่ปลอดภัย)$/,'programmed i/o':/^(programmed ?i\/?o|polling|busy waiting)$/,'seek time':/^(seek|seek time)$/,tlb:/^(tlb|translation lookaside buffer)$/,z:/^z$/};
+const isRight=(v,a)=>{v=norm(v);if(!v)return null;if(typeof a==='number'){const x=num(v);return Math.abs(x-a)<0.051||(a===65601&&x===65536)}return ALIAS[a]?ALIAS[a].test(v):v===a};
+
+/* ---------- navigation ---------- */
+const toc=$('#toc');
+toc.innerHTML=`<a href="#start" data-id="start"><b>·</b><span>หน้าแรก</span><span></span></a>`+CH.map(([id,n,s],i)=>`<a href="#${id}" data-id="${id}"><b>${i+1}</b><span>${n}</span><span class="stars">${'★'.repeat(s)}</span></a>`).join('')+`<a href="#practice" class="mob-only" data-id="practice"><b>✎</b><span>ฝึก</span><span></span></a><a href="#exam" class="mob-only" data-id="exam"><b>⏱</b><span>สอบจำลอง</span><span></span></a>`;
+$('#extoc').innerHTML=`<a href="#practice" data-id="practice"><b>✎</b><span>โจทย์ทั้งหมด</span><span id="exCount"></span></a><a href="#mistakes" data-id="mistakes"><b>!</b><span>ทบทวนข้อที่ผิด</span><span id="misCount"></span></a><a href="#exam" data-id="exam"><b>⏱</b><span>แบบทดสอบจำลอง</span><span></span></a>`;
+$('#prio').innerHTML=CH.map(([id,n,s,k,t],i)=>`<a href="#${id}"><span>${i+1} ${n}</span><i class="${k==='h'?'':k}" style="width:${k==='h'?(id==='l5'||id==='l6'?88:100):{1:15,2:60}[s]}%"></i><span>${t}</span></a>`).join('');
+/* in-chapter mini TOC */
+$$('section.ch').forEach(sec=>{const ul=$('.intoc',sec);if(!ul)return;$$('h2',sec).forEach((h,k)=>{h.id=h.id||`${sec.id}-s${k}`;ul.insertAdjacentHTML('beforeend',`<li><a href="#${h.id}">${h.textContent}</a></li>`)})});
+
+/* ---------- practice rendering ---------- */
+const pbox=$('#pbox');
+const doneSet=()=>EXS.filter(e=>store.get('osDone_'+e.id));
+const wrongSet=()=>EXS.filter(e=>store.get('osWrong_'+e.id));
+CH.forEach(([id,n],i)=>{const ex=EXS.filter(e=>e.ch===id);if(!ex.length)return;
+  pbox.insertAdjacentHTML('beforeend',`<h2 id="p-${id}">บท ${i+1} ${n}</h2>`);
+  ex.forEach(e=>{pbox.insertAdjacentHTML('beforeend',`<div class="ex" id="${e.id}"><h3>แบบฝึก ${e.t}<span class="src">${e.src}</span></h3>${e.p?`<p>${e.p}</p>`:''}<div class="qs"></div><div class="acts"><button class="btn" type="button" data-a="chk">ตรวจคำตอบ</button><button class="btn g" type="button" data-a="sol">ดูวิธีทำ</button><button class="btn g s" type="button" data-a="clr">ล้าง</button><span class="score"></span></div><div class="sol" hidden></div></div>`)});
+  $(`#${id} .topr`)?.insertAdjacentHTML('beforeend',`<a class="btn g" href="#p-${id}">ฝึกโจทย์บทนี้ ${ex.length} ชุด →</a>`);
+});
+EXS.forEach(e=>{
+  const el=$('#'+e.id),box=$('.qs',el),sol=$('.sol',el),sc=$('.score',el),key='osAns_'+e.id;
+  box.innerHTML=e.q.map(([l,a,u],i)=>`<div class="qr"><label for="${e.id}_${i}">${l}</label><input id="${e.id}_${i}" inputmode="${typeof a==='number'?'decimal':'text'}" autocomplete="off"><span class="u">${u||''}</span><span class="r" aria-live="polite"></span></div>`).join('');
+  const ins=$$('input',box);
+  const check=()=>{let ok=0,done=0;ins.forEach((inp,i)=>{const r=inp.closest('.qr'),g=isRight(inp.value,e.q[i][1]);r.classList.remove('ok','no');$('.r',r).textContent='';if(g===null)return;done++;if(g)ok++;r.classList.add(g?'ok':'no');$('.r',r).textContent=g?'✓':'✗'});
+    sc.textContent=done?`ถูก ${ok} จาก ${e.q.length} ข้อ${ok<done?' · ลองช่องแดงใหม่ หรือเปิดวิธีทำ':''}`:'ยังไม่ได้กรอกคำตอบ';
+    if(ok===e.q.length){store.set('osDone_'+e.id,'1');store.del('osWrong_'+e.id)}else if(ok<done)store.set('osWrong_'+e.id,'1');refreshProgress()};
+  el.addEventListener('click',ev=>{const a=ev.target.dataset.a;if(a==='chk')check();
+    if(a==='sol'){if(!sol.innerHTML)sol.innerHTML=e.sol();sol.hidden=!sol.hidden;ev.target.textContent=sol.hidden?'ดูวิธีทำ':'ซ่อนวิธีทำ'}
+    if(a==='clr'){ins.forEach(i=>{i.value='';i.closest('.qr').classList.remove('ok','no');$('.r',i.closest('.qr')).textContent=''});store.del(key);sc.textContent=''}});
+  ins.forEach(i=>{i.addEventListener('input',()=>store.set(key,JSON.stringify(ins.map(x=>x.value))));i.addEventListener('keydown',ev=>{if(ev.key==='Enter')check()})});
+  let saved=null;try{saved=JSON.parse(store.get(key)||'null')}catch(err){}
+  if(Array.isArray(saved)){ins.forEach((x,i)=>x.value=saved[i]||'');if(saved.some(Boolean))check()}
+});
+
+/* ---------- progress, mistakes ---------- */
+function refreshProgress(){
+  const seen=CH.filter(c=>store.get('osSeen_'+c[0])).length,d=doneSet().length,w=wrongSet();
+  $('#stats').innerHTML=`<div>อ่านแล้ว<strong>${seen}/${CH.length}</strong>บท<div class="bar"><i style="width:${seen/CH.length*100}%"></i></div></div><div>โจทย์ทำถูกครบ<strong>${d}/${EXS.length}</strong>ชุด<div class="bar"><i style="width:${d/EXS.length*100}%"></i></div></div><div>ข้อที่ยังผิด<strong>${w.length}</strong>ชุด</div>`;
+  $('#exCount').textContent=`${d}/${EXS.length}`;$('#misCount').textContent=w.length||'';
+  $('#mistakes').innerHTML=w.length?`<div class="ex mis" id="mistakes-box"><h3>ทบทวนข้อที่ตอบผิด</h3><p>ชุดเหล่านี้มีช่องที่ยังตอบผิด กดไปทำใหม่ได้เลย</p><ul>${w.map(e=>`<li><a href="#${e.id}">แบบฝึก ${e.t}</a></li>`).join('')}</ul></div>`:'';
+}
+const last=store.get('osLast');
+const mark=id=>{$$('.here',toc).forEach(e=>e.remove());const a=$(`[data-id="${id}"] span`,toc);if(a)a.insertAdjacentHTML('beforeend','<span class="here">อ่านค้าง</span>')};
+if(last)mark(last);
+const resume=()=>{const l=store.get('osLast');$('#resume').innerHTML=l?`<a class="btn" href="#${l}">อ่านต่อ: บท ${CH.findIndex(c=>c[0]===l)+1} ${CH.find(c=>c[0]===l)[1]} →</a>`:`<a class="btn" href="#l1">เริ่มอ่านบท 1 →</a>`};
+
+/* ---------- exam simulation ---------- */
+let exTimer=null;
+const pool=()=>EXS.flatMap(e=>e.q.map((q,i)=>({e,q,i})));
+$('#exGo').onclick=()=>{
+  const n=+$('#exN').value,mins=+$('#exT').value,P=pool();for(let k=P.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[P[k],P[j]]=[P[j],P[k]]}
+  const pick=P.slice(0,n);let left=mins*60;
+  $('#exBox').innerHTML=`<div class="ex">${pick.map((x,k)=>`<div class="qr" data-k="${k}"><label for="exq${k}"><b>${k+1}.</b> ${x.e.p?`<span style="color:var(--mut);font-size:14px">${x.e.p.replace(/<[^>]+>/g,'')}</span><br>`:''}${x.q[0]}</label><input id="exq${k}" autocomplete="off"><span class="u">${x.q[2]||''}</span><span class="r"></span></div>`).join('<hr style="border:0;border-top:1px solid var(--hair);margin:6px 0">')}<div class="acts"><button class="btn" type="button" id="exSubmit">ส่งคำตอบ</button></div></div><div id="exRes"></div>`;
+  const finish=()=>{clearInterval(exTimer);exTimer=null;let ok=0;const wrong=[];
+    pick.forEach((x,k)=>{const r=$(`[data-k="${k}"]`,$('#exBox')),g=isRight($('input',r).value,x.q[1]);r.classList.remove('ok','no');r.classList.add(g?'ok':'no');$('.r',r).textContent=g?'✓':'✗';$('input',r).disabled=true;if(g)ok++;else{wrong.push(x);store.set('osWrong_'+x.e.id,'1')}});
+    $('#exSubmit').disabled=true;const h=JSON.parse(store.get('osExam')||'[]');h.push({ok,n,d:new Date().toLocaleString('th-TH')});store.set('osExam',JSON.stringify(h.slice(-5)));
+    $('#exRes').innerHTML=`<div class="goal"><b>ได้ ${ok}/${n} (${Math.round(ok/n*100)}%)</b>${wrong.length?`<p style="margin:8px 0 4px">ข้อที่ผิด ดูวิธีทำได้ที่:</p><ul>${[...new Set(wrong.map(x=>x.e))].map(e=>`<li><a href="#${e.id}">แบบฝึก ${e.t}</a></li>`).join('')}</ul>`:'<p style="margin:8px 0 0">ถูกหมด</p>'}</div>`;$('#exClock').textContent='';refreshProgress();showHist()};
+  $('#exSubmit').onclick=finish;clearInterval(exTimer);
+  const tick=()=>{$('#exClock').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;if(left--<=0)finish()};tick();exTimer=setInterval(tick,1000);
+};
+const showHist=()=>{const h=JSON.parse(store.get('osExam')||'[]');$('#exHist').innerHTML=h.length?h.slice().reverse().map(x=>`${x.ok}/${x.n} · ${esc(x.d)}`).join('<br>'):'ยังไม่เคยทำ'};showHist();
+
+/* ---------- routing ---------- */
+const secs=$$('section.ch'),readOrder=['start',...CH.map(c=>c[0])];
+const label={start:'หน้าแรก'};CH.forEach(([id,n],i)=>label[id]=`บท ${i+1} ${n}`);
+readOrder.forEach((id,i)=>{const p=readOrder[i-1],n=readOrder[i+1];$(`#${id} .body`).insertAdjacentHTML('beforeend',`<nav class="pn">${p?`<a href="#${p}">← ${label[p]}</a>`:'<span></span>'}${n?`<a href="#${n}">${label[n]} →</a>`:''}</nav>`)});
+const inited=new Set();
+function initSims(sec){$$('.sim[id]',sec).forEach(el=>{const k=el.id.slice(4);if(inited.has(k)||!SIM[k])return;inited.add(k);try{SIM[k](el)}catch(err){el.innerHTML=`<p class="warn">ตัวจำลองโหลดไม่สำเร็จ: ${esc(err.message)}</p>`}})}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1))||'start',el=document.getElementById(h)||document.getElementById('start'),sec=el.closest('section.ch')||$('#start'),id=sec.id;
+  secs.forEach(s=>s.hidden=s.id!==id);initSims(sec);
+  $$('.nav a').forEach(a=>a.classList.toggle('cur',a.dataset.id===id||(h==='mistakes'&&a.dataset.id==='mistakes')));
+  if(readOrder.includes(id)&&id!=='start'){store.set('osLast',id);store.set('osSeen_'+id,'1');mark(id)}
+  if(id==='start'){refreshProgress();resume()}
+  if(el!==sec)requestAnimationFrame(()=>el.scrollIntoView());else window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+refreshProgress();route();
+}
+</script>
