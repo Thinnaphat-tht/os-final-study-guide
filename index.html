@@ -267,6 +267,7 @@ footer{padding:28px max(4vw,16px);color:var(--mut);font-size:14px}
 .qnav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
 .qzend{margin-top:20px}
 @media(max-width:600px){.qo,.qe{margin-left:0}}
+.qtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.qtab{opacity:.6}.qtab.on{opacity:1}
 </style>
 
 <div class="shell">
@@ -1154,7 +1155,7 @@ consumer: down(&amp;full);  down(&amp;mutex); item = remove_item(); up(&amp;mute
 
 <section class="ch" id="practice"><div class="body">
 <h1>ฝึกทำโจทย์</h1>
-<p class="lede">ส่วนที่ 1 ข้อช้อยจาก Quiz 1 และ HW1 (20 ข้อ) ส่วนที่ 2 ข้อช้อยวัดความเข้าใจ Lecture 1 (20 ข้อ) ทีละข้อ เลือกแล้วรู้ผลทันที กดถัดไปเพื่อไปข้อต่อไป คำตอบถูกบันทึกไว้แม้ปิดหน้า</p>
+<p class="lede">เลือกทำทีละส่วน แยกคะแนนกัน ส่วนที่ 1 Quiz 1 + HW1 (20 ข้อ) ส่วนที่ 2 วัดความเข้าใจ Lecture 1 (20 ข้อ) ทีละข้อ เลือกแล้วรู้ผลทันที กดถัดไปเพื่อไปข้อต่อไป คำตอบถูกบันทึกไว้แม้ปิดหน้า</p>
 <div id="mistakes"></div>
 <div id="pbox"></div></div>
 <div class="margin"><div class="stick"><div class="note"><b>ตอบแล้วล็อก</b>เปลี่ยนไม่ได้ กด "เริ่มใหม่" ถ้าอยากทำซ้ำ</div><div class="note"><b>ข้อที่ผิด</b>ไปรวมอยู่ด้านบนสุดของหน้านี้ จนกว่าจะตอบถูกครบ</div></div></div></div></section>
@@ -1720,7 +1721,7 @@ const diskSol=(s,reqs,a,d,t)=>{const r=diskRun(s,reqs,a,d);let p=s;return step('
 const mcOpts=o=>`<div class="opts" role="group">${o.map((t,k)=>`<button type="button" class="opt" data-v="${'abcd'[k]}"><b>${'ABCD'[k]}</b><span>${esc(t)}</span></button>`).join('')}</div>`;
 const mcRow=(l,o,id)=>`<div class="qr mc"><label>${l}</label>${mcOpts(o)}<input type="hidden" id="${id}"><span class="r" aria-live="polite"></span></div>`;
 const expl=r=>r.map(([a,w],i)=>step(i+1,`<span class="ans">${esc(a)}</span> · ${esc(w)}`)).join('');
-const QZ_TAG={0:'ส่วนที่ 1 · ข้อช้อยจาก Quiz 1 และ HW1',20:'ส่วนที่ 2 · ข้อช้อยวัดความเข้าใจ Lecture 1 (Introduction to OS)'};
+const QZ_TAG={qz:'ส่วนที่ 1 · ข้อช้อยจาก Quiz 1 และ HW1',qz2:'ส่วนที่ 2 · ข้อช้อยวัดความเข้าใจ Lecture 1 (Introduction to OS)'};
 const QZ_BANK=[];
 const EXS=[
  {id:"qz",ch:'l1',t:"Quiz 1 + HW1",src:"Quiz 1, HW1",p:'',q:[["ส่วนของ CPU ที่ทำหน้าที่คำนวณ (บวก ลบ เปรียบเทียบ) คือข้อใด", "a", "", ["ALU", "Control Unit", "Program Counter", "Cache memory"], "ALU (Arithmetic & Logic Unit) ทำการคำนวณ ส่วน Control Unit สั่งการและควบคุมการเคลื่อนย้ายข้อมูล"], ["ขั้นตอนที่นำคำสั่งจาก memory มาเก็บใน instruction register คือข้อใด", "c", "", ["Decode", "Execute", "Fetch", "Spooling"], "Fetch = ดึงคำสั่งจาก memory, Decode = ตีความว่าต้องทำอะไร, Execute = ทำจริง"], ["เทคนิคที่ทำให้ physical resource ที่มีจำกัดดูเหมือนมีไม่จำกัด เรียกว่าอะไร", "b", "", ["Multiprocessing", "Virtualization", "Batch system", "Spooling"], "Virtualization คือบทบาทแรกของ OS ทำให้แต่ละโปรแกรมรู้สึกว่ามี CPU/memory ของตัวเอง"], ["การนำหลายงานมาเข้าคิว (บน disk) แล้วเลือกว่าจะทำงานไหนก่อน คือข้อใด", "d", "", ["Batch system", "Multitasking", "Fetch", "Spooling"], "Spooling เก็บงานไว้ใน job queue บน disk ให้ OS เลือกงานถัดไป ต่างจาก Batch ที่รันต่อเนื่องตามลำดับอัตโนมัติ"], ["ระบบที่จัดงานให้ทำตามลำดับที่ส่งเข้ามาอัตโนมัติ (automatic job sequencing) คือข้อใด", "a", "", ["Batch system", "Spooling", "Multiprogramming", "Resource manager"], "Batch system คือ OS ตัวแรก (ยุคที่ 2) ส่งต่อการควบคุมจากงานหนึ่งไปอีกงานอัตโนมัติ"], ["ส่วนประกอบที่พักข้อมูลจาก main memory ให้อยู่ใกล้ CPU มากที่สุด คือข้อใด", "c", "", ["Register", "Disk", "Cache memory", "Main memory"], "Cache เป็นตัวพักข้อมูลจาก main memory ส่วน Register อยู่ใน CPU เล็กสุดเร็วสุด"], ["ส่วนของ CPU ที่ควบคุมการ move ข้อมูลจากที่หนึ่งไปอีกที่หนึ่ง คือข้อใด", "b", "", ["ALU", "Control Unit", "Register", "I/O Controller"], "Control Unit ส่งสัญญาณควบคุมตามจังหวะ clock ให้ข้อมูลเคลื่อนย้ายระหว่างส่วนต่าง ๆ"], ["ส่วนที่เก็บ address ของคำสั่งที่จะถูก execute ถัดไป คือข้อใด", "d", "", ["Memory Address Register (MAR)", "Instruction Register (IR)", "Buffer Register", "Program Counter (PC)"], "PC เก็บ address คำสั่งถัดไป แล้วเพิ่มค่า (PC = PC + 1) หลัง fetch"], ["หน่วยความจำที่มีขนาดเล็กที่สุดและเร็วที่สุด คือข้อใด", "a", "", ["Register", "Cache memory", "Main memory", "Disk"], "ลำดับความเร็ว Register > Cache > Main memory > Disk ขนาดเรียงกลับกัน"], ["ข้อใดเป็นบทบาทหนึ่งของระบบปฏิบัติการ", "c", "", ["Main memory", "Fetch", "Resource manager", "Disk"], "3 บทบาทของ OS: Virtualization, APIs, Resource manager (ตัวเลือกอื่นคือตัวหลอกจาก Quiz 1)"], ["process ที่กำลังรันอยู่บน CPU หรือพร้อมรัน (รอ scheduler สลับเข้า) อยู่ใน state ใดของ Linux", "c", "", ["Interruptible Sleep (S)", "Stopped (T)", "Running or Runnable (R)", "Zombie (Z)"], "R = กำลังรันหรือพร้อมรัน ถ้ามีหลาย core ก็มีหลาย process อยู่ใน R พร้อมกันได้"], ["process ที่รอ I/O และไม่สามารถถูกขัดจังหวะได้แม้แต่ signal อยู่ใน state ใด", "b", "", ["Interruptible Sleep (S)", "Uninterruptible Sleep (D)", "Stopped (T)", "Running (R)"], "D: kernel ต้องให้งานกับ hardware เสร็จก่อน ไม่งั้นข้อมูลอาจเสียหาย"], ["process ที่รอ input จาก user หรือรอ timer แต่ยังปลุกได้ด้วย signal อยู่ใน state ใด", "a", "", ["Interruptible Sleep (S)", "Uninterruptible Sleep (D)", "Zombie (Z)", "Stopped (T)"], "S เป็น state ที่พบบ่อยที่สุดของ process ที่ idle อยู่"], ["process ที่ได้รับ SIGSTOP จะเข้าสู่ state ใด และกลับมาทำงานต่อด้วย signal ใด", "d", "", ["Zombie (Z), SIGKILL", "Sleep (S), SIGINT", "Sleep (D), SIGTERM", "Stopped (T), SIGCONT"], "T = หยุดชั่วคราว (SIGSTOP/SIGTSTP หรือถูก debugger คุม) กลับมาทำต่อเมื่อได้ SIGCONT"], ["process ที่ terminate แล้วแต่ยังมี entry ใน process table เพราะ parent ยังไม่เรียก wait() คือ state ใด", "b", "", ["Stopped (T)", "Zombie (Z)", "Uninterruptible Sleep (D)", "Orphan"], "Zombie ค้างอยู่จนกว่า parent จะ wait() อ่าน exit status"], ["ถ้าระบบมี zombie process จำนวนมาก วิธีแก้ตาม HW1 คือข้อใด", "c", "", ["kill zombie process โดยตรง", "ส่ง SIGCONT ให้ zombie", "kill parent process ที่ไม่ยอม wait()", "reboot เท่านั้น"], "zombie ตายแล้ว kill ไม่ได้ ต้องจัดการ parent ที่มี bug ไม่เรียก wait() เมื่อ parent ตาย zombie จะถูก init เก็บ"], ["โปรแกรม first.c กำหนด x = 10 แล้ว printf ผลลัพธ์บรรทัดที่สองคืออะไร", "a", "", ["value of x is 10", "value of x is 0", "Hello World", "ไม่มี output เพราะ main เป็น void"], "first.c พิมพ์ \" Hello World\" แล้ว \" value of x is 10\""], ["ใน fork2.c บรรทัด \"process id in loop = 0\" หมายความว่าบรรทัดนั้นพิมพ์จากใคร", "d", "", ["parent process", "init process", "kernel", "child process เพราะ fork() คืนค่า 0 ให้ child"], "fork() คืน PID ของ child ให้ parent และคืน 0 ให้ child"], ["ใน exec1.c child เปลี่ยน x เป็น 12 แต่ parent ยังพิมพ์ x = 10 เพราะอะไร", "b", "", ["child รันไม่สำเร็จ", "child กับ parent มี address space แยกกัน เป็นสำเนาคนละชุด", "x เป็นค่าคงที่", "parent รันก่อน child เสมอ"], "หลัง fork() child ได้สำเนา memory ของตัวเอง แก้ตัวแปรใน child ไม่กระทบ parent"], ["ใน exec1.c มีบรรทัดแสดงรายชื่อไฟล์ (exec1 exec1.c first ...) เกิดจากอะไร", "c", "", ["parent เรียก printf รายชื่อไฟล์", "fork() พิมพ์ไฟล์ในโฟลเดอร์", "child เรียก exec() ให้รันคำสั่ง ls แทน process เดิม", "Zombie process"], "exec() แทนที่ image ของ process ด้วยโปรแกรมใหม่ (ls) จึงเห็นรายชื่อไฟล์ใน output"]]},
@@ -1753,16 +1754,16 @@ const doneSet=()=>EXS.filter(e=>store.get('osDone_'+e.id));
 const wrongSet=()=>EXS.filter(e=>store.get('osWrong_'+e.id));
 $('#l1 .topr')?.insertAdjacentHTML('beforeend',`<a class="btn g" href="#practice">ทำแบบทดสอบ →</a>`);
 /* one question per screen; tap an answer, result shows at once, then press next */
-const L='abcd',QK='osQz3';
-const STEPS=EXS.filter(e=>e.id==='qz'||e.id==='qz2').flatMap(e=>e.q.map(q=>({e,q,match:e.id==='qz-match'})));
-let ans=[],cur=0;try{ans=JSON.parse(store.get(QK)||'[]')}catch(err){}
-{const f=STEPS.findIndex((s,i)=>!ans[i]);cur=f<0?0:f}
-pbox.innerHTML=`<div class="qzbar"><span id="qzScore"></span><div class="bar"><i id="qzFill"></i></div><button class="btn g s" id="qzReset" type="button">เริ่มใหม่</button></div><div id="qzCard"></div><div class="qzend goal" id="qzEnd" hidden></div>`;
+const L='abcd';let PART=store.get('osQzPart')==='qz2'?'qz2':'qz',QK='osQz3_'+PART;
+let STEPS=[];
+let ans=[],cur=0;
+const loadPart=()=>{QK='osQz3_'+PART;STEPS=EXS.filter(e=>e.id===PART).flatMap(e=>e.q.map(q=>({e,q,match:false})));ans=[];try{ans=JSON.parse(store.get(QK)||'[]')}catch(err){}const f=STEPS.findIndex((s,i)=>!ans[i]);cur=f<0?0:f;$$('.qtab',pbox).forEach(b=>b.classList.toggle('on',b.dataset.p===PART))};
+pbox.innerHTML=`<div class="qtabs"><button type="button" class="btn qtab" data-p="qz">ส่วนที่ 1 · Quiz 1 + HW1</button><button type="button" class="btn qtab" data-p="qz2">ส่วนที่ 2 · Lecture 1</button></div><div class="qzbar"><span id="qzScore"></span><div class="bar"><i id="qzFill"></i></div><button class="btn g s" id="qzReset" type="button">เริ่มใหม่</button></div><div id="qzCard"></div><div class="qzend goal" id="qzEnd" hidden></div>`;
 const isOk=i=>ans[i]===STEPS[i].q[1];
 function sync(){
   const ok=STEPS.filter((s,i)=>ans[i]&&isOk(i)).length,n=STEPS.filter((s,i)=>ans[i]).length;
   $('#qzScore').textContent=`ตอบแล้ว ${n}/${STEPS.length} · ถูก ${ok}`;$('#qzFill').style.width=n/STEPS.length*100+'%';
-  EXS.forEach(e=>{const idx=STEPS.map((s,i)=>s.e===e?i:-1).filter(i=>i>=0),bad=idx.some(i=>ans[i]&&!isOk(i));
+  EXS.filter(e=>e.id===PART).forEach(e=>{const idx=STEPS.map((s,i)=>s.e===e?i:-1).filter(i=>i>=0),bad=idx.some(i=>ans[i]&&!isOk(i));
     if(idx.every(i=>ans[i]&&isOk(i))){store.set('osDone_'+e.id,'1');store.del('osWrong_'+e.id)}else{store.del('osDone_'+e.id);if(bad)store.set('osWrong_'+e.id,'1');else store.del('osWrong_'+e.id)}});
   refreshProgress();
 }
@@ -1772,7 +1773,7 @@ function show(i){
   if(cur>=STEPS.length){card.innerHTML='';const ok=STEPS.filter((s,k)=>isOk(k)).length,bad=STEPS.map((s,k)=>k).filter(k=>ans[k]&&!isOk(k)),skip=STEPS.filter((s,k)=>!ans[k]).length;
     end.hidden=false;end.innerHTML=`<b>ได้ ${ok}/${STEPS.length} (${Math.round(ok/STEPS.length*100)}%)</b>`+(skip?`<p style="margin:8px 0 0">ยังไม่ได้ตอบ ${skip} ข้อ</p>`:'')+(bad.length?`<p style="margin:8px 0 0">ข้อที่ผิด: ${bad.map(k=>`<a href="#" data-go="${k}">ข้อ ${k+1}</a>`).join(' · ')}</p>`:'<p style="margin:8px 0 0">ไม่มีข้อผิด</p>')+`<div class="qnav"><button class="btn g" type="button" data-n="-1">← ย้อนกลับ</button><span></span></div>`;return}
   end.hidden=true;
-  const s=STEPS[i],a=ans[i],has=!!a,right=s.q[1],grp=QZ_TAG[i]||'';
+  const s=STEPS[i],a=ans[i],has=!!a,right=s.q[1],grp=QZ_TAG[PART];
   const used=new Set(STEPS.map((x,k)=>x.match&&ans[k]&&isOk(k)?ans[k]:null).filter(Boolean));
   const opts=s.match?QZ_BANK.map(w=>`<button type="button" class="qb${used.has(w)&&w!==a?' used':''}${has&&w===right?' right':''}${has&&w===a&&a!==right?' wrong':''}" data-v="${w}" ${has?'disabled':''}>${w}</button>`).join(''):
     s.q[3].map((o,k)=>`<button type="button" class="qb${has&&L[k]===right?' right':''}${has&&L[k]===a&&a!==right?' wrong':''}" data-v="${L[k]}" ${has?'disabled':''}><b>${'กขคง'[k]}</b><span>${o}</span></button>`).join('');
@@ -1781,12 +1782,13 @@ function show(i){
 }
 pbox.addEventListener('click',ev=>{
   const g=ev.target.closest('[data-go]'),n=ev.target.closest('[data-n]'),b=ev.target.closest('.qb');
+  const t=ev.target.closest('.qtab');if(t){PART=t.dataset.p;store.set('osQzPart',PART);loadPart();sync();show(cur);return}
   if(g){ev.preventDefault();show(+g.dataset.go);return}
   if(ev.target.closest('#qzReset')){ans=[];store.del(QK);sync();show(0);return}
   if(n){show(cur+ +n.dataset.n);window.scrollTo({top:0});return}
   if(b&&!b.disabled){ans[cur]=b.dataset.v;store.set(QK,JSON.stringify(ans));sync();show(cur)}
 });
-sync();show(cur);
+loadPart();sync();show(cur);
 /* ---------- progress, mistakes ---------- */
 function refreshProgress(){
   const seen=CH.filter(c=>store.get('osSeen_'+c[0])).length,d=doneSet().length,w=wrongSet();
