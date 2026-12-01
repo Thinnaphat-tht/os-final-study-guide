@@ -85,6 +85,12 @@ summary{cursor:pointer;font-weight:600}
 .ex h3{margin:0 0 4px;font-family:"Noto Serif Thai",serif}
 .ex .src{font-size:14px;color:var(--mut);font-weight:400;margin-left:8px;font-family:Sarabun,sans-serif}
 .qs{display:grid;gap:10px;margin:12px 0 4px}
+.ptabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+.ptab{font:600 15px Sarabun,sans-serif;background:transparent;color:var(--blue);border:1.5px solid var(--blue);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:40px;display:inline-flex;gap:8px;align-items:center}
+.ptab small{font-weight:500;font-size:13px;opacity:.8}
+.ptab.on{background:var(--blue);color:var(--bg)}
+.pch[hidden]{display:none}
+.pch>h2:first-child{margin-top:14px}
 .bank{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 6px;padding:10px 12px;border:1.5px dashed var(--hair);border-radius:8px;background:var(--bg)}
 .bank .bl{flex:1 0 100%;font-size:14px;color:var(--mut)}
 .chip{font:600 15px Sarabun,sans-serif;background:transparent;color:var(--blue);border:1.5px solid var(--blue);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:38px}
@@ -1312,11 +1318,18 @@ $$('section.ch').forEach(sec=>{const ul=$('.intoc',sec);if(!ul)return;$$('h2',se
 
 /* ---------- practice rendering ---------- */
 const pbox=$('#pbox');
+const ptabs=document.createElement('div');ptabs.className='ptabs';ptabs.setAttribute('role','tablist');pbox.before(ptabs);
+const pChs=CH.map(([id,n],i)=>[id,n,i+1]).filter(([id])=>EXS.some(e=>e.ch===id));
+let pCur=store.get('osPTab');if(!pChs.some(c=>c[0]===pCur))pCur=pChs[0][0];
+const renderTabs=()=>{ptabs.innerHTML=pChs.map(([id,n,k])=>{const all=EXS.filter(e=>e.ch===id),d=all.filter(e=>store.get('osDone_'+e.id)).length;return `<button type="button" role="tab" class="ptab${id===pCur?' on':''}" data-ch="${id}" aria-selected="${id===pCur}">บท ${k} ${n}<small>${d}/${all.length}</small></button>`}).join('')};
+const showP=id=>{if(!pChs.some(c=>c[0]===id))return;pCur=id;store.set('osPTab',id);$$('.pch',pbox).forEach(w=>w.hidden=w.id!=='pc-'+id);renderTabs()};
+ptabs.addEventListener('click',ev=>{const b=ev.target.closest('.ptab');if(b)showP(b.dataset.ch)});
 const doneSet=()=>EXS.filter(e=>store.get('osDone_'+e.id));
 const wrongSet=()=>EXS.filter(e=>store.get('osWrong_'+e.id));
 CH.forEach(([id,n],i)=>{const ex=EXS.filter(e=>e.ch===id);if(!ex.length)return;
-  pbox.insertAdjacentHTML('beforeend',`<h2 id="p-${id}">บท ${i+1} ${n}</h2>`);
-  ex.forEach(e=>{pbox.insertAdjacentHTML('beforeend',`<div class="ex" id="${e.id}"><h3>แบบฝึก ${e.t}<span class="src">${e.src}</span></h3>${e.p?`<p>${e.p}</p>`:''}<div class="qs"></div><div class="acts"><button class="btn" type="button" data-a="chk">ตรวจคำตอบ</button><button class="btn g" type="button" data-a="sol">ดูวิธีทำ</button><button class="btn g s" type="button" data-a="clr">ล้าง</button><span class="score"></span></div><div class="sol" hidden></div></div>`)});
+  const wr=document.createElement('div');wr.className='pch';wr.id='pc-'+id;pbox.appendChild(wr);
+  wr.insertAdjacentHTML('beforeend',`<h2 id="p-${id}">บท ${i+1} ${n}</h2>`);
+  ex.forEach(e=>{wr.insertAdjacentHTML('beforeend',`<div class="ex" id="${e.id}"><h3>แบบฝึก ${e.t}<span class="src">${e.src}</span></h3>${e.p?`<p>${e.p}</p>`:''}<div class="qs"></div><div class="acts"><button class="btn" type="button" data-a="chk">ตรวจคำตอบ</button><button class="btn g" type="button" data-a="sol">ดูวิธีทำ</button><button class="btn g s" type="button" data-a="clr">ล้าง</button><span class="score"></span></div><div class="sol" hidden></div></div>`)});
   $(`#${id} .topr`)?.insertAdjacentHTML('beforeend',`<a class="btn g" href="#p-${id}">ฝึกโจทย์บทนี้ ${ex.length} ชุด →</a>`);
 });
 EXS.forEach(e=>{
@@ -1349,8 +1362,10 @@ function refreshProgress(){
   const seen=CH.filter(c=>store.get('osSeen_'+c[0])).length,d=doneSet().length,w=wrongSet();
   $('#stats').innerHTML=`<div>อ่านแล้ว<strong>${seen}/${CH.length}</strong>บท<div class="bar"><i style="width:${seen/CH.length*100}%"></i></div></div><div>โจทย์ทำถูกครบ<strong>${d}/${EXS.length}</strong>ชุด<div class="bar"><i style="width:${d/EXS.length*100}%"></i></div></div><div>ข้อที่ยังผิด<strong>${w.length}</strong>ชุด</div>`;
   $('#exCount').textContent=`${d}/${EXS.length}`;$('#misCount').textContent=w.length||'';
+  renderTabs();
   $('#mistakes').innerHTML=w.length?`<div class="ex mis" id="mistakes-box"><h3>ทบทวนข้อที่ตอบผิด</h3><p>ชุดเหล่านี้มีช่องที่ยังตอบผิด กดไปทำใหม่ได้เลย</p><ul>${w.map(e=>`<li><a href="#${e.id}">แบบฝึก ${e.t}</a></li>`).join('')}</ul></div>`:'';
 }
+showP(pCur);
 const last=store.get('osLast');
 const mark=id=>{$$('.here',toc).forEach(e=>e.remove());const a=$(`[data-id="${id}"] span`,toc);if(a)a.insertAdjacentHTML('beforeend','<span class="here">อ่านค้าง</span>')};
 if(last)mark(last);
@@ -1384,6 +1399,7 @@ function route(){
   $$('.nav a').forEach(a=>a.classList.toggle('cur',a.dataset.id===id||(h==='mistakes'&&a.dataset.id==='mistakes')));
   if(readOrder.includes(id)&&id!=='start'){store.set('osLast',id);store.set('osSeen_'+id,'1');mark(id)}
   if(id==='start'){refreshProgress();resume()}
+  const pc=el.closest('.pch');if(pc)showP(pc.id.slice(3));
   if(el!==sec)requestAnimationFrame(()=>el.scrollIntoView());else window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
