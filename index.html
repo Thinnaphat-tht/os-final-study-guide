@@ -102,6 +102,15 @@ summary{cursor:pointer;font-weight:600}
 .qr.mc.no .opt.sel{border-color:var(--bad)}
 .opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
 .opt:disabled{cursor:default}
+.qr[hidden]{display:none}
+.mcnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 4px}
+.mcpos{font-weight:600;color:var(--mut)}
+.btn:disabled{opacity:.4;cursor:default}
+.opt:disabled{color:var(--ink)}
+.qr.mc.no .opt.sel{background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.why{flex:1 1 100%;margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--hair);font-size:15px;line-height:1.6}
+.qr.mc.ok .why b{color:var(--ok)}
+.qr.mc.no .why b{color:var(--bad)}
 .ptabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
 .ptab{font:600 15px Sarabun,sans-serif;background:transparent;color:var(--blue);border:1.5px solid var(--blue);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:40px;display:inline-flex;gap:8px;align-items:center}
 .ptab small{font-weight:500;font-size:13px;opacity:.8}
@@ -1385,6 +1394,20 @@ EXS.forEach(e=>{
   let saved=null;try{saved=JSON.parse(store.get(key)||'null')}catch(err){}
   if(Array.isArray(saved)){ins.forEach((x,i)=>x.value=saved[i]||'');if(saved.some(Boolean))check()}
   sync();$$('.qr.mc',el).forEach(paintRow);el.addEventListener('click',ev=>{if(ev.target.dataset.a==='clr')setTimeout(()=>$$('.qr.mc',el).forEach(paintRow))});
+  if(e.q.every(q=>q[3])){
+    const rows=$$('.qr',box),nav=document.createElement('div'),t=document.createElement('div');t.innerHTML=e.sol();
+    const whys=$$('.step>div',t).map(d=>d.innerHTML);nav.className='mcnav';
+    nav.innerHTML='<button type="button" class="btn g" data-n="-1">← ก่อนหน้า</button><span class="mcpos"></span><button type="button" class="btn" data-n="1">ข้อถัดไป →</button>';
+    box.after(nav);$('[data-a="chk"]',el).hidden=true;
+    let qi=0;
+    const show=i=>{qi=Math.max(0,Math.min(rows.length-1,i));rows.forEach((r,k)=>r.hidden=k!==qi);const[pv,nx]=$$('button',nav);pv.disabled=qi===0;nx.disabled=qi===rows.length-1;$('.mcpos',nav).textContent=`ข้อ ${qi+1} / ${rows.length}`};
+    const upd=()=>{const a=ins.filter(x=>x.value).length,k=rows.filter(r=>r.classList.contains('ok')).length;sc.textContent=a?`ตอบแล้ว ${a}/${rows.length} ข้อ · ถูก ${k}${a===rows.length?(k===rows.length?' · ถูกครบทุกข้อ':' · ข้อผิดอยู่ในหน้าทบทวน'):''}`:''};
+    const lock=(r,i)=>{const v=$('input',r).value;if(!v)return;const g=v===e.q[i][1];r.classList.remove('ok','no');r.classList.add(g?'ok':'no');$$('.opt',r).forEach(b=>{b.disabled=true;b.classList.toggle('good',b.dataset.v===e.q[i][1])});let w=$('.why',r);if(!w){w=document.createElement('div');w.className='why';r.append(w)}w.innerHTML=`<b>${g?'✓ ถูกต้อง':'✗ ยังไม่ถูก'}</b> · เฉลย ${whys[i]||''}`};
+    box.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b||b.disabled)return;ev.stopPropagation();const r=b.closest('.qr'),inp=$('input',r);inp.value=b.dataset.v;inp.dispatchEvent(new Event('input',{bubbles:true}));paintRow(r);lock(r,rows.indexOf(r));check();upd()});
+    nav.addEventListener('click',ev=>{const b=ev.target.closest('[data-n]');if(b)show(qi+ +b.dataset.n)});
+    el.addEventListener('click',ev=>{if(ev.target.dataset.a==='clr')setTimeout(()=>{rows.forEach(r=>{r.classList.remove('ok','no');$$('.opt',r).forEach(b=>{b.disabled=false;b.classList.remove('good','sel')});$('.why',r)?.remove()});show(0);upd()})});
+    rows.forEach(lock.bind(null));upd();const f=ins.findIndex(x=>!x.value);show(f<0?0:f);
+  }
 });
 
 /* ---------- progress, mistakes ---------- */
