@@ -115,6 +115,10 @@ summary{cursor:pointer;font-weight:600}
 .zero h3{font-family:"Noto Serif Thai",serif;font-size:19px;margin:20px 0 6px}
 .zero table{display:block;overflow-x:auto}
 .zero .step{margin-bottom:8px}
+.slide{margin:12px 0 18px}
+.slide img{display:block;width:100%;height:auto;border:1px solid var(--hair);border-radius:6px;background:#fff}
+.slide figcaption{font-size:14px;line-height:1.6;color:var(--mut);margin-top:6px}
+.slide figcaption b{color:var(--ink)}
 .ptabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
 .ptab{font:600 15px Sarabun,sans-serif;background:transparent;color:var(--blue);border:1.5px solid var(--blue);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:40px;display:inline-flex;gap:8px;align-items:center}
 .ptab small{font-weight:500;font-size:13px;opacity:.8}
@@ -462,6 +466,7 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 </g>
 </svg></div>
 
+<figure class="slide"><img src="img/l4-s26.jpg" alt="สไลด์ paging: page ของโปรแกรมถูก map ไปยัง frame ใน RAM" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 26</b> · ซ้ายคือ page ของโปรแกรม ขวาคือ frame ใน RAM ลูกศรคือการ map ช่องที่เป็น X คือ page ที่ยังไม่อยู่ใน RAM สไลด์ยกตัวอย่าง VA 8192 → page 2 → frame 6 → physical 24576 แล้วถามต่อว่า VA 20500 ได้เท่าไร (คำตอบ 12308 ดูขั้นตอนข้างล่าง)</figcaption></figure>
 <h3>3. แปลง address ทีละขั้น (ตัวอย่างเดียวกับแบบฝึก 4.1)</h3>
 <p>ตั้งต้น: page ละ 4 KB (4096 byte) · page 5 ถูกวางที่ frame 3 · โปรแกรมขอ virtual address <b>20500</b> ต้องการ physical address</p>
 <div class="step"><b>1</b><div>หาว่าอยู่ page ไหน: เอา 20500 หาร 4096 ได้ 5 เศษ 20 → <b>page 5</b> เศษที่เหลือคือ <b>offset 20</b> (อยู่ห่างจากต้นแผ่น 20 byte)</div></div>
@@ -469,11 +474,15 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <div class="step"><b>3</b><div>ต้น frame 3 ใน RAM อยู่ที่ 3 × 4096 = 12288 · แล้วบวก offset เดิม → 12288 + 20 = <b>12308</b></div></div>
 <p>สรุปสูตรที่ใช้ทุกข้อ: <b>physical = (เลข frame × ขนาด page) + offset</b> offset ไม่เปลี่ยนระหว่างแปลง ถ้าตารางบอกว่า page นั้น "ไม่อยู่" ข้อนั้นคำตอบคือ page fault</p>
 
+<figure class="slide"><img src="img/l4-s28.jpg" alt="สไลด์การแปล address ด้วย page table" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 28</b> · ภาพของอาจารย์: address 16 บิต 4 บิตบนคือเลข page ใช้เปิดตาราง 12 บิตที่เหลือคือ offset ถูกคัดลอกไปต่อท้ายเลข frame ตัวอย่าง VA 8196 → page 2 offset 4 → frame 6 → physical 24580</figcaption></figure>
+<figure class="slide"><img src="img/l4-s29.jpg" alt="สไลด์ช่องย่อย 6 ช่องของ page table entry" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 29</b> · แต่ละช่องในตารางมี 6 ช่องย่อย: เลข frame · present/absent (อยู่ใน RAM ไหม) · protection (อ่าน/เขียน) · modified · referenced · caching disabled</figcaption></figure>
 <h3>4. Page fault เกิดแล้วทำอะไร</h3>
 <p>MMU เปิดตารางแล้วเจอว่า page นี้ไม่อยู่ใน RAM → ส่งสัญญาณ (trap) ให้ OS → OS หา frame ว่าง (ถ้าเต็มก็ไล่หน้าอื่นออก) → โหลด page จาก disk มาใส่ → แก้ตาราง → ให้โปรแกรมทำคำสั่งเดิมซ้ำ โปรแกรมไม่รู้เลยว่ามีเรื่องเกิดขึ้น แต่ช้ามาก เพราะ disk ช้ากว่า RAM มาก</p>
 
+<figure class="slide"><img src="img/l4-s27.jpg" alt="สไลด์ page fault" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 27</b> · ภาพของอาจารย์: VA 32780 อยู่ page 8 ซึ่งเป็น X (ไม่ได้ map) → MMU trap เข้า OS = page fault → OS เลือก frame ที่ใช้น้อย เขียนเนื้อหาลง disk แล้วโหลด page ที่ต้องการมาแทน และรันคำสั่งเดิมซ้ำ</figcaption></figure>
 <h3>5. TLB กับ multilevel คืออะไร (แค่ให้เห็นภาพก่อน)</h3>
 <p><b>TLB</b> = สมุดจดทางลัดของ MMU: การเปิด page table ทุกครั้งช้า (เพราะตารางอยู่ใน RAM) จึงจดคู่ page → frame ที่ใช้บ่อยไว้ในที่เร็ว ๆ ถ้าเจอใน TLB ไม่ต้องเปิดตารางใหญ่</p>
+<figure class="slide"><img src="img/l4-s32.jpg" alt="สไลด์ TLB" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 32</b> · TLB คือที่เก็บทางลัดในฮาร์ดแวร์ แต่ละแถวบอกว่า virtual page นี้อยู่ page frame ไหน (ตารางด้านขวา) ดูในตารางนี้ก่อนทุกครั้ง</figcaption></figure>
 <p><b>Multilevel page table</b> แก้ปัญหา: ระบบ 32 บิตมี page ราว 1 ล้านหน้า ตารางเดียวเลยต้องมี 1 ล้านช่อง แต่โปรแกรมใช้จริงไม่กี่หน้า ที่เหลือว่างเปล่าแต่กินที่ RAM วิธีแก้คือ <b>หั่นตารางเป็น 2 ชั้น</b> ดูตัวอย่างจิ๋วก่อน (address แค่ 8 บิต ตารางละ 4 ช่อง) ไล่ตามภาพได้เลย</p>
 <div class="fig"><svg viewBox="0 0 700 340" role="img" aria-label="ตัวอย่างจิ๋วของ multilevel page table แปลง address 01 10 0101">
 <g font-size="15" fill="currentColor" text-anchor="middle"><text x="350" y="20" font-weight="700">virtual address 8 บิต = 01 | 10 | 0101</text></g>
@@ -495,6 +504,8 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <div class="step"><b>4</b><div>ท่อนสุดท้าย <b>0101</b> คือ offset เหมือน paging ปกติ เอา frame 6 ต่อด้วย offset → ได้ address จริง 0110 0101 = <b>101</b></div></div>
 <p>ของจริงเหมือนกันทุกอย่าง แค่ท่อนใหญ่ขึ้น (10 | 10 | 12 บิต) ตารางละ 1024 ช่อง ถ้าโปรแกรมใช้แค่ 3 ช่องของตารางชั้นแรก ก็สร้างตารางย่อยแค่ 3 อัน ข้อเสียคือต้องเปิดตาราง 2 ครั้งต่อการแปล 1 ครั้ง ซึ่ง TLB ช่วยได้</p>
 
+<figure class="slide"><img src="img/l4-s35.jpg" alt="สไลด์ multilevel page table 10 10 12" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 35</b> · ภาพของอาจารย์: address 32 บิต แบ่ง PT1 10 บิต | PT2 10 บิต | offset 12 บิต ตรงกับตัวอย่างจิ๋วข้างบนแค่ท่อนใหญ่กว่า</figcaption></figure>
+<figure class="slide"><img src="img/l4-s36.jpg" alt="สไลด์ตัวอย่างคำนวณ multilevel" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 36</b> · ตัวอย่างคำนวณของอาจารย์: 0x00403004 แบ่งได้ PT1 = 1, PT2 = 3, offset = 4 → (1 × 4M) + (3 × 4K) + 4 = 4194304 + 12288 + 4 = 4206596</figcaption></figure>
 <h3>6. RAM เต็มแล้วไล่หน้าไหนออก (page replacement)</h3>
 <p>ทุกอัลกอริทึมมีคำถามเดียว: "ต้องไล่ออก 1 หน้า เลือกหน้าไหนดี" เกณฑ์ที่ใช้: <b>FIFO</b> ไล่หน้าที่เข้ามาก่อนสุด · <b>LRU</b> ไล่หน้าที่ไม่ได้ใช้นานที่สุด · <b>Optimal</b> ไล่หน้าที่อีกนานที่สุดกว่าจะใช้ (ทำจริงไม่ได้เพราะต้องรู้อนาคต ใช้เป็นเกณฑ์เทียบ) ดูตัวอย่าง RAM 3 frame ขอหน้าตามลำดับ 7 0 1 2 0 3 0 4 (F = page fault)</p>
 <table><tr><th>ขอหน้า</th><th>FIFO ใน RAM หลังขอ</th><th></th><th>LRU ใน RAM หลังขอ</th><th></th></tr>
@@ -509,6 +520,8 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <tr><td><b>รวม</b></td><td></td><td><b>7 ครั้ง</b></td><td></td><td><b>6 ครั้ง</b></td></tr></table>
 <p>FIFO ไล่หน้า 0 ออกทั้งที่เพิ่งใช้ไป เลยต้องโหลดกลับมาอีก LRU จำว่าหน้า 0 เพิ่งถูกใช้ จึงไม่ไล่ นี่คือเหตุผลที่ LRU มักดีกว่า</p>
 
+<figure class="slide"><img src="img/l4-s44.jpg" alt="สไลด์ FIFO page replacement" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 44</b> · FIFO ของอาจารย์ ลำดับขอหน้าขึ้นต้นเหมือนตัวอย่างของผมข้างบน (7 0 1 2 0 3 0 4 ...) ช่องที่เขียนว่า HIT คือขอแล้วเจอใน RAM ไม่เกิด page fault</figcaption></figure>
+<figure class="slide"><img src="img/l4-s46.jpg" alt="สไลด์ Clock page replacement" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 46</b> · Clock: เก็บ frame เป็นวงกลมมีเข็มชี้ ถ้า R bit = 0 ไล่หน้านั้นออก ถ้า R = 1 ล้างเป็น 0 แล้วเลื่อนเข็มไปต่อ</figcaption></figure>
 <h3>7. อ่านบทที่เหลือตามลำดับนี้</h3>
 <p>(1) อ่านภาพรวมข้างบนให้จบก่อน (2) หัวข้อ base/limit กับ swapping เป็นวิธียุคเก่าที่ paging มาแก้ปัญหา ข้ามไปก่อนได้ แล้วกลับมาอ่านทีหลังจะเข้าใจว่าทำไมต้องมี paging (3) อ่าน paging กับตัวอย่างแปลง address แล้วลองแบบฝึก 4.1 (4) ค่อยอ่าน TLB, multilevel, page replacement ทีละหัวข้อ </p>
 </div>
