@@ -119,6 +119,24 @@ summary{cursor:pointer;font-weight:600}
 .slide img{display:block;width:100%;height:auto;border:1px solid var(--hair);border-radius:6px;background:#fff}
 .slide figcaption{font-size:14px;line-height:1.6;color:var(--mut);margin-top:6px}
 .slide figcaption b{color:var(--ink)}
+.cs{column-width:330px;column-gap:28px}
+.csb{margin-bottom:16px}
+.cs h3{margin:0 0 6px;font-family:"Noto Serif Thai",serif;font-size:19px;color:var(--blue);break-after:avoid}
+.cs p{margin:5px 0;font-size:15px;line-height:1.6}
+.cs table{font-size:13.5px;width:100%;margin:6px 0 8px}
+.cs th,.cs td{padding:3px 6px}
+@media print{
+ :root,:root[data-theme]{color-scheme:light}
+ aside.nav,.navo,.navx,.tog{display:none!important}
+ .shell,.shell.off{display:block}
+ body{font-size:10px;line-height:1.4}
+ .ch{padding:0!important}.body{max-width:none!important;padding:0!important;margin:0!important}
+ #cheat h1{font-size:18px;margin:0 0 4px}#cheat .lede{font-size:10.5px;margin:0 0 8px}
+ .cs{column-count:2;column-width:auto;column-gap:16px}
+ .cs h3{font-size:12.5px;margin:6px 0 3px}.cs p{font-size:9.5px;line-height:1.35;margin:3px 0}.cs table{font-size:9px;margin:3px 0 5px}.cs th,.cs td{padding:1px 4px}
+ .csb{margin-bottom:6px}
+ @page{size:A4;margin:9mm}
+}
 .ptabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
 .ptab{font:600 15px Sarabun,sans-serif;background:transparent;color:var(--blue);border:1.5px solid var(--blue);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:40px;display:inline-flex;gap:8px;align-items:center}
 .ptab small{font-weight:500;font-size:13px;opacity:.8}
@@ -841,6 +859,101 @@ consumer: down(&amp;full);  down(&amp;mutex); item = remove_item(); up(&amp;mute
 <div class="margin"><div class="stick"><div class="note"><b>Semaphore vs Mutex</b>semaphore = signaling นับได้ · mutex = locking สองสถานะ</div><div class="note"><b>Peterson</b>ตัวที่เขียน turn ทีหลังเป็นคนรอ</div><div class="note"><b>Unsafe ≠ deadlock</b>แค่ไม่รับประกันว่าจะจบ</div><div class="note"><b>Prevention ที่ใช้จริง</b>เรียงลำดับทรัพยากร</div></div></div></section>
 
 <!-- ================= PRACTICE ================= -->
+<section class="ch" id="cheat"><div class="body">
+<h1>สรุปด่วนก่อนสอบ</h1>
+<p class="lede">เฉพาะที่ออกสอบบ่อยและต้องคำนวณ ข้อสอบ open book ใช้กระดาษได้ ไม่ใช้เครื่องคิดเลข พิมพ์หน้านี้ (Ctrl+P) เอาเข้าห้องสอบได้ ถ้าเวลาน้อยให้อ่านตามลำดับ <b>บท 3 → 4 → 5 → 6 → 7 → 2 → 1</b></p>
+<div class="cs">
+
+<div class="csb"><h3>บท 3 CPU Scheduling ★★★</h3>
+<p><b>สูตร</b> Turnaround = เสร็จ − มาถึง · Waiting = Turnaround − Burst · Response = รันครั้งแรก − มาถึง</p>
+<table><tr><th>แบบ</th><th>หลักการ</th><th>ต้องจำ</th></tr>
+<tr><td>FCFS</td><td>มาก่อนได้ก่อน</td><td>convoy effect</td></tr>
+<tr><td>SJF</td><td>burst สั้นสุดก่อน (ไม่แย่ง)</td><td>turnaround ดีสุดถ้ามาพร้อมกัน</td></tr>
+<tr><td>STCF</td><td>SJF แบบแย่งได้ เหลือน้อยสุดก่อน</td><td>แก้กรณีมาไม่พร้อมกัน</td></tr>
+<tr><td>Priority</td><td>เลขน้อย = สำคัญสูง</td><td>starvation</td></tr>
+<tr><td>RR</td><td>ทีละ quantum q แล้วสลับ</td><td>q ใหญ่ → FIFO · q เล็ก → context switch เยอะ · response ดี turnaround แย่</td></tr></table>
+<p><b>ตัวเลขที่ออกบ่อย</b> A 100, B 10, C 10 มาพร้อมกัน FCFS = 110, SJF = 50 · B, C มาที่ 10: SJF = 103.3, STCF = 50 · P1 24, P2 3, P3 3 FCFS waiting เฉลี่ย = 17</p>
+<p><b>กับดัก RR</b> งานที่มาถึงพร้อมตอนหมด quantum เข้าคิวก่อนงานที่เพิ่งถูกตัด</p>
+<p><b>MLFQ</b> ① priority สูงกว่ารันก่อน ② เท่ากัน → RR ③ งานใหม่เข้าคิวบนสุด ④ ใช้โควตาในระดับครบ (ไม่ว่าคืน CPU กี่ครั้ง) → ลดลง 1 ระดับ (กันโกง) ⑤ ทุกช่วง S ดันทุกงานกลับบนสุด (priority boost กัน starvation)</p>
+<p><b>Linux</b> CFS เลือก virtual runtime ต่ำสุด (Red-Black Tree) · nice −20 ถึง +19 ค่าต่ำ = priority สูง · real-time: SCHED_FIFO, SCHED_RR <b>Windows</b> priority-based preemptive 32 ระดับ (1–15 variable, 16–31 real-time) หมด quantum ลด priority หลังรอเสร็จ boost</p></div>
+
+<div class="csb"><h3>บท 4 Memory Management ★★★</h3>
+<p><b>สูตร</b> page = VA ÷ page size · offset = VA mod page size · <b>PA = (frame × page size) + offset</b> · offset n บิต → page size 2<sup>n</sup> · VA m บิต → virtual 2<sup>m</sup></p>
+<p><b>ตัวอย่าง</b> page 4 KB, page 5 อยู่ frame 3, VA 20500 → page 5 offset 20 → 3×4096 + 20 = <b>12308</b> · ถ้า page absent ตอบ <b>page fault</b> ไม่ต้องคำนวณ PA</p>
+<p><b>Page table entry 6 ช่อง</b> frame number · present/absent · protection · modified (dirty) · referenced · caching disabled</p>
+<p><b>TLB</b> ที่เก็บทางลัด page → frame ใน MMU (associative memory) เจอ = ใช้เลย · ไม่เจอ (miss) = ค้น page table แล้วไล่ช่องหนึ่งออก</p>
+<p><b>Multilevel</b> 32 บิต = PT1 10 | PT2 10 | offset 12 · PA = PT1×4M + PT2×4K + offset · ตัวอย่างสไลด์ 0x00403004 → PT1=1, PT2=3, offset=4 → 4,194,304 + 12,288 + 4 = <b>4,206,596</b> · ข้อดี: ตารางย่อยที่ไม่ใช้ไม่ต้องสร้าง · <b>Inverted</b> 1 ช่องต่อ frame ประหยัดแต่ค้นยาก</p>
+<table><tr><th>Page replacement</th><th>ไล่หน้าไหน</th></tr>
+<tr><td>Optimal</td><td>ที่จะถูกใช้อีกช้าสุด (ทำจริงไม่ได้ ใช้เทียบ)</td></tr>
+<tr><td>FIFO</td><td>เข้ามานานสุด (Belady: เพิ่ม frame แล้ว fault อาจเพิ่ม)</td></tr>
+<tr><td>LRU</td><td>ไม่ได้ใช้นานสุด</td></tr>
+<tr><td>Second chance</td><td>FIFO แต่ R=1 → ล้าง R แล้วไปท้ายลิสต์</td></tr>
+<tr><td>Clock</td><td>Second chance บนวงกลม เข็มชี้</td></tr>
+<tr><td>NRU</td><td>class จาก R,M: 0 R0M0 · 1 R0M1 · 2 R1M0 · 3 R1M1 ไล่ class ต่ำสุด</td></tr>
+<tr><td>NFU / Aging</td><td>counter · Aging shift ขวาแล้วใส่ R ซ้ายสุด</td></tr>
+<tr><td>Working set</td><td>ไล่หน้าที่ไม่อยู่ใน working set · ไม่อยู่ใน RAM ทั้งหมด = thrashing</td></tr></table>
+<p>ลำดับดี: Optimal ≤ LRU ≤ FIFO · ถ้าหน้าที่ไล่ถูกแก้ (M=1) ต้องเขียนลง disk ก่อน</p>
+<p><b>จองพื้นที่ (swapping)</b> First fit: รูแรกที่พอ (เร็ว) · Next fit: เริ่มจากจุดเดิม · Best fit: รูเล็กสุดที่พอ (ช้า เหลือรูจิ๋ว) · Worst fit: รูใหญ่สุด · Quick fit: แยกลิสต์ตามขนาดที่ขอบ่อย · ติดตามที่ว่าง: bitmap (1 บิต/unit) หรือ linked list · base = เริ่มต้น, limit = ความยาว (address ≥ limit = fault)</p></div>
+
+<div class="csb"><h3>บท 5 File Systems ★★★</h3>
+<p><b>สูตร</b> จำนวน block = disk ÷ block size · FAT = จำนวน block × entry · pointer ต่อ block = block size ÷ address · <b>ถามขนาดไฟล์ต้องคูณ block size</b></p>
+<p><b>ตัวอย่าง</b> block 1 KB, entry 4 B, disk 1 TB → 2<sup>30</sup> block × 4 B = <b>4 GB</b> · i-node block 4 KB, pointer 4 B → 1024 pointer/block · direct 10 + single indirect → (10 + 1024) × 4 KB = <b>4136 KB</b></p>
+<table><tr><th>การจัด block</th><th>ดี</th><th>เสีย</th></tr>
+<tr><td>Contiguous</td><td>ง่าย อ่านเร็ว</td><td>fragment · ต้องรู้ขนาดก่อน (CD/DVD)</td></tr>
+<tr><td>Linked list</td><td>ไม่ fragment</td><td>random ช้า · pointer กินที่</td></tr>
+<tr><td>FAT</td><td>random เร็วขึ้น</td><td>ตารางกินหน่วยความจำ (Windows)</td></tr>
+<tr><td>i-node</td><td>โหลดเฉพาะไฟล์ที่เปิด</td><td>จำนวน block จำกัด → combined: direct + single + double + triple indirect (UNIX)</td></tr></table>
+<table><tr><th></th><th>Hard link</th><th>Symbolic link</th></tr>
+<tr><td>คืออะไร</td><td>ชี้ i-node เดียวกัน เก็บ link count</td><td>ไฟล์พิเศษเก็บ path</td></tr>
+<tr><td>ลบต้นฉบับ</td><td>ไฟล์อยู่จน count = 0</td><td>link ค้าง (dangling)</td></tr>
+<tr><td>link directory</td><td>ไม่ได้</td><td>ได้</td></tr></table>
+<p><b>สิทธิ์</b> r = 4, w = 2, x = 1 · drwxrw-r-- → d = directory, owner rwx = 7, group rw- = 6, others r-- = 4 → <b>764</b></p>
+<p><b>อื่น ๆ</b> โครงสร้างไฟล์ 3 แบบ: byte sequence (UNIX/Windows) · record · tree · path: absolute (จาก root), relative (จาก working dir), . ปัจจุบัน, .. แม่ · mount: รวม file system เข้า mount point · FCB เก็บ attribute + ตำแหน่ง block · directory ของ i-node เก็บ ชื่อ + เลข i-node · block ใหญ่ไป เปลืองที่ เล็กไป เปลืองเวลา (seek เยอะ)</p></div>
+
+<div class="csb"><h3>บท 6 Disk &amp; I/O ★★★</h3>
+<p><b>เวลาอ่านเขียน</b> = seek + rotational delay + transfer · seek กินมากสุด · disk: cylinder → track → sector (CHS) · LBA = เลข block เส้นเดียว</p>
+<p><b>Disk arm</b> ระยะ = Σ |ใหม่ − เก่า| · ตัวอย่างสไลด์ เริ่ม 11, request 1, 36, 16, 34, 9, 12:</p>
+<table><tr><th>แบบ</th><th>ลำดับ</th><th>ระยะ</th><th>ต้องจำ</th></tr>
+<tr><td>FCFS</td><td>1, 36, 16, 34, 9, 12</td><td>111</td><td>ตามลำดับที่มา</td></tr>
+<tr><td>SSF</td><td>12, 9, 16, 1, 34, 36</td><td>61</td><td>ใกล้สุดก่อน · starvation</td></tr>
+<tr><td>Elevator</td><td>12, 16, 34, 36, 9, 1 (ขึ้นก่อน)</td><td>60</td><td>วิ่งทางเดียวแล้วกลับ · ไม่ starve · ดูโจทย์ว่าขึ้นหรือลงก่อน</td></tr></table>
+<p><b>Free list</b> จำนวน block = disk ÷ block size · Linked list: 1 block เก็บเลขได้ (block size ÷ ขนาดเลข) − 1 ช่อง → จำนวน block ÷ ค่านั้น · Bitmap: จำนวน block บิต ÷ 8 byte</p>
+<p><b>RAID</b> 0 striping ไม่มีสำรอง · 1 mirroring ใช้ที่ 2 เท่า · 3 bit striping + parity disk · 4 strip + parity disk (คอขวดตอนเขียน) · 5 กระจาย parity ทนพัง 1 ลูก · 6 parity 2 ชุด ทนพัง 2 ลูก</p>
+<p><b>Format</b> low-level: sector = preamble + data 512 B + ECC · cylinder skew · interleaving · partition → high-level format สร้าง file system</p>
+<p><b>I/O</b> Block device (มี address เช่น disk) / Character device (ไม่มี seek เช่น mouse, printer) · controller มี register: control, status, data</p>
+<table><tr><th>Port-mapped</th><th>Memory-mapped</th></tr>
+<tr><td>register มีเลข port แยก ใช้ IN/OUT</td><td>register เป็น address ในหน่วยความจำ ใช้คำสั่งปกติ ต้องปิด cache บางหน้า</td></tr></table>
+<p><b>DMA</b> ปลด CPU: CPU สั่ง DMA → DMA คุม disk → ย้ายข้อมูลเข้าหน่วยความจำ → <b>interrupt ครั้งเดียวตอนจบ</b> (ไม่ใช่ทุก byte) · <b>3 วิธีทำ I/O</b> Programmed (polling/busy waiting) · Interrupt-driven · DMA · ชั้น: user → device-independent → driver → interrupt handler → hardware · Interrupt: อุปกรณ์ส่งสัญญาณ → controller → เลขอุปกรณ์ → interrupt vector → ISR</p></div>
+
+<div class="csb"><h3>บท 7 Synchronization &amp; Deadlock ★★</h3>
+<p><b>Race condition</b> หลายโปรเซสแตะข้อมูลร่วม ผลขึ้นกับว่าใครรันตอนไหน (ตัวอย่าง printer spooler: in = 7 ทั้ง A และ B) · <b>Critical region 4 เงื่อนไข</b> ห้ามอยู่พร้อมกัน · ห้ามสมมติความเร็ว/จำนวน CPU · คนนอก CR ห้ามบล็อกคนอื่น · ห้ามรอตลอดไป</p>
+<table><tr><th>วิธี</th><th>ผล</th></tr>
+<tr><td>Disabling interrupts</td><td>ไม่ให้ user ใช้ ถ้าลืมเปิดระบบค้าง</td></tr>
+<tr><td>Lock variable</td><td>แก้ race ไม่ได้ (อ่านเจอ 0 พร้อมกัน)</td></tr>
+<tr><td>Strict alternation (turn)</td><td>ผิดเงื่อนไข 3 · ได้แค่ 2 โปรเซส · busy waiting</td></tr>
+<tr><td>Peterson</td><td>ถูกครบ แต่ busy waiting และ 2 โปรเซส · ตัวที่เขียน turn ทีหลังเป็นคนรอ</td></tr>
+<tr><td>TSL</td><td>คำสั่ง atomic อ่าน LOCK แล้วตั้งเป็น 1 · ยัง busy waiting</td></tr></table>
+<p>Busy waiting ทำให้เกิด <b>priority inversion</b> · แก้ด้วย sleep/wakeup (เสี่ยง wakeup สูญหายถ้าไม่ atomic)</p>
+<p><b>Semaphore</b> down: ค่า &gt; 0 ลด 1 · = 0 หลับ · up: เพิ่ม 1 (ปลุกคนรอ) · Binary 0/1 · Counting ตั้งเท่าจำนวนทรัพยากร · <b>Producer-consumer</b> mutex = 1, empty = N, full = 0 · producer: down(empty) down(mutex) … up(mutex) up(full) · <b>กับดัก</b> สลับ down(mutex) ก่อน down(empty) → deadlock · <b>Mutex</b> locking 2 สถานะ vs semaphore = signaling นับได้</p>
+<p><b>Deadlock 4 เงื่อนไข</b> (ต้องครบทั้ง 4) Mutual exclusion · Hold and wait · No preemption · Circular wait · กราฟ: วงกลม = process, สี่เหลี่ยม = resource, process → resource = รอ, resource → process = ถือ · <b>มีวง = deadlock</b> (ทรัพยากรชิ้นเดียว)</p>
+<p><b>4 กลยุทธ์</b> Ostrich (ไม่สนใจ) · Detection+recovery · Avoidance (Banker's) · Prevention (ทำลาย 1 ใน 4 เงื่อนไข: ที่ใช้จริงคือ <b>เรียงลำดับทรัพยากร</b> แก้ circular wait) · Recovery 3 แบบ: preemption · rollback (checkpoint) · killing</p>
+<p><b>Detection หลายชิ้น</b> มี E (existing), A (available), C (allocation), R (request) · หาโปรเซสที่ R<sub>i</sub> ≤ A → บวก C<sub>i</sub> เข้า A แล้วทำเครื่องหมาย · ทำซ้ำ · ที่ไม่ถูกทำเครื่องหมายเมื่อจบ = deadlock</p>
+<p><b>Banker's</b> หาแถวที่ <b>still needed ≤ A</b> → สมมติจบ แล้วบวกของที่ถือคืนเข้า A · ทำซ้ำจนทุกตัวจบ = <b>safe</b> / ไม่มีใครไปต่อ = unsafe · <b>unsafe ≠ deadlock</b> แค่ไม่รับประกัน</p></div>
+
+<div class="csb"><h3>บท 2 Process ★★</h3>
+<p><b>Program</b> = ชุดคำสั่งบน disk · <b>Process</b> = program ที่กำลังรัน · Address space: code, data, heap (โตขึ้น), stack (โตลง) · machine state: memory, register, PC, stack pointer, frame pointer, ไฟล์ที่เปิด · I/O เริ่มต้น stdin, stdout, stderr</p>
+<p><b>สถานะ</b> Running · Ready · Blocked · Linux: R running · S sleep (ปลุกด้วย signal ได้) · D sleep รอ I/O (ปลุกไม่ได้) · T stopped · Z zombie (จบแล้วแต่ parent ยังไม่ wait) · <b>PCB</b> struct ที่ OS เก็บข้อมูลของแต่ละ process (state, PID, PC, register…)</p>
+<p><b>fork()</b> สร้างสำเนา · คืน PID ของ child ให้ parent, คืน <b>0</b> ให้ child · เรียก fork n ครั้งต่อกัน = <b>2<sup>n</sup></b> โปรเซส (fork ในลูปวน k รอบ นับเป็น k ครั้ง) · <b>wait()</b> parent รอ child จบ · <b>exec()</b> เปลี่ยนโปรเซสเดิมเป็นโปรแกรมอื่น ไม่สร้างใหม่ ถ้าสำเร็จไม่ return · l = ลิสต์, v = array, p = ค้นใน PATH, e = ส่ง environment</p>
+<p><b>Limited direct execution</b> user mode ถูกจำกัด · kernel mode ทำคำสั่งพิเศษได้ · <b>trap</b> = โปรแกรมตั้งใจสลับเข้า kernel (system call) · ตอนบูตตั้ง trap table · OS ได้ CPU คืนเมื่อ yield / block ด้วย I/O / จบ / <b>timer interrupt</b> · <b>context switch</b> เก็บ register ของตัวเดิม โหลดของตัวใหม่</p></div>
+
+<div class="csb"><h3>บท 1 Intro ★</h3>
+<p><b>3 บทบาท</b> Virtualization · APIs (system call) · Resource manager · <b>3 เป้าหมาย</b> Abstraction · Performance · Protection</p>
+<p><b>5 ยุค</b> Mainframe → Batch (IBM 1401/7094, automatic job sequencing) → Multiprogramming (System/360, spooling) → PC (multitasking, GUI) → Mobile</p>
+<p><b>แยกให้ออก</b> Multiprogramming = หลายงานอยู่ในหน่วยความจำให้ CPU ไม่ว่าง · Multitasking = ผู้ใช้รันหลายโปรแกรมพร้อมกัน · Multiprocessing = หลาย CPU · Spooling = ทำ I/O ซ้อนกับการคำนวณผ่าน job pool บน disk</p></div>
+
+</div>
+</div></section>
+
 <section class="ch" id="practice"><div class="body">
 <h1>ฝึกทำโจทย์</h1>
 <p class="lede">โจทย์จาก HW1–5 ตัวอย่างในสไลด์ และโจทย์แนวเดียวกัน พิมพ์คำตอบแล้วกดตรวจหรือกด Enter ถ้าติดค่อยเปิดวิธีทำ คำตอบจะถูกบันทึกไว้แม้ปิดหน้า</p>
@@ -1455,8 +1568,8 @@ const isRight=(v,a)=>{v=norm(v);if(!v)return null;if(typeof a==='number'){const 
 
 /* ---------- navigation ---------- */
 const toc=$('#toc');
-toc.innerHTML=`<a href="#start" data-id="start"><b>·</b><span>หน้าแรก</span><span></span></a>`+CH.map(([id,n,s],i)=>`<a href="#${id}" data-id="${id}"><b>${i+1}</b><span>${n}</span><span class="stars">${'★'.repeat(s)}</span></a>`).join('')+`<a href="#practice" class="mob-only" data-id="practice"><b>✎</b><span>ฝึก</span><span></span></a><a href="#exam" class="mob-only" data-id="exam"><b>⏱</b><span>สอบจำลอง</span><span></span></a>`;
-$('#extoc').innerHTML=`<a href="#practice" data-id="practice"><b>✎</b><span>โจทย์ทั้งหมด</span><span id="exCount"></span></a><a href="#mistakes" data-id="mistakes"><b>!</b><span>ทบทวนข้อที่ผิด</span><span id="misCount"></span></a><a href="#exam" data-id="exam"><b>⏱</b><span>แบบทดสอบจำลอง</span><span></span></a>`;
+toc.innerHTML=`<a href="#start" data-id="start"><b>·</b><span>หน้าแรก</span><span></span></a>`+CH.map(([id,n,s],i)=>`<a href="#${id}" data-id="${id}"><b>${i+1}</b><span>${n}</span><span class="stars">${'★'.repeat(s)}</span></a>`).join('')+`<a href="#cheat" class="mob-only" data-id="cheat"><b>★</b><span>สรุปด่วน</span><span></span></a><a href="#practice" class="mob-only" data-id="practice"><b>✎</b><span>ฝึก</span><span></span></a><a href="#exam" class="mob-only" data-id="exam"><b>⏱</b><span>สอบจำลอง</span><span></span></a>`;
+$('#extoc').innerHTML=`<a href="#cheat" data-id="cheat"><b>★</b><span>สรุปด่วนก่อนสอบ</span><span></span></a><a href="#practice" data-id="practice"><b>✎</b><span>โจทย์ทั้งหมด</span><span id="exCount"></span></a><a href="#mistakes" data-id="mistakes"><b>!</b><span>ทบทวนข้อที่ผิด</span><span id="misCount"></span></a><a href="#exam" data-id="exam"><b>⏱</b><span>แบบทดสอบจำลอง</span><span></span></a>`;
 $('#prio').innerHTML=CH.map(([id,n,s,k,t],i)=>`<a href="#${id}"><span>${i+1} ${n}</span><i class="${k==='h'?'':k}" style="width:${k==='h'?(id==='l5'||id==='l6'?88:100):{1:15,2:60}[s]}%"></i><span>${t}</span></a>`).join('');
 /* in-chapter mini TOC */
 $$('section.ch').forEach(sec=>{const ul=$('.intoc',sec);if(!ul)return;$$('h2',sec).forEach((h,k)=>{h.id=h.id||`${sec.id}-s${k}`;ul.insertAdjacentHTML('beforeend',`<li><a href="#${h.id}">${h.textContent}</a></li>`)})});
