@@ -111,6 +111,10 @@ summary{cursor:pointer;font-weight:600}
 .why{flex:1 1 100%;margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--hair);font-size:15px;line-height:1.6}
 .qr.mc.ok .why b{color:var(--ok)}
 .qr.mc.no .why b{color:var(--bad)}
+.zero{border-left:4px solid var(--amb);background:var(--card);border-radius:0 8px 8px 0;padding:6px 20px 8px;margin:10px 0 28px}
+.zero h3{font-family:"Noto Serif Thai",serif;font-size:19px;margin:20px 0 6px}
+.zero table{display:block;overflow-x:auto}
+.zero .step{margin-bottom:8px}
 .ptabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
 .ptab{font:600 15px Sarabun,sans-serif;background:transparent;color:var(--blue);border:1.5px solid var(--blue);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:40px;display:inline-flex;gap:8px;align-items:center}
 .ptab small{font-weight:500;font-size:13px;opacity:.8}
@@ -419,6 +423,76 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <h1><span class="no">4</span>Memory Management</h1>
 <p class="lede">โปรแกรมใช้ virtual address แต่ RAM มีตำแหน่งจริง (physical) MMU แปลงให้ทุกครั้งผ่าน page table และเมื่อ RAM เต็ม OS ต้องเลือกหน้าที่จะไล่ออก</p>
 <div class="goal"><b>อ่านจบแล้วต้องทำได้</b><ul><li>อธิบาย base/limit, swapping และอัลกอริทึมจองพื้นที่ 5 แบบ</li><li>แปลง virtual address เป็น physical address และบอกได้ว่าเมื่อไรเกิด page fault</li><li>คำนวณ multilevel page table และรู้หน้าที่ของ TLB</li><li>ไล่ page replacement FIFO, LRU, Optimal, Second chance, Clock และนับ page fault</li></ul><ul class="intoc"></ul></div>
+
+<h2>เริ่มจากศูนย์ (อ่านส่วนนี้ก่อน)</h2>
+<div class="zero">
+<h3>1. บทนี้แก้ปัญหาอะไร</h3>
+<p>คอมพิวเตอร์รันหลายโปรแกรมพร้อมกัน แต่ RAM มีก้อนเดียว ถ้าปล่อยให้ทุกโปรแกรมใช้ RAM ตรง ๆ จะมี 3 เรื่องพัง: โปรแกรมเหยียบพื้นที่กัน · โปรแกรมใหญ่กว่า RAM รันไม่ได้ · โปรแกรมต้องรู้ว่าตัวเองถูกวางไว้ตรงไหนของ RAM บทนี้คือวิธีที่ OS แก้ทั้ง 3 เรื่อง ด้วยการให้แต่ละโปรแกรมคิดว่าตัวเองมี RAM คนเดียว (นี่คือ <span class="en">virtual memory</span>)</p>
+
+<h3>2. ภาพเปรียบเทียบ: ล็อกเกอร์หอพัก</h3>
+<p>นักเรียนทุกคนเรียกตู้ตัวเองว่า "ล็อกเกอร์เบอร์ 5" เหมือนกันหมด แต่ตู้จริงคนละตู้ ห้องธุรการมีสมุดจดว่า "เบอร์ 5 ของนายก. คือตู้จริงหมายเลข 31" นักเรียนไม่ต้องรู้เลขตู้จริง</p>
+<table><tr><th>ศัพท์ในบท</th><th>ความหมายภาษาคน</th><th>ในภาพเปรียบเทียบ</th></tr>
+<tr><td><span class="en">Virtual address</span></td><td>ที่อยู่ที่โปรแกรมเห็น</td><td>"ล็อกเกอร์เบอร์ 5" ที่นักเรียนเรียก</td></tr>
+<tr><td><span class="en">Physical address</span></td><td>ที่อยู่จริงใน RAM</td><td>ตู้จริงหมายเลข 31</td></tr>
+<tr><td><span class="en">Page table</span></td><td>ตารางบอกว่าที่อยู่เสมือนไปอยู่ที่จริงตรงไหน</td><td>สมุดของห้องธุรการ</td></tr>
+<tr><td><span class="en">MMU</span></td><td>ฮาร์ดแวร์ที่เปิดตารางแปลงให้ทุกครั้ง</td><td>พนักงานธุรการ</td></tr>
+<tr><td><span class="en">Page / Frame</span></td><td>แผ่นขนาดเท่ากัน ฝั่งโปรแกรมเรียก page ฝั่ง RAM เรียก frame</td><td>ชั้นวางของที่มีช่องขนาดเท่ากันหมด</td></tr>
+<tr><td><span class="en">Page fault</span></td><td>หน้าที่ต้องการไม่อยู่ใน RAM ต้องไปเอามาจาก disk</td><td>ของไม่อยู่ที่โต๊ะ ต้องไปหยิบจากโกดัง</td></tr></table>
+<p>จุดสำคัญ: โปรแกรมหนึ่งถูกหั่นเป็นแผ่น (page) ขนาดเท่ากัน แผ่นเหล่านี้ไปวางใน frame ตรงไหนของ RAM ก็ได้ ไม่ต้องติดกัน และบางแผ่นอยู่บน disk ก่อนก็ได้</p>
+<div class="fig"><svg viewBox="0 0 660 290" role="img" aria-label="ภาพการแปลงจาก page ของโปรแกรมผ่าน page table ไปยัง frame ใน RAM">
+<g font-size="15" fill="currentColor" text-anchor="middle">
+<text x="80" y="22" font-weight="700">สมุดของโปรแกรม</text><text x="80" y="40" font-size="13" opacity=".7">(virtual · page)</text>
+<text x="320" y="22" font-weight="700">ตารางแปลง</text><text x="320" y="40" font-size="13" opacity=".7">(page table)</text>
+<text x="580" y="22" font-weight="700">RAM จริง</text><text x="580" y="40" font-size="13" opacity=".7">(physical · frame)</text>
+</g>
+<g stroke="var(--blue)" stroke-width="2" fill="none">
+<path d="M395 86 L505 186"/><path d="M395 136 L505 86"/><path d="M395 236 L505 136"/>
+</g>
+<g stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 4" fill="none"><path d="M395 186 L440 186"/></g>
+<g stroke="var(--hair)" stroke-width="1.5" fill="var(--card)">
+<rect x="20" y="64" width="120" height="44" rx="6"/><rect x="20" y="114" width="120" height="44" rx="6"/><rect x="20" y="164" width="120" height="44" rx="6"/><rect x="20" y="214" width="120" height="44" rx="6"/>
+<rect x="250" y="64" width="145" height="44"/><rect x="250" y="114" width="145" height="44"/><rect x="250" y="164" width="145" height="44"/><rect x="250" y="214" width="145" height="44"/>
+<rect x="505" y="64" width="150" height="44" rx="6"/><rect x="505" y="114" width="150" height="44" rx="6"/><rect x="505" y="164" width="150" height="44" rx="6"/><rect x="505" y="214" width="150" height="44" rx="6"/>
+</g>
+<g font-size="15" fill="currentColor" text-anchor="middle">
+<text x="80" y="92">page 0</text><text x="80" y="142">page 1</text><text x="80" y="192">page 2</text><text x="80" y="242">page 3</text>
+<text x="322" y="92">page 0 → frame 2</text><text x="322" y="142">page 1 → frame 0</text><text x="322" y="192" fill="var(--bad)">page 2 → ไม่อยู่</text><text x="322" y="242">page 3 → frame 1</text>
+<text x="580" y="92">frame 0</text><text x="580" y="142">frame 1</text><text x="580" y="192">frame 2</text><text x="580" y="242">frame 3 (ว่าง)</text>
+<text x="500" y="283" font-size="13" fill="var(--bad)">page 2 อยู่บน disk ไม่อยู่ใน RAM → page fault</text>
+</g>
+</svg></div>
+
+<h3>3. แปลง address ทีละขั้น (ตัวอย่างเดียวกับแบบฝึก 4.1)</h3>
+<p>ตั้งต้น: page ละ 4 KB (4096 byte) · page 5 ถูกวางที่ frame 3 · โปรแกรมขอ virtual address <b>20500</b> ต้องการ physical address</p>
+<div class="step"><b>1</b><div>หาว่าอยู่ page ไหน: เอา 20500 หาร 4096 ได้ 5 เศษ 20 → <b>page 5</b> เศษที่เหลือคือ <b>offset 20</b> (อยู่ห่างจากต้นแผ่น 20 byte)</div></div>
+<div class="step"><b>2</b><div>เปิดตาราง: page 5 → <b>frame 3</b></div></div>
+<div class="step"><b>3</b><div>ต้น frame 3 ใน RAM อยู่ที่ 3 × 4096 = 12288 · แล้วบวก offset เดิม → 12288 + 20 = <b>12308</b></div></div>
+<p>สรุปสูตรที่ใช้ทุกข้อ: <b>physical = (เลข frame × ขนาด page) + offset</b> offset ไม่เปลี่ยนระหว่างแปลง ถ้าตารางบอกว่า page นั้น "ไม่อยู่" ข้อนั้นคำตอบคือ page fault</p>
+
+<h3>4. Page fault เกิดแล้วทำอะไร</h3>
+<p>MMU เปิดตารางแล้วเจอว่า page นี้ไม่อยู่ใน RAM → ส่งสัญญาณ (trap) ให้ OS → OS หา frame ว่าง (ถ้าเต็มก็ไล่หน้าอื่นออก) → โหลด page จาก disk มาใส่ → แก้ตาราง → ให้โปรแกรมทำคำสั่งเดิมซ้ำ โปรแกรมไม่รู้เลยว่ามีเรื่องเกิดขึ้น แต่ช้ามาก เพราะ disk ช้ากว่า RAM มาก</p>
+
+<h3>5. TLB กับ multilevel คืออะไร (แค่ให้เห็นภาพก่อน)</h3>
+<p><b>TLB</b> = สมุดจดทางลัดของ MMU: การเปิด page table ทุกครั้งช้า (เพราะตารางอยู่ใน RAM) จึงจดคู่ page → frame ที่ใช้บ่อยไว้ในที่เร็ว ๆ ถ้าเจอใน TLB ไม่ต้องเปิดตารางใหญ่</p>
+<p><b>Multilevel page table</b> = ทำสารบัญหลายชั้น: ตารางเดียวต้องมีช่องให้ page เป็นล้านหน้า ใหญ่เปลืองที่ จึงทำชั้นแรกเป็น "ไปดูตารางย่อยเล่มไหน" แล้วสร้างตารางย่อยเฉพาะส่วนที่โปรแกรมใช้จริง เหมือนสารบัญบท → สารบัญหน้า</p>
+
+<h3>6. RAM เต็มแล้วไล่หน้าไหนออก (page replacement)</h3>
+<p>ทุกอัลกอริทึมมีคำถามเดียว: "ต้องไล่ออก 1 หน้า เลือกหน้าไหนดี" เกณฑ์ที่ใช้: <b>FIFO</b> ไล่หน้าที่เข้ามาก่อนสุด · <b>LRU</b> ไล่หน้าที่ไม่ได้ใช้นานที่สุด · <b>Optimal</b> ไล่หน้าที่อีกนานที่สุดกว่าจะใช้ (ทำจริงไม่ได้เพราะต้องรู้อนาคต ใช้เป็นเกณฑ์เทียบ) ดูตัวอย่าง RAM 3 frame ขอหน้าตามลำดับ 7 0 1 2 0 3 0 4 (F = page fault)</p>
+<table><tr><th>ขอหน้า</th><th>FIFO ใน RAM หลังขอ</th><th></th><th>LRU ใน RAM หลังขอ</th><th></th></tr>
+<tr><td>7</td><td>7</td><td>F</td><td>7</td><td>F</td></tr>
+<tr><td>0</td><td>7 0</td><td>F</td><td>7 0</td><td>F</td></tr>
+<tr><td>1</td><td>7 0 1</td><td>F</td><td>7 0 1</td><td>F</td></tr>
+<tr><td>2</td><td>0 1 2 (ไล่ 7)</td><td>F</td><td>0 1 2 (ไล่ 7)</td><td>F</td></tr>
+<tr><td>0</td><td>0 1 2</td><td>ไม่ fault</td><td>0 1 2</td><td>ไม่ fault</td></tr>
+<tr><td>3</td><td>1 2 3 (ไล่ 0 เพราะเข้ามาก่อน)</td><td>F</td><td>0 2 3 (ไล่ 1 เพราะไม่ได้ใช้นานสุด)</td><td>F</td></tr>
+<tr><td>0</td><td>2 3 0 (ไล่ 1)</td><td>F</td><td>0 2 3</td><td>ไม่ fault</td></tr>
+<tr><td>4</td><td>3 0 4 (ไล่ 2)</td><td>F</td><td>0 3 4 (ไล่ 2)</td><td>F</td></tr>
+<tr><td><b>รวม</b></td><td></td><td><b>7 ครั้ง</b></td><td></td><td><b>6 ครั้ง</b></td></tr></table>
+<p>FIFO ไล่หน้า 0 ออกทั้งที่เพิ่งใช้ไป เลยต้องโหลดกลับมาอีก LRU จำว่าหน้า 0 เพิ่งถูกใช้ จึงไม่ไล่ นี่คือเหตุผลที่ LRU มักดีกว่า</p>
+
+<h3>7. อ่านบทที่เหลือตามลำดับนี้</h3>
+<p>(1) อ่านภาพรวมข้างบนให้จบก่อน (2) หัวข้อ base/limit กับ swapping เป็นวิธียุคเก่าที่ paging มาแก้ปัญหา ข้ามไปก่อนได้ แล้วกลับมาอ่านทีหลังจะเข้าใจว่าทำไมต้องมี paging (3) อ่าน paging กับตัวอย่างแปลง address แล้วลองแบบฝึก 4.1 (4) ค่อยอ่าน TLB, multilevel, page replacement ทีละหัวข้อ </p>
+</div>
 
 <h2>Memory hierarchy</h2>
 <ul><li>Cache ไม่กี่ MB เร็วมาก แพง ไฟดับข้อมูลหาย (volatile)</li><li>Main memory (RAM) ไม่กี่ GB ความเร็วกลาง volatile</li><li>Disk หรือ SSD หลาย TB ช้า ถูก ข้อมูลไม่หาย</li></ul>
