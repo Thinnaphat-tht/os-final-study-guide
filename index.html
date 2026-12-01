@@ -1331,7 +1331,7 @@ EXS.forEach(e=>{
     bk.addEventListener('click',ev=>{const c=ev.target.closest('.chip');if(!c)return;const w=c.dataset.w,has=ins.find(i=>norm(i.value)===norm(w));let t;
       if(has){has.value='';t=has}else{t=(cur&&!cur.value?cur:null)||ins.find(i=>!i.value);if(!t)return;t.value=w}
       cur=null;t.dispatchEvent(new Event('input',{bubbles:true}));t.closest('.qr').classList.remove('ok','no');$('.r',t.closest('.qr')).textContent=''});
-    el.addEventListener('click',()=>sync())}
+    el.addEventListener('click',()=>setTimeout(sync))}
   const check=()=>{let ok=0,done=0;ins.forEach((inp,i)=>{const r=inp.closest('.qr'),g=isRight(inp.value,e.q[i][1]);r.classList.remove('ok','no');$('.r',r).textContent='';if(g===null)return;done++;if(g)ok++;r.classList.add(g?'ok':'no');$('.r',r).textContent=g?'✓':'✗'});
     sc.textContent=done?`ถูก ${ok} จาก ${e.q.length} ข้อ${ok<done?' · ลองช่องแดงใหม่ หรือเปิดวิธีทำ':''}`:'ยังไม่ได้กรอกคำตอบ';
     if(ok===e.q.length){store.set('osDone_'+e.id,'1');store.del('osWrong_'+e.id)}else if(ok<done)store.set('osWrong_'+e.id,'1');refreshProgress()};
