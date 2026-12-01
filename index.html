@@ -616,6 +616,56 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <p class="lede">Process เป็น abstraction ของ CPU, address space เป็น abstraction ของหน่วยความจำ และไฟล์เป็น abstraction ของ disk</p>
 <div class="goal"><b>อ่านจบแล้วต้องทำได้</b><ul><li>บอกโครงสร้าง ชนิด attribute และ operation ของไฟล์</li><li>อธิบาย directory, path, mount, hard link กับ symbolic link และสิทธิ์ rwx</li><li>เปรียบเทียบ contiguous, linked list, FAT, i-node และคำนวณขนาด FAT กับไฟล์ใหญ่สุดของ i-node</li></ul><ul class="intoc"></ul></div>
 
+<h2>เริ่มจากศูนย์ (อ่านส่วนนี้ก่อน)</h2>
+<div class="zero">
+<h3>1. บทนี้แก้ปัญหาอะไร</h3>
+<p>โปรแกรมต้องเก็บข้อมูลไว้ให้อยู่หลังปิดโปรแกรม (เช่น งานที่เซฟ) disk เก็บได้ แต่ใช้ตรง ๆ ยากมาก เพราะ disk เป็นแค่ block เรียงเป็นเลข 0, 1, 2, … ไม่มีชื่อ ไม่รู้ว่า block ไหนของใคร ไม่รู้ว่า block ไหนว่าง OS จึงสร้าง <b>file</b> ขึ้นมาให้ใช้แทน และมี <b>file system</b> คอยจัดการ</p>
+<p><b>ภาพเปรียบเทียบ:</b> disk คือห้องสมุดที่ชั้นหนังสือมีเลขที่ แต่หนังสือไม่มีชื่อ file system คือบรรณารักษ์ที่จดไว้ว่า "หนังสือชื่อนี้ อยู่ชั้นเลขที่ 4, 7, 2" เราแค่บอกชื่อ ไม่ต้องรู้เลขชั้น</p>
+<table><tr><th>ศัพท์ในบท</th><th>ความหมายภาษาคน</th><th>ในภาพเปรียบเทียบ</th></tr>
+<tr><td><span class="en">Block</span></td><td>ก้อนขนาดคงที่บน disk (เช่น 1 KB, 4 KB)</td><td>ชั้นหนังสือ 1 ชั้น</td></tr>
+<tr><td><span class="en">File</span></td><td>ที่เก็บข้อมูลที่มีชื่อ แต่ข้างใต้คือหลาย block</td><td>หนังสือ 1 เล่ม</td></tr>
+<tr><td><span class="en">Directory</span></td><td>โฟลเดอร์ จริง ๆ ก็คือไฟล์ที่เก็บรายชื่อไฟล์</td><td>สมุดรายชื่อหนังสือ</td></tr>
+<tr><td><span class="en">FCB / i-node</span></td><td>ข้อมูลประจำไฟล์ (สิทธิ์ ขนาด ตำแหน่ง block)</td><td>บัตรรายการของหนังสือเล่มนั้น</td></tr></table>
+
+<h3>2. โฟลเดอร์ path และ mount</h3>
+<p>โฟลเดอร์ซ้อนกันเป็นต้นไม้ (ดูภาพ) ที่อยู่ของไฟล์ เรียกว่า <b>path</b> มี 2 แบบ: <b>absolute</b> นับจากราก เช่น <code>/usr/marvin/answers/fortytwo.txt</code> และ <b>relative</b> นับจากโฟลเดอร์ที่ยืนอยู่ตอนนี้ (<code>.</code> คือที่นี่ · <code>..</code> คือโฟลเดอร์แม่) <b>mount</b> คือเอา disk อีกลูกมาเสียบเป็นกิ่งใหม่ของต้นไม้</p>
+<figure class="slide"><img src="img/l5-s23.jpg" alt="สไลด์ต้นไม้ของ directory" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 23</b> · root directory อยู่บนสุด แตกเป็น user directory (A, B, C) และ subdirectory ข้างล่างสุดคือ user file</figcaption></figure>
+<figure class="slide"><img src="img/l5-s29.jpg" alt="สไลด์ mount file system" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 29</b> · คำสั่ง sudo mount /dev/sdb1 /media/newhd เอาต้นไม้ของ disk ลูกใหม่ (movies, games) ไปต่อที่ /media/newhd ในต้นไม้หลัก</figcaption></figure>
+
+<h3>3. หัวใจของบท: ไฟล์ 1 ไฟล์ถูกหั่นเป็นหลาย block ระบบจำได้ยังไงว่า block ไหนเป็นของไฟล์</h3>
+<p>มี 4 วิธี ข้อสอบถามเปรียบเทียบบ่อย ใช้ตัวอย่างเดียวกันทั้งหมด: <b>ไฟล์ A ใช้ 5 block อยู่ที่ block เลข 4, 7, 2, 10, 12</b> (ตามสไลด์)</p>
+<table><tr><th>วิธี</th><th>ระบบจำอะไรไว้</th><th>ดี</th><th>เสีย</th></tr>
+<tr><td><b>Contiguous</b></td><td>แค่ block เริ่ม + ความยาว (ไฟล์ต้องอยู่ติดกัน)</td><td>ง่าย อ่านเร็ว</td><td>เกิดช่องว่างกระจัดกระจาย (fragment) · ต้องรู้ขนาดไฟล์ก่อน</td></tr>
+<tr><td><b>Linked list</b></td><td>block แรก · ท้ายทุก block มี pointer ไป block ถัดไป (4 → 7 → 2 → 10 → 12)</td><td>ไม่ fragment</td><td>กระโดดไป block ที่ 3 ต้องอ่านจากต้นทีละอัน ช้า · pointer กินที่ใน block</td></tr>
+<tr><td><b>FAT</b></td><td>เอา pointer ออกมาเป็นตารางเดียวใน RAM (ช่อง 4 → 7, ช่อง 7 → 2, ช่อง 2 → 10, ช่อง 10 → 12, ช่อง 12 → −1 = จบ)</td><td>block เต็ม ๆ · กระโดดได้เร็วกว่า (ไล่ในตาราง)</td><td>ตารางใหญ่กินหน่วยความจำ</td></tr>
+<tr><td><b>i-node</b></td><td>ไฟล์ละ 1 "บัตรรายการ" บอก attribute + เลข block ทุกอัน (4, 7, 2, 10, 12) ตรง ๆ</td><td>โหลดเฉพาะไฟล์ที่เปิดอยู่ จึงกินความจำน้อยกว่า FAT</td><td>ช่องในบัตรมีจำกัด ต้องขยาย (ดูข้างล่าง)</td></tr></table>
+<p><b>ลองหา block ที่ 3 ของไฟล์ A:</b> Linked list ต้องอ่าน block 4 → 7 → 2 (อ่าน disk 3 ครั้ง) · FAT ไล่ตาราง 4 → 7 → 2 ใน RAM (ไม่ต้องแตะ disk) · i-node ดูช่องที่ 3 ของบัตรได้เลย = block 2</p>
+<figure class="slide"><img src="img/l5-s43.jpg" alt="สไลด์ contiguous allocation" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 43</b> · Contiguous: ไฟล์อยู่ติดกัน ตาราง directory เก็บแค่ start กับ length เช่น mail เริ่ม 19 ยาว 6 · ลบไฟล์แล้วเกิดช่องว่างเป็นช่วง ๆ</figcaption></figure>
+<figure class="slide"><img src="img/l5-s46.jpg" alt="สไลด์ linked-list allocation" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 46</b> · Linked list: ไฟล์ A อยู่ block 4, 7, 2, 10, 12 แต่ละ block ชี้ไป block ถัดไป · ไฟล์ B อยู่ 6, 3, 11, 14</figcaption></figure>
+<figure class="slide"><img src="img/l5-s48.jpg" alt="สไลด์ FAT" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 48</b> · FAT: เอา pointer ออกมารวมเป็นตาราง A เริ่มที่ 4 (4→7→2→10→12→−1) B เริ่มที่ 6 (6→3→11→14) ตารางนี้เก็บใน memory</figcaption></figure>
+<figure class="slide"><img src="img/l5-s52.jpg" alt="สไลด์ i-node" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 52</b> · i-node: attribute ของไฟล์ + เลข block ทีละช่อง ช่องสุดท้ายคือ "block ที่เก็บ pointer เพิ่ม" ไว้ขยาย</figcaption></figure>
+
+<h3>4. ตัวอย่างคำนวณ (ออกสอบบ่อย)</h3>
+<p><b>(ก) ขนาด FAT</b> disk 1 TB, block 1 KB, 1 entry = 4 byte</p>
+<div class="step"><b>1</b><div>จำนวน block = 1 TB ÷ 1 KB = 2<sup>40</sup> ÷ 2<sup>10</sup> = <b>2<sup>30</sup> block</b></div></div>
+<div class="step"><b>2</b><div>FAT มี 1 ช่องต่อ 1 block ช่องละ 4 B → 2<sup>30</sup> × 4 B = <b>4 GB</b></div></div>
+<p><b>(ข) ไฟล์ใหญ่สุดของ i-node แบบง่าย</b> block 4 KB, pointer 4 B, มี direct 10 ช่อง + single indirect 1 ช่อง</p>
+<div class="step"><b>1</b><div>block 1 ก้อนเก็บ pointer ได้ 4 KB ÷ 4 B = <b>1024 ตัว</b></div></div>
+<div class="step"><b>2</b><div>direct = 10 block · single indirect ชี้ไป block ที่เก็บ pointer อีก 1024 ตัว → รวม 10 + 1024 = 1034 block</div></div>
+<div class="step"><b>3</b><div>ขนาดไฟล์ = 1034 × 4 KB = <b>4136 KB</b> (อย่าลืมคูณ block size · ถ้าตอบแค่ 1034 คือจำนวน block ไม่ใช่ขนาดไฟล์)</div></div>
+<p>ของ UNIX จริงใช้ <b>combined scheme</b>: direct + single + double + triple indirect ยิ่งซ้อนชั้น ยิ่งรองรับไฟล์ใหญ่</p>
+<figure class="slide"><img src="img/l5-s56.jpg" alt="สไลด์ combined scheme ของ UNIX" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 56</b> · i-node ของ UNIX: ช่อง direct ชี้ block ข้อมูลตรง ๆ แล้วต่อด้วย single indirect, double indirect, triple indirect (ชี้ต่อกันเป็นชั้น ๆ)</figcaption></figure>
+
+<p><b>(ค) สิทธิ์ไฟล์</b> r = 4, w = 2, x = 1 · ตัวอย่าง <code>drwxrw-r--</code> → d = directory · owner rwx = 4+2+1 = 7 · group rw- = 4+2 = 6 · others r-- = 4 → <b>764</b></p>
+
+<h3>5. hard link กับ symbolic link</h3>
+<p>ทั้งคู่ทำให้ไฟล์เดียวไปปรากฏในหลายโฟลเดอร์ <b>Hard link</b> เหมือน "ชื่อเล่นอีกชื่อ" ของคนเดียวกัน ชี้ i-node เดียวกัน ระบบนับจำนวนชื่อไว้ (link count) ลบชื่อหนึ่งคนยังอยู่ จนนับเหลือ 0 ถึงลบจริง <b>Symbolic link</b> เหมือนกระดาษจดที่อยู่ ถ้าบ้านถูกรื้อ กระดาษก็ชี้ไปที่ว่าง (dangling)</p>
+<figure class="slide"><img src="img/l5-s66.jpg" alt="สไลด์ hard link" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 66</b> · Hard link: (a) ก่อนทำ link count = 1 (b) B ทำ link แล้ว count = 2 (c) เจ้าของเดิมลบชื่อของตน ไฟล์ยังอยู่เพราะ count เหลือ 1 · ห้าม link directory</figcaption></figure>
+
+<h3>6. อ่านบทที่เหลือตามลำดับนี้</h3>
+<p>(1) ตาราง 4 วิธีจัด block ข้างบน เป็นหัวใจ จำจุดเด่น/จุดอ่อนให้ได้ (2) ลองแบบฝึก 5.1 และ 5.2 ที่เป็นโจทย์คำนวณ FAT, i-node และสิทธิ์ (3) ค่อยอ่านเรื่อง operation, attribute, locking, ชั้นของ file system ซึ่งเป็นความจำล้วน ๆ</p>
+</div>
+
 <h2>ทำไมต้องมีไฟล์</h2>
 <p>เก็บข้อมูลไว้ใน address space ของโปรเซสมีปัญหา 3 ข้อ: จุได้จำกัด · โปรเซสจบแล้วข้อมูลหาย · หลายโปรเซสใช้พร้อมกันยาก จึงต้องการที่เก็บที่ <b>จุได้มาก · อยู่รอดหลังโปรเซสจบ · หลายโปรเซสเข้าถึงพร้อมกันได้</b> disk ตอบโจทย์ แต่ interface ระดับต่ำเกินไป (หาข้อมูลยังไง กันคนอื่นอ่านยังไง รู้ได้ยังไงว่าส่วนไหนว่าง) OS จึงสร้าง abstraction เรียกว่า <span class="en">file</span> ซึ่งจัดการโดย <span class="en">file system</span></p>
 <p>มุมผู้ใช้: ไฟล์ directory การ mount การแชร์ · มุมผู้ออกแบบ OS: จัด block บน disk พื้นที่ว่าง การ optimize</p>
