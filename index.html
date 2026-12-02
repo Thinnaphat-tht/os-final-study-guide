@@ -508,7 +508,6 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 </g>
 </svg></div>
 
-<figure class="slide"><img src="img/l4-s26.jpg" alt="สไลด์ paging: page ของโปรแกรมถูก map ไปยัง frame ใน RAM" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 26</b> · ซ้ายคือ page ของโปรแกรม ขวาคือ frame ใน RAM ลูกศรคือการ map ช่องที่เป็น X คือ page ที่ยังไม่อยู่ใน RAM สไลด์ยกตัวอย่าง VA 8192 → page 2 → frame 6 → physical 24576 แล้วถามต่อว่า VA 20500 ได้เท่าไร (คำตอบ 12308 ดูขั้นตอนข้างล่าง)</figcaption></figure>
 <h3>3. แปลง address ทีละขั้น (ตัวอย่างเดียวกับแบบฝึก 4.1)</h3>
 <p>ตั้งต้น: page ละ 4 KB (4096 byte) · page 5 ถูกวางที่ frame 3 · โปรแกรมขอ virtual address <b>20500</b> ต้องการ physical address</p>
 <div class="step"><b>1</b><div>หาว่าอยู่ page ไหน: เอา 20500 หาร 4096 ได้ 5 เศษ 20 → <b>page 5</b> เศษที่เหลือคือ <b>offset 20</b> (อยู่ห่างจากต้นแผ่น 20 byte)</div></div>
@@ -516,15 +515,11 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <div class="step"><b>3</b><div>ต้น frame 3 ใน RAM อยู่ที่ 3 × 4096 = 12288 · แล้วบวก offset เดิม → 12288 + 20 = <b>12308</b></div></div>
 <p>สรุปสูตรที่ใช้ทุกข้อ: <b>physical = (เลข frame × ขนาด page) + offset</b> offset ไม่เปลี่ยนระหว่างแปลง ถ้าตารางบอกว่า page นั้น "ไม่อยู่" ข้อนั้นคำตอบคือ page fault</p>
 
-<figure class="slide"><img src="img/l4-s28.jpg" alt="สไลด์การแปล address ด้วย page table" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 28</b> · ภาพของอาจารย์: address 16 บิต 4 บิตบนคือเลข page ใช้เปิดตาราง 12 บิตที่เหลือคือ offset ถูกคัดลอกไปต่อท้ายเลข frame ตัวอย่าง VA 8196 → page 2 offset 4 → frame 6 → physical 24580</figcaption></figure>
-<figure class="slide"><img src="img/l4-s29.jpg" alt="สไลด์ช่องย่อย 6 ช่องของ page table entry" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 29</b> · แต่ละช่องในตารางมี 6 ช่องย่อย: เลข frame · present/absent (อยู่ใน RAM ไหม) · protection (อ่าน/เขียน) · modified · referenced · caching disabled</figcaption></figure>
 <h3>4. Page fault เกิดแล้วทำอะไร</h3>
 <p>MMU เปิดตารางแล้วเจอว่า page นี้ไม่อยู่ใน RAM → ส่งสัญญาณ (trap) ให้ OS → OS หา frame ว่าง (ถ้าเต็มก็ไล่หน้าอื่นออก) → โหลด page จาก disk มาใส่ → แก้ตาราง → ให้โปรแกรมทำคำสั่งเดิมซ้ำ โปรแกรมไม่รู้เลยว่ามีเรื่องเกิดขึ้น แต่ช้ามาก เพราะ disk ช้ากว่า RAM มาก</p>
 
-<figure class="slide"><img src="img/l4-s27.jpg" alt="สไลด์ page fault" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 27</b> · ภาพของอาจารย์: VA 32780 อยู่ page 8 ซึ่งเป็น X (ไม่ได้ map) → MMU trap เข้า OS = page fault → OS เลือก frame ที่ใช้น้อย เขียนเนื้อหาลง disk แล้วโหลด page ที่ต้องการมาแทน และรันคำสั่งเดิมซ้ำ</figcaption></figure>
 <h3>5. TLB กับ multilevel คืออะไร (แค่ให้เห็นภาพก่อน)</h3>
 <p><b>TLB</b> = สมุดจดทางลัดของ MMU: การเปิด page table ทุกครั้งช้า (เพราะตารางอยู่ใน RAM) จึงจดคู่ page → frame ที่ใช้บ่อยไว้ในที่เร็ว ๆ ถ้าเจอใน TLB ไม่ต้องเปิดตารางใหญ่</p>
-<figure class="slide"><img src="img/l4-s32.jpg" alt="สไลด์ TLB" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 32</b> · TLB คือที่เก็บทางลัดในฮาร์ดแวร์ แต่ละแถวบอกว่า virtual page นี้อยู่ page frame ไหน (ตารางด้านขวา) ดูในตารางนี้ก่อนทุกครั้ง</figcaption></figure>
 <p><b>Multilevel page table</b> แก้ปัญหา: ระบบ 32 บิตมี page ราว 1 ล้านหน้า ตารางเดียวเลยต้องมี 1 ล้านช่อง แต่โปรแกรมใช้จริงไม่กี่หน้า ที่เหลือว่างเปล่าแต่กินที่ RAM วิธีแก้คือ <b>หั่นตารางเป็น 2 ชั้น</b> ดูตัวอย่างจิ๋วก่อน (address แค่ 8 บิต ตารางละ 4 ช่อง) ไล่ตามภาพได้เลย</p>
 <div class="fig"><svg viewBox="0 0 700 340" role="img" aria-label="ตัวอย่างจิ๋วของ multilevel page table แปลง address 01 10 0101">
 <g font-size="15" fill="currentColor" text-anchor="middle"><text x="350" y="20" font-weight="700">virtual address 8 บิต = 01 | 10 | 0101</text></g>
@@ -546,8 +541,6 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <div class="step"><b>4</b><div>ท่อนสุดท้าย <b>0101</b> คือ offset เหมือน paging ปกติ เอา frame 6 ต่อด้วย offset → ได้ address จริง 0110 0101 = <b>101</b></div></div>
 <p>ของจริงเหมือนกันทุกอย่าง แค่ท่อนใหญ่ขึ้น (10 | 10 | 12 บิต) ตารางละ 1024 ช่อง ถ้าโปรแกรมใช้แค่ 3 ช่องของตารางชั้นแรก ก็สร้างตารางย่อยแค่ 3 อัน ข้อเสียคือต้องเปิดตาราง 2 ครั้งต่อการแปล 1 ครั้ง ซึ่ง TLB ช่วยได้</p>
 
-<figure class="slide"><img src="img/l4-s35.jpg" alt="สไลด์ multilevel page table 10 10 12" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 35</b> · ภาพของอาจารย์: address 32 บิต แบ่ง PT1 10 บิต | PT2 10 บิต | offset 12 บิต ตรงกับตัวอย่างจิ๋วข้างบนแค่ท่อนใหญ่กว่า</figcaption></figure>
-<figure class="slide"><img src="img/l4-s36.jpg" alt="สไลด์ตัวอย่างคำนวณ multilevel" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 36</b> · ตัวอย่างคำนวณของอาจารย์: 0x00403004 แบ่งได้ PT1 = 1, PT2 = 3, offset = 4 → (1 × 4M) + (3 × 4K) + 4 = 4194304 + 12288 + 4 = 4206596</figcaption></figure>
 <h3>6. RAM เต็มแล้วไล่หน้าไหนออก (page replacement)</h3>
 <p>ทุกอัลกอริทึมมีคำถามเดียว: "ต้องไล่ออก 1 หน้า เลือกหน้าไหนดี" เกณฑ์ที่ใช้: <b>FIFO</b> ไล่หน้าที่เข้ามาก่อนสุด · <b>LRU</b> ไล่หน้าที่ไม่ได้ใช้นานที่สุด · <b>Optimal</b> ไล่หน้าที่อีกนานที่สุดกว่าจะใช้ (ทำจริงไม่ได้เพราะต้องรู้อนาคต ใช้เป็นเกณฑ์เทียบ) ดูตัวอย่าง RAM 3 frame ขอหน้าตามลำดับ 7 0 1 2 0 3 0 4 (F = page fault)</p>
 <table><tr><th>ขอหน้า</th><th>FIFO ใน RAM หลังขอ</th><th></th><th>LRU ใน RAM หลังขอ</th><th></th></tr>
@@ -562,8 +555,6 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <tr><td><b>รวม</b></td><td></td><td><b>7 ครั้ง</b></td><td></td><td><b>6 ครั้ง</b></td></tr></table>
 <p>FIFO ไล่หน้า 0 ออกทั้งที่เพิ่งใช้ไป เลยต้องโหลดกลับมาอีก LRU จำว่าหน้า 0 เพิ่งถูกใช้ จึงไม่ไล่ นี่คือเหตุผลที่ LRU มักดีกว่า</p>
 
-<figure class="slide"><img src="img/l4-s44.jpg" alt="สไลด์ FIFO page replacement" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 44</b> · FIFO ของอาจารย์ ลำดับขอหน้าขึ้นต้นเหมือนตัวอย่างของผมข้างบน (7 0 1 2 0 3 0 4 ...) ช่องที่เขียนว่า HIT คือขอแล้วเจอใน RAM ไม่เกิด page fault</figcaption></figure>
-<figure class="slide"><img src="img/l4-s46.jpg" alt="สไลด์ Clock page replacement" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 4 หน้า 46</b> · Clock: เก็บ frame เป็นวงกลมมีเข็มชี้ ถ้า R bit = 0 ไล่หน้านั้นออก ถ้า R = 1 ล้างเป็น 0 แล้วเลื่อนเข็มไปต่อ</figcaption></figure>
 <h3>7. อ่านบทที่เหลือตามลำดับนี้</h3>
 <p>(1) อ่านภาพรวมข้างบนให้จบก่อน (2) หัวข้อ base/limit กับ swapping เป็นวิธียุคเก่าที่ paging มาแก้ปัญหา ข้ามไปก่อนได้ แล้วกลับมาอ่านทีหลังจะเข้าใจว่าทำไมต้องมี paging (3) อ่าน paging กับตัวอย่างแปลง address แล้วลองแบบฝึก 4.1 (4) ค่อยอ่าน TLB, multilevel, page replacement ทีละหัวข้อ </p>
 </div>
@@ -652,8 +643,6 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 
 <h3>2. โฟลเดอร์ path และ mount</h3>
 <p>โฟลเดอร์ซ้อนกันเป็นต้นไม้ (ดูภาพ) ที่อยู่ของไฟล์ เรียกว่า <b>path</b> มี 2 แบบ: <b>absolute</b> นับจากราก เช่น <code>/usr/marvin/answers/fortytwo.txt</code> และ <b>relative</b> นับจากโฟลเดอร์ที่ยืนอยู่ตอนนี้ (<code>.</code> คือที่นี่ · <code>..</code> คือโฟลเดอร์แม่) <b>mount</b> คือเอา disk อีกลูกมาเสียบเป็นกิ่งใหม่ของต้นไม้</p>
-<figure class="slide"><img src="img/l5-s23.jpg" alt="สไลด์ต้นไม้ของ directory" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 23</b> · root directory อยู่บนสุด แตกเป็น user directory (A, B, C) และ subdirectory ข้างล่างสุดคือ user file</figcaption></figure>
-<figure class="slide"><img src="img/l5-s29.jpg" alt="สไลด์ mount file system" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 29</b> · คำสั่ง sudo mount /dev/sdb1 /media/newhd เอาต้นไม้ของ disk ลูกใหม่ (movies, games) ไปต่อที่ /media/newhd ในต้นไม้หลัก</figcaption></figure>
 
 <h3>3. หัวใจของบท: ไฟล์ 1 ไฟล์ถูกหั่นเป็นหลาย block ระบบจำได้ยังไงว่า block ไหนเป็นของไฟล์</h3>
 <p>มี 4 วิธี ข้อสอบถามเปรียบเทียบบ่อย ใช้ตัวอย่างเดียวกันทั้งหมด: <b>ไฟล์ A ใช้ 5 block อยู่ที่ block เลข 4, 7, 2, 10, 12</b> (ตามสไลด์)</p>
@@ -663,10 +652,6 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <tr><td><b>FAT</b></td><td>เอา pointer ออกมาเป็นตารางเดียวใน RAM (ช่อง 4 → 7, ช่อง 7 → 2, ช่อง 2 → 10, ช่อง 10 → 12, ช่อง 12 → −1 = จบ)</td><td>block เต็ม ๆ · กระโดดได้เร็วกว่า (ไล่ในตาราง)</td><td>ตารางใหญ่กินหน่วยความจำ</td></tr>
 <tr><td><b>i-node</b></td><td>ไฟล์ละ 1 "บัตรรายการ" บอก attribute + เลข block ทุกอัน (4, 7, 2, 10, 12) ตรง ๆ</td><td>โหลดเฉพาะไฟล์ที่เปิดอยู่ จึงกินความจำน้อยกว่า FAT</td><td>ช่องในบัตรมีจำกัด ต้องขยาย (ดูข้างล่าง)</td></tr></table>
 <p><b>ลองหา block ที่ 3 ของไฟล์ A:</b> Linked list ต้องอ่าน block 4 → 7 → 2 (อ่าน disk 3 ครั้ง) · FAT ไล่ตาราง 4 → 7 → 2 ใน RAM (ไม่ต้องแตะ disk) · i-node ดูช่องที่ 3 ของบัตรได้เลย = block 2</p>
-<figure class="slide"><img src="img/l5-s43.jpg" alt="สไลด์ contiguous allocation" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 43</b> · Contiguous: ไฟล์อยู่ติดกัน ตาราง directory เก็บแค่ start กับ length เช่น mail เริ่ม 19 ยาว 6 · ลบไฟล์แล้วเกิดช่องว่างเป็นช่วง ๆ</figcaption></figure>
-<figure class="slide"><img src="img/l5-s46.jpg" alt="สไลด์ linked-list allocation" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 46</b> · Linked list: ไฟล์ A อยู่ block 4, 7, 2, 10, 12 แต่ละ block ชี้ไป block ถัดไป · ไฟล์ B อยู่ 6, 3, 11, 14</figcaption></figure>
-<figure class="slide"><img src="img/l5-s48.jpg" alt="สไลด์ FAT" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 48</b> · FAT: เอา pointer ออกมารวมเป็นตาราง A เริ่มที่ 4 (4→7→2→10→12→−1) B เริ่มที่ 6 (6→3→11→14) ตารางนี้เก็บใน memory</figcaption></figure>
-<figure class="slide"><img src="img/l5-s52.jpg" alt="สไลด์ i-node" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 52</b> · i-node: attribute ของไฟล์ + เลข block ทีละช่อง ช่องสุดท้ายคือ "block ที่เก็บ pointer เพิ่ม" ไว้ขยาย</figcaption></figure>
 
 <h3>4. ตัวอย่างคำนวณ (ออกสอบบ่อย)</h3>
 <p><b>(ก) ขนาด FAT</b> disk 1 TB, block 1 KB, 1 entry = 4 byte</p>
@@ -677,13 +662,11 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <div class="step"><b>2</b><div>direct = 10 block · single indirect ชี้ไป block ที่เก็บ pointer อีก 1024 ตัว → รวม 10 + 1024 = 1034 block</div></div>
 <div class="step"><b>3</b><div>ขนาดไฟล์ = 1034 × 4 KB = <b>4136 KB</b> (อย่าลืมคูณ block size · ถ้าตอบแค่ 1034 คือจำนวน block ไม่ใช่ขนาดไฟล์)</div></div>
 <p>ของ UNIX จริงใช้ <b>combined scheme</b>: direct + single + double + triple indirect ยิ่งซ้อนชั้น ยิ่งรองรับไฟล์ใหญ่</p>
-<figure class="slide"><img src="img/l5-s56.jpg" alt="สไลด์ combined scheme ของ UNIX" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 56</b> · i-node ของ UNIX: ช่อง direct ชี้ block ข้อมูลตรง ๆ แล้วต่อด้วย single indirect, double indirect, triple indirect (ชี้ต่อกันเป็นชั้น ๆ)</figcaption></figure>
 
 <p><b>(ค) สิทธิ์ไฟล์</b> r = 4, w = 2, x = 1 · ตัวอย่าง <code>drwxrw-r--</code> → d = directory · owner rwx = 4+2+1 = 7 · group rw- = 4+2 = 6 · others r-- = 4 → <b>764</b></p>
 
 <h3>5. hard link กับ symbolic link</h3>
 <p>ทั้งคู่ทำให้ไฟล์เดียวไปปรากฏในหลายโฟลเดอร์ <b>Hard link</b> เหมือน "ชื่อเล่นอีกชื่อ" ของคนเดียวกัน ชี้ i-node เดียวกัน ระบบนับจำนวนชื่อไว้ (link count) ลบชื่อหนึ่งคนยังอยู่ จนนับเหลือ 0 ถึงลบจริง <b>Symbolic link</b> เหมือนกระดาษจดที่อยู่ ถ้าบ้านถูกรื้อ กระดาษก็ชี้ไปที่ว่าง (dangling)</p>
-<figure class="slide"><img src="img/l5-s66.jpg" alt="สไลด์ hard link" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 5 หน้า 66</b> · Hard link: (a) ก่อนทำ link count = 1 (b) B ทำ link แล้ว count = 2 (c) เจ้าของเดิมลบชื่อของตน ไฟล์ยังอยู่เพราะ count เหลือ 1 · ห้าม link directory</figcaption></figure>
 
 <h3>6. อ่านบทที่เหลือตามลำดับนี้</h3>
 <p>(1) ตาราง 4 วิธีจัด block ข้างบน เป็นหัวใจ จำจุดเด่น/จุดอ่อนให้ได้ (2) ลองแบบฝึก 5.1 และ 5.2 ที่เป็นโจทย์คำนวณ FAT, i-node และสิทธิ์ (3) ค่อยอ่านเรื่อง operation, attribute, locking, ชั้นของ file system ซึ่งเป็นความจำล้วน ๆ</p>
@@ -762,7 +745,6 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 
 <h3>2. disk ทำงานยังไง</h3>
 <p>แผ่น disk หลายแผ่นซ้อนกัน แต่ละแผ่นแบ่งเป็นวงกลม (<b>track</b>) แต่ละวงตัดเป็นช่อง (<b>sector</b>) วงที่ตรงกันของทุกแผ่นเรียกรวมกันว่า <b>cylinder</b> ระบุตำแหน่งด้วย cylinder-head-sector (CHS) หรือเลข block เดียวแบบ LBA เวลาอ่าน 1 ครั้ง = <b>seek</b> (เลื่อนหัวไป cylinder) + <b>rotational delay</b> (รอ sector หมุนมา) + <b>transfer</b> (อ่านข้อมูล) ส่วนที่นานที่สุดคือ seek จึงต้องเรียงลำดับคำขอ</p>
-<figure class="slide"><img src="img/l6-s6.jpg" alt="สไลด์ cylinder track sector" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 6 หน้า 6</b> · disk แบ่งเป็น cylinder → track → sector ถ้าอยากรู้ว่า sector ไหนต้องรู้ 3 ค่า (CHS) และ track ด้านนอกมี sector มากกว่าด้านใน (zone)</figcaption></figure>
 
 <h3>3. จัดลำดับคำขอ: ลิฟต์</h3>
 <p>แขน disk คือลิฟต์ cylinder คือชั้น คำขออ่านคือคนกดเรียกลิฟต์ ลิฟต์อยู่ชั้น 11 มีคนกดเรียกที่ชั้น 1, 36, 16, 34, 9, 12 จะไปทางไหนก่อนดี</p>
@@ -771,13 +753,9 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <tr><td><b>SSF</b></td><td>ไปชั้นที่ใกล้สุดก่อน</td><td>12 → 9 → 16 → 1 → 34 → 36</td><td>1 + 3 + 7 + 15 + 33 + 2</td><td><b>61</b></td></tr>
 <tr><td><b>Elevator</b></td><td>ไปทางเดียวจนไม่มีคนกดแล้วค่อยกลับ (ขึ้นก่อน)</td><td>12 → 16 → 34 → 36 → 9 → 1</td><td>1 + 4 + 18 + 2 + 27 + 8</td><td><b>60</b></td></tr></table>
 <p><b>วิธีคิดทุกข้อ:</b> ระยะแต่ละช่วง = |ชั้นใหม่ − ชั้นเก่า| แล้วบวกทั้งหมด · <b>SSF</b> สั้นแต่มี <b>starvation</b>: ถ้ามีคนกดชั้นใกล้ ๆ (8, 13, 6 …) เข้ามาเรื่อย ๆ คนที่อยู่ริมสุด (ชั้น 1, 36) จะไม่ได้ไปสักที · <b>Elevator</b> ไม่ starve · กับดัก: อ่านโจทย์ว่าให้ <b>ขึ้นก่อนหรือลงก่อน</b></p>
-<figure class="slide"><img src="img/l6-s19.jpg" alt="สไลด์ FCFS" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 6 หน้า 19</b> · FCFS ตามลำดับที่มา รวม 111 cylinder</figcaption></figure>
-<figure class="slide"><img src="img/l6-s21.jpg" alt="สไลด์ SSF" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 6 หน้า 21</b> · SSF ไปตัวที่ใกล้สุดก่อน ปัญหาหลักคือ starvation ของ cylinder ที่อยู่ไกล (ตัวอย่างคำขอใหม่ 8, 13, 6 … เข้ามาเรื่อย ๆ)</figcaption></figure>
-<figure class="slide"><img src="img/l6-s23.jpg" alt="สไลด์ Elevator" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 6 หน้า 23</b> · Elevator (ขึ้นก่อน): 11, 12, 16, 34, 36, 9, 1 ตัวเลขใต้ลำดับคือระยะแต่ละช่วง</figcaption></figure>
 
 <h3>4. RAID เข้าใจง่าย ๆ</h3>
 <p>RAID = ใช้หลาย disk ทำงานเป็นลูกเดียว เพื่อให้เร็วขึ้นและ/หรือทนพังได้ · <b>RAID 0</b> แบ่งข้อมูลไปหลายลูกอ่านพร้อมกัน เร็ว แต่ไม่มีสำรอง ลูกเดียวพังหายหมด · <b>RAID 1</b> ทำสำเนาทุกอย่างอีกลูก ทนดี แต่ใช้ที่ 2 เท่า · <b>RAID 5</b> เก็บค่าตรวจสอบ (parity) กระจายทุกลูก ลูกหนึ่งพังกู้ได้ (ทนพัง 1 ลูก) · <b>RAID 6</b> เหมือน 5 แต่ parity 2 ชุด ทนพัง 2 ลูก</p>
-<figure class="slide"><img src="img/l6-s11.jpg" alt="สไลด์ระดับ RAID" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 6 หน้า 11</b> · ภาพทุกระดับ RAID ของอาจารย์ (ช่องที่เขียน P คือ parity)</figcaption></figure>
 
 <h3>5. คำนวณพื้นที่ว่าง (ตัวอย่างทีละขั้น)</h3>
 <p>disk เก็บรายการ "block ไหนว่าง" ได้ 2 แบบ: <b>bitmap</b> (1 บิตต่อ 1 block บอกว่า block นั้นว่างหรือไม่) กับ <b>linked list</b> (เก็บเลข block ว่างไว้ใน block ว่างเอง) ตัวอย่าง: disk 1 TB, block 1 KB, เลข block ยาว 4 byte</p>
@@ -785,7 +763,6 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <div class="step"><b>2</b><div><b>Bitmap:</b> 2<sup>30</sup> บิต ÷ 8 = 2<sup>27</sup> byte = <b>128 MB</b></div></div>
 <div class="step"><b>3</b><div><b>Linked list:</b> 1 block เก็บเลขได้ 1024 ÷ 4 = 256 ตัว หักช่องที่ชี้ไป block ถัดไป 1 ช่อง = <b>255 ตัว</b> → ต้องใช้ 2<sup>30</sup> ÷ 255 ≈ 4.2 ล้าน block ≈ <b>4 GB</b> (กรณี disk ว่างทั้งลูก)</div></div>
 <p>สรุป: disk ว่างมาก bitmap เล็กกว่ามาก (128 MB เทียบ 4 GB) แต่ถ้า disk ใกล้เต็ม linked list สั้นลงจนเล็กกว่า ส่วน bitmap ขนาดคงที่ · ถ้าโจทย์ตัวเลขต่างจากนี้ ใช้ขั้นตอนเดียวกัน</p>
-<figure class="slide"><img src="img/l6-s26.jpg" alt="สไลด์ free list กับ bitmap" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 6 หน้า 26</b> · (a) free list เก็บเป็น linked list ของ block ที่บรรจุเลข block ว่าง (b) bitmap 1 บิตต่อ block</figcaption></figure>
 
 <h3>6. I/O: CPU คุยกับอุปกรณ์ยังไง</h3>
 <p>อุปกรณ์แต่ละตัวมี <b>controller</b> เหมือนเลขาหน้าห้อง CPU ไม่คุยกับตัวอุปกรณ์ตรง ๆ แต่ฝากสั่งผ่าน register ของ controller 3 อย่าง: <b>control</b> (คำสั่ง) · <b>status</b> (สถานะ) · <b>data</b> (ข้อมูล) การไปหา register มี 2 แบบ:</p>
@@ -796,12 +773,9 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <tr><td><b>Programmed I/O</b></td><td>CPU วนถามอุปกรณ์ซ้ำ ๆ ว่าพร้อมยัง (polling / busy waiting) แล้วส่งทีละตัว</td><td>เดินไปเปิดตู้จดหมายดูทุกนาที เสียเวลาไปเปล่า ๆ</td></tr>
 <tr><td><b>Interrupt-driven</b></td><td>สั่งแล้วไปทำอย่างอื่น อุปกรณ์พร้อมเมื่อไรส่ง interrupt มาให้ CPU ส่งตัวถัดไป</td><td>ฝากไว้แล้วรอกริ่งดัง</td></tr>
 <tr><td><b>DMA</b></td><td>สั่ง DMA controller ครั้งเดียว มันย้ายข้อมูลเข้าหน่วยความจำให้ทั้งก้อน แล้ว <b>interrupt ครั้งเดียวตอนจบ</b></td><td>ให้เลขาไปขนเอกสารทั้งกอง มาบอกตอนเสร็จ</td></tr></table>
-<figure class="slide"><img src="img/l6-s44.jpg" alt="สไลด์ DMA" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 6 หน้า 44</b> · ภาพ DMA: CPU สั่ง DMA controller (1) → DMA ขอให้ disk controller ส่งข้อมูล (2) → ข้อมูลเข้าหน่วยความจำ (3) → ตอบรับ (4) แล้ว interrupt CPU ตอนจบ</figcaption></figure>
-<figure class="slide"><img src="img/l6-s48.jpg" alt="สไลด์ interrupt" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 6 หน้า 48</b> · Interrupt: (1) อุปกรณ์ทำเสร็จ (2) controller ส่ง interrupt พร้อมเลขอุปกรณ์ให้ CPU (3) CPU รับทราบ แล้วใช้เลขนั้นเปิด interrupt vector ไปรัน ISR</figcaption></figure>
 
 <h3>7. ชั้นของซอฟต์แวร์ I/O</h3>
 <p>ทำไมต้องแบ่งชั้น: ให้โปรแกรมผู้ใช้เขียนครั้งเดียวแล้วใช้ได้กับทุกอุปกรณ์ (device independence) เรียงจากบนลงล่าง: <b>User-level → Device-independent OS software → Device driver → Interrupt handler → Hardware</b> · driver คือโค้ดเฉพาะอุปกรณ์ ส่วน device-independent ทำเรื่องที่ทุกอุปกรณ์ต้องมี เช่น ตั้งชื่อ buffering รายงาน error</p>
-<figure class="slide"><img src="img/l6-s63.jpg" alt="สไลด์สรุปชั้นซอฟต์แวร์ I/O" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 6 หน้า 63</b> · ตารางสรุปว่าแต่ละชั้นทำอะไร: user process ทำ I/O call · device-independent: ตั้งชื่อ ป้องกัน บัฟเฟอร์ · driver ตั้งค่า register · interrupt handler ปลุก driver · hardware ทำ I/O จริง</figcaption></figure>
 
 <h3>8. อ่านบทที่เหลือตามลำดับนี้</h3>
 <p>(1) ตารางลิฟต์ข้างบน เป็นข้อสอบคำนวณแน่ ๆ (2) ลองแบบฝึก 6.1–6.3 (3) ตาราง 3 วิธีทำ I/O กับ DMA แล้วลองแบบฝึก 6.4 (4) RAID, การ format (skew, interleave) เป็นความจำล้วน ๆ อ่านทีหลังสุด</p>
@@ -879,8 +853,6 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <tr><td>4</td><td>CPU กลับมาที่ A ที่ยังจำว่า "7" → เขียนชื่อไฟล์ลงช่อง 7 <b>ทับของ B</b> ตั้ง in = 8</td></tr>
 <tr><td>5</td><td>ไฟล์ของ B หาย ผู้ใช้ B รอเครื่องพิมพ์ตลอดไป</td></tr></table>
 <p><b>ต้นเหตุ:</b> A "อ่านแล้วค่อยเขียน" แต่ถูกแทรกกลางทาง ส่วนของโปรแกรมที่แตะข้อมูลร่วมแบบนี้เรียก <b>critical region</b> ต้องให้เข้าได้ทีละโปรเซส (<b>mutual exclusion</b>) และต้องรักษา 4 เงื่อนไข: ห้ามอยู่พร้อมกัน · ห้ามสมมติความเร็วหรือจำนวน CPU · คนนอก region ห้ามบล็อกคนอื่น · ห้ามรอตลอดไป</p>
-<figure class="slide"><img src="img/l7-s9.jpg" alt="สไลด์ race condition ขั้นที่ 1" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 7 หน้า 9</b> · A อ่าน in = 7 แล้วโดน clock interrupt สลับไป B</figcaption></figure>
-<figure class="slide"><img src="img/l7-s10.jpg" alt="สไลด์ race condition ขั้นที่ 2" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 7 หน้า 10</b> · B ใส่ไฟล์ช่อง 7 แล้วตั้ง in = 8 พอ A กลับมาก็เขียนทับช่อง 7 ไฟล์ของ B หาย</figcaption></figure>
 
 <h3>3. วิธีกัน race</h3>
 <table><tr><th>วิธี</th><th>ผล</th></tr>
@@ -890,7 +862,6 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <tr><td>Peterson</td><td>ใช้ได้ถูกครบ แต่ busy waiting และ 2 โปรเซส</td></tr>
 <tr><td>TSL</td><td>คำสั่งฮาร์ดแวร์ที่ "อ่านแล้วตั้งค่า" ในจังหวะเดียวแบ่งไม่ได้ ยังเป็น busy waiting</td></tr></table>
 <p><b>Peterson ทำงานยังไง:</b> แต่ละคนยกมือบอกว่า "ฉันอยากเข้า" (interested) แล้วเขียน turn ว่าเป็นตาของ <i>ตัวเอง</i> ลองให้ทั้งคู่เรียกพร้อมกัน: P0 ตั้ง interested[0] = TRUE, turn = 0 · P1 ตั้ง interested[1] = TRUE, turn = 1 (เขียนทีหลัง) · P0 เช็ก <code>turn == 0 &amp;&amp; interested[1]</code> → turn เป็น 1 แล้ว เงื่อนไขเท็จ P0 <b>เข้าได้</b> · P1 เช็ก <code>turn == 1 &amp;&amp; interested[0]</code> เป็นจริง P1 <b>วนรอ</b> สรุป: <b>ตัวที่เขียน turn ทีหลังเป็นคนรอ</b></p>
-<figure class="slide"><img src="img/l7-s22.jpg" alt="สไลด์โค้ด Peterson" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 7 หน้า 22</b> · โค้ด enter_region และ leave_region ของ Peterson ตามที่อาจารย์ให้</figcaption></figure>
 
 <p><b>Semaphore</b> เหมือนตั๋วเข้าใช้ทรัพยากร: <b>down</b> = หยิบตั๋ว (ถ้าตั๋วหมดต้องหลับรอ) · <b>up</b> = คืนตั๋ว (ปลุกคนรอ) <b>Producer-consumer</b> (คนผลิตใส่ของลงถัง คนบริโภคหยิบออก) ใช้ 3 ตัว: <b>mutex = 1</b> (กุญแจ) · <b>empty = N</b> (จำนวนช่องว่าง) · <b>full = 0</b> (จำนวนช่องที่มีของ) · producer: down(empty) → down(mutex) → ใส่ของ → up(mutex) → up(full) · consumer: down(full) → down(mutex) → หยิบของ → up(mutex) → up(empty) · <b>กับดัก:</b> ถ้าสลับให้ down(mutex) ก่อน down(empty) แล้วถังเต็ม producer จะหลับทั้งที่ถือกุญแจ consumer เข้าไม่ได้ → deadlock</p>
 
@@ -902,13 +873,9 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <tr><td><b>C</b>ircular wait</td><td>รอกันเป็นวง แต่ละตัวรอของที่ตัวถัดไปถือ</td></tr></table>
 <p>วาดเป็นกราฟ: วงกลม = process, สี่เหลี่ยม = resource · process → resource = กำลังรอ · resource → process = ถืออยู่ · <b>ถ้ามีวง = deadlock</b> (กรณีทรัพยากรชนิดละชิ้น)</p>
 <p>ตัวอย่างในสไลด์: A ขอ R → B ขอ S → C ขอ T → A ขอ S → B ขอ T → C ขอ R พอถึงข้อ 6 ทั้ง A, B, C ถือของหนึ่งอย่างและรอของที่คนถัดไปถือ เกิดวง = deadlock</p>
-<figure class="slide"><img src="img/l7-s45.jpg" alt="สไลด์ตัวอย่างวงใน deadlock" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 7 หน้า 45</b> · C – T – D – U – C เป็นวง = deadlock (วงกลมคือ process สี่เหลี่ยมคือ resource)</figcaption></figure>
-<figure class="slide"><img src="img/l7-s47.jpg" alt="สไลด์ตัวอย่าง deadlock 6 ขั้น" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 7 หน้า 47</b> · ขั้น 1–6 ของตัวอย่าง พอถึงภาพ (j) เกิดวงของ A, B, C = deadlock</figcaption></figure>
 
 <h3>5. Banker's algorithm: ถ้าให้แล้ว ยังมีทางที่ทุกคนทำจนจบไหม</h3>
 <p><b>Safe</b> = มีลำดับที่ทำให้ทุกโปรเซสจบได้ · <b>Unsafe</b> = ไม่รับประกันว่าจะจบ (<b>ไม่ใช่ deadlock</b> แค่เสี่ยง) Banker's จะให้ของเฉพาะเมื่อให้แล้วยัง safe ดูตัวอย่างง่ายก่อน</p>
-<figure class="slide"><img src="img/l7-s67.jpg" alt="สไลด์ safe state" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 7 หน้า 67</b> · ตัวอย่าง safe: A ถือ 3 (max 9), B ถือ 2 (max 4), C ถือ 2 (max 7) ว่าง 3 · ให้ B เพิ่ม 2 → B จบคืน 4 → ว่าง 5 → C เพิ่ม 5 จบ → ว่าง 7 → A จบได้ จึงเป็น safe</figcaption></figure>
-<figure class="slide"><img src="img/l7-s68.jpg" alt="สไลด์ unsafe state" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 7 หน้า 68</b> · ตัวอย่าง unsafe: ถ้าให้ A เพิ่มอีก 1 แล้ว B จบ (ว่าง 4) ทั้ง A (ต้องเพิ่ม 5) และ C (ต้องเพิ่ม 5) ไปต่อไม่ได้ → unsafe</figcaption></figure>
 
 <p><b>ตัวอย่างตารางจริงจากสไลด์ 73</b> (ข้อสอบแนวนี้) ทรัพยากร 4 ชนิด: tape, plotter, printer, CD · มีทั้งหมด E = (6, 3, 4, 2) · ใช้อยู่ P = (5, 3, 2, 2) · ว่าง A = (1, 0, 2, 0) · แต่ละโปรเซสถืออยู่ (assigned) และยังต้องการอีก (still needed):</p>
 <table><tr><th>โปรเซส</th><th>ถืออยู่</th><th>ยังต้องการ</th></tr>
@@ -921,7 +888,6 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <div class="step"><b>5</b><div>แถว E ต้องการ (2,1,1,0) ≤ (6,3,4,2) → E จบ → A = (6,3,4,2) เท่ากับ E ที่มีทั้งหมด ✓</div></div>
 <p><b>ข้อ 1 (ตอนนี้):</b> ทุกตัวจบได้ ลำดับ D, A, B, C, E → <b>safe</b></p>
 <p><b>ข้อ 2 (ถ้าให้ printer แก่ B และ E):</b> printer ว่างเหลือ 2 ให้ไป 2 → A = (1,0,0,0) · B ต้องการเหลือ (0,1,0,2) · E ต้องการเหลือ (2,1,0,0) · ไม่มีแถวไหน ≤ (1,0,0,0) (เช่น A ต้องการ plotter 1) → ไม่มีใครจบได้ → <b>unsafe</b> Banker's จะไม่ให้</p>
-<figure class="slide"><img src="img/l7-s73.jpg" alt="สไลด์ Is it safe" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 7 หน้า 73</b> · ตารางของข้อด้านบนตามสไลด์ ซ้ายคือที่ถืออยู่ ขวาคือที่ยังต้องการ E, P, A ด้านขวา</figcaption></figure>
 
 <p>ข้อจำกัด: ใช้จริงแทบไม่ได้ เพราะโปรเซสไม่รู้ความต้องการสูงสุดล่วงหน้า และจำนวนโปรเซสเปลี่ยนตลอด</p>
 <h3>6. ป้องกัน deadlock (Prevention) ทำลาย 1 ใน 4 เงื่อนไข</h3>
@@ -930,7 +896,6 @@ execle(path, arg0, ..., NULL, envp)    execvpe(file, argv, envp)</pre>
 <tr><td>Hold and wait</td><td>ขอทุกอย่างตั้งแต่เริ่ม</td></tr>
 <tr><td>No preemption</td><td>ยึดทรัพยากรคืน (หลายอย่างทำไม่ได้)</td></tr>
 <tr><td>Circular wait</td><td>เรียงลำดับทรัพยากรเป็นเลข ต้องขอตามลำดับ <b>(ที่ใช้จริง)</b></td></tr></table>
-<figure class="slide"><img src="img/l7-s80.jpg" alt="สไลด์สรุป prevention" loading="lazy" width="1440" height="810"><figcaption><b>สไลด์ Lec 7 หน้า 80</b> · ตารางสรุปการป้องกัน deadlock ของอาจารย์</figcaption></figure>
 
 <p>ถ้าเกิดไปแล้วจะกู้ด้วย 3 แบบ: preemption (ยึดชั่วคราว) · rollback (ย้อนไป checkpoint) · killing (ฆ่าโปรเซส)</p>
 <h3>7. อ่านบทที่เหลือตามลำดับนี้</h3>
